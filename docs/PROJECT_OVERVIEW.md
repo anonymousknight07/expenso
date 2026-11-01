@@ -92,6 +92,16 @@ The project treats Supabase as **the source of truth**. The workflow is:
 
 > **Why this works** – Supabase handles connection pooling, row‑level security, and edge caching, allowing the front‑end to act like a thin client without a traditional backend.
 
+### Database migrations & RPCs
+Schema changes live in `supabase/migrations/` and must be applied to the Supabase project (`supabase db push`, or paste each file into the SQL editor in order):
+
+| Migration | Adds |
+|-----------|------|
+| `20261101000000_group_expenses.sql` | `expense_groups`, `group_members`, `group_invitations`, `group_expenses`, `group_expense_splits`, `group_settlements`, `group_activity_log`; RLS (read-only for accepted members) and the RPCs `create_expense_group`, `invite_to_group`, `respond_to_group_invitation`, `cancel_group_invitation`, `list_my_group_invitations`, `list_my_groups`, `get_group_members`, `get_group_balances`, `add_group_expense`, `update_group_expense`, `delete_group_expense`, `record_group_settlement`, `delete_group_settlement` |
+| `20261101000100_transaction_imports.sql` | `transaction_imports` history; `import_id`, `source`, `external_ref`, `merchant`, `payment_method`, `import_fingerprint` on `expenses`/`income` with unique dedupe indexes; RPCs `import_transactions`, `undo_transaction_import` |
+
+Group and import writes happen **only** through these `SECURITY DEFINER` functions, which validate `auth.uid()`, membership, split totals and settlement limits server-side. The SQL is exercised by `tests/db/*.db.test.ts` against PGlite (in-process Postgres) with a Supabase-like baseline in `tests/sql/baseline_schema.sql`.
+
 ---
 
 ## WebSocket Real‑Time Layer

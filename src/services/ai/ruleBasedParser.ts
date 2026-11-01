@@ -1,5 +1,7 @@
-import { parseRelativeDate, parseDateRange } from "../dateService";
+import { parseRelativeDate } from "../dateService";
 import { TransactionDraft, TransactionType } from "../transactionService";
+import { resolveAllPeriods } from "./periodResolver";
+import { toLocalDateStr } from "../../utils/dateUtils";
 
 export type DetectedIntent =
   | "record_transaction"
@@ -14,18 +16,27 @@ export interface ParsedTransactionIntent {
   draft: TransactionDraft;
 }
 
+export type FinancialQueryType =
+  | "spend_total"
+  | "income_total"
+  | "net_cash_flow"
+  | "savings" // income minus expenses / "how much do I have left"
+  | "compare_month" // compares two periods (defaults to this period vs the previous one)
+  | "biggest_category"
+  | "category_spend"
+  | "category_breakdown"
+  | "list_transactions"
+  | "recurring"
+  | "follow_up" // "what about last month?" — reuse the previous question with a new period
+  | "ambiguous"; // a money question we can't pin down ("how much?")
+
 export interface ParsedFinancialQueryIntent {
   intent: "financial_query";
-  queryType:
-    | "spend_total"
-    | "income_total"
-    | "net_cash_flow"
-    | "savings"
-    | "compare_month"
-    | "biggest_category"
-    | "category_spend"
-    | "list_transactions";
+  queryType: FinancialQueryType;
+  /** Period phrase found in the message ("today", "last pay cycle", "september 2026"), or "" when none. */
   datePhrase: string;
+  /** Second period for comparisons, when the user named one. */
+  comparePhrase?: string;
   categoryFilter?: string;
 }
 
@@ -163,6 +174,126 @@ export function extractAmount(text: string): number | null {
   return null;
 }
 
+const INCOME_CATEGORIES = new Set(["Salary", "Freelance", "Investment"]);
+
+const has = (text: string, re: RegExp) => re.test(text);
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** True when a message reads as a question or request for information rather than a statement. */
+export function isQuestionLike(lower: string): boolean {
+  return (
+    /\?\s*$/.test(lower) ||
+    /^(?:how|what|what's|whats|which|where|when|who|show|list|tell|give|compare|did|do|does|am|is|are|can|could|have|has|summari[sz]e|break ?down|top|any)\b/.test(lower) ||
+    /\bhow (?:much|many)\b/.test(lower)
+  );
+}
+
+/** Finds a canonical expense category mentioned in a message (word-boundary match). */
+function findExpenseCategory(lower: string): string | undefined {
+  for (const [catName, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
+    if (INCOME_CATEGORIES.has(catName)) continue;
+    const words = [...keywords, catName.toLowerCase()];
+    if (words.some((kw) => new RegExp(`\\b${escapeRegExp(kw)}\\b`).test(lower))) {
+      return catName;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Classifies information requests about the user's own finances. Returns null
+ * for statements (which may be transactions to record).
+ */
+export function detectFinancialQuery(
+  message: string,
+  referenceDate: Date = new Date()
+): ParsedFinancialQueryIntent | null {
+  const lower = message.trim().toLowerCase();
+  const periods = resolveAllPeriods(lower, referenceDate);
+  const datePhrase = periods[0]?.phrase ?? "";
+  const make = (
+    queryType: FinancialQueryType,
+    extra: Partial<ParsedFinancialQueryIntent> = {}
+  ): ParsedFinancialQueryIntent => ({ intent: "financial_query", queryType, datePhrase, ...extra });
+
+  // Follow-ups that only change the period: "what about last month?", "and the last pay cycle?"
+  const isFollowUp =
+    /^(?:what|how)\s+about\b|^and\b|^same\s+(?:for|in)\b|^(?:for|in)\s+(?:the\s+)?(?:last|this|previous)\b/.test(lower);
+  const mentionsMoney =
+    /\b(spen[dt]|spending|expens\w*|cost|paid|pay|bought|earn\w*|income|salary|received|save|saved|saving|left|remaining|balance|categor\w*|transactions?|purchases?|recurring|subscriptions?|budget|money|cash|net)\b/.test(lower);
+  if (isFollowUp && periods.length > 0 && !mentionsMoney) {
+    return make("follow_up");
+  }
+
+  if (!isQuestionLike(lower)) return null;
+
+  // Recurring payments / subscriptions
+  if (has(lower, /\brecurring\b|\bsubscriptions?\b|\brepeat(?:ing|ed)?\b|\bregular (?:payments|expenses|bills)\b|\bevery month\b|\bmonthly (?:bills|payments|expenses)\b/)) {
+    return make("recurring");
+  }
+
+  // Comparisons between periods
+  if (
+    has(lower, /\bcompare|\bvs\.?\b|\bversus\b|\bcompared (?:to|with)\b|\bdifference between\b|\b(?:more|less) than (?:last|previous)\b/) ||
+    (periods.length >= 2 && has(lower, /\b(spen[dt]|spending|expens)/))
+  ) {
+    return make("compare_month", {
+      datePhrase: periods[0]?.phrase ?? "",
+      comparePhrase: periods[1]?.phrase,
+    });
+  }
+
+  // Top category — before category/income checks ("which category did I spend the most on?")
+  if (
+    has(lower, /\b(?:most|biggest|highest|largest|top|maximum)\b/) &&
+    has(lower, /\b(?:categor\w*|spen[dt]|spending|expens\w*|money go|where)\b/)
+  ) {
+    return make("biggest_category");
+  }
+
+  // Remaining money / savings / net
+  if (has(lower, /\bleft\b|\bremaining\b|\bremain\b|\bbalance\b|\bsav(?:e|ed|ing|ings)\b|\bnet\b|\bsurplus\b|\bdeficit\b|\bcash ?flow\b/)) {
+    return make("savings");
+  }
+
+  // Breakdown by category
+  if (has(lower, /\bbreak ?down\b|\bby category\b|\bcategories\b|\bcategory wise\b|\bsplit by\b/)) {
+    return make("category_breakdown");
+  }
+
+  // Listing transactions
+  if (
+    has(lower, /\b(?:list|show|see|display|what (?:are|were))\b/) &&
+    has(lower, /\b(?:transactions?|expenses|purchases|payments|spending history|entries)\b/)
+  ) {
+    return make("list_transactions");
+  }
+
+  // Income
+  if (has(lower, /\bearn(?:ed|ings)?\b|\bincome\b|\bsalary\b|\breceived?\b|\bgot paid\b|\bcredited\b|\bmake\b|\bmade\b/)) {
+    return make("income_total");
+  }
+
+  // Spend in a specific category ("on food", "for groceries")
+  const category = findExpenseCategory(lower);
+  if (category) {
+    return make("category_spend", { categoryFilter: category });
+  }
+
+  // Total spending
+  if (has(lower, /\bspen[dt]\b|\bspending\b|\bexpens\w*\b|\bcost\b|\bpaid\b|\bpay(?:ments?)?\b|\bbought\b|\bpurchases?\b|\boutgoings?\b/)) {
+    return make("spend_total");
+  }
+
+  // A money question with nothing to anchor it ("how much?", "how much in september?")
+  if (has(lower, /\bhow much\b|\bmoney\b|\bfinances?\b|\bsummary\b|\boverview\b/)) {
+    return make(has(lower, /\bsummary\b|\boverview\b|\bfinances?\b/) ? "savings" : "ambiguous");
+  }
+
+  return null;
+}
+
 /**
  * Main deterministic parser for natural language user messages.
  */
@@ -265,7 +396,7 @@ export function parseUserMessage(
 
   if (pendingContext?.isAwaitingDescription) {
     // Single word or short phrase response like "Dinner", "Shopping", "Dinner with friends"
-    if (trimmed.length > 0 && !lower.startsWith("how much")) {
+    if (trimmed.length > 0 && !isQuestionLike(lower)) {
       const cat = inferCategory(trimmed, "expense");
       return {
         intent: "clarification_answer",
@@ -277,112 +408,11 @@ export function parseUserMessage(
 
   // -------------------------------------------------------------
   // 4. Financial Query Intent (DO NOT CREATE TRANSACTIONS FOR QUERIES!)
+  // Checked before transaction recording: "Which category did I spend the most on?"
+  // contains "spend" but is a question, never a new expense.
   // -------------------------------------------------------------
-  const isQuestion =
-    lower.startsWith("how much") ||
-    lower.startsWith("what is") ||
-    lower.startsWith("what's") ||
-    lower.startsWith("show me") ||
-    lower.startsWith("compare") ||
-    lower.includes("how much did i") ||
-    lower.includes("how much have i") ||
-    lower.includes("biggest expense") ||
-    lower.includes("most spent");
-
-  if (isQuestion) {
-    // Compare periods
-    if (lower.includes("compare") || (lower.includes("last month") && lower.includes("this month"))) {
-      return {
-        intent: "financial_query",
-        queryType: "compare_month",
-        datePhrase: "this month",
-      };
-    }
-
-    // Biggest expense category
-    if (
-      lower.includes("biggest expense") ||
-      lower.includes("highest expense") ||
-      lower.includes("most spent") ||
-      lower.includes("where did i spend most")
-    ) {
-      return {
-        intent: "financial_query",
-        queryType: "biggest_category",
-        datePhrase: lower.includes("last month") ? "last month" : "this month",
-      };
-    }
-
-    // Savings / Remaining balance query
-    if (
-      lower.includes("save") ||
-      lower.includes("saved") ||
-      lower.includes("left") ||
-      lower.includes("money do i have left") ||
-      lower.includes("net")
-    ) {
-      return {
-        intent: "financial_query",
-        queryType: "savings",
-        datePhrase: lower.includes("last month") ? "last month" : "this month",
-      };
-    }
-
-    // Income query
-    if (
-      lower.includes("earn") ||
-      lower.includes("income") ||
-      lower.includes("salary") ||
-      lower.includes("receive")
-    ) {
-      return {
-        intent: "financial_query",
-        queryType: "income_total",
-        datePhrase: lower.includes("today")
-          ? "today"
-          : lower.includes("last week")
-          ? "last week"
-          : lower.includes("last month")
-          ? "last month"
-          : "this month",
-      };
-    }
-
-    // Category specific spend (e.g., "How much did I spend on food this month?")
-    for (const [catName, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
-      if (keywords.some((kw) => lower.includes(kw)) || lower.includes(catName.toLowerCase())) {
-        return {
-          intent: "financial_query",
-          queryType: "category_spend",
-          datePhrase: lower.includes("today")
-            ? "today"
-            : lower.includes("yesterday")
-            ? "yesterday"
-            : lower.includes("last week")
-            ? "last week"
-            : lower.includes("last month")
-            ? "last month"
-            : "this month",
-          categoryFilter: catName,
-        };
-      }
-    }
-
-    // General spend query ("How much did I spend today?")
-    return {
-      intent: "financial_query",
-      queryType: "spend_total",
-      datePhrase: lower.includes("today")
-        ? "today"
-        : lower.includes("yesterday")
-        ? "yesterday"
-        : lower.includes("last week")
-        ? "last week"
-        : lower.includes("last month")
-        ? "last month"
-        : "this month",
-    };
-  }
+  const query = detectFinancialQuery(trimmed, referenceDate);
+  if (query) return query;
 
   // -------------------------------------------------------------
   // 5. Transaction Recording Intent (Income or Expense)
@@ -410,7 +440,7 @@ export function parseUserMessage(
 
     // Resolve date deterministically using dateService
     const parsedDate = parseRelativeDate(lower, referenceDate);
-    const dateStr = parsedDate ? parsedDate.dateStr : new Date(referenceDate).toISOString().split("T")[0];
+    const dateStr = parsedDate ? parsedDate.dateStr : toLocalDateStr(referenceDate);
 
     // Extract description & category
     let description: string | null = null;
@@ -483,7 +513,7 @@ export function parseUserMessage(
     const desc = onMatch ? onMatch[1].trim() : null;
     const cat = desc ? inferCategory(desc, "expense") : null;
     const parsedDate = parseRelativeDate(lower, referenceDate);
-    const dateStr = parsedDate ? parsedDate.dateStr : new Date(referenceDate).toISOString().split("T")[0];
+    const dateStr = parsedDate ? parsedDate.dateStr : toLocalDateStr(referenceDate);
 
     const draft: TransactionDraft = {
       type: "expense",

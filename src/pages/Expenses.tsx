@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import {
@@ -25,7 +25,14 @@ import {
 } from "lucide-react";
 import Button from "../components/common/Button";
 import { useCurrency } from "../contexts/CurrencyContext";
-import { isDateInPayCycle } from "../utils/dateUtils";
+import {
+  isDateInPayCycle,
+  shiftCycleKey,
+  todayLocalStr,
+  toLocalMonthStr,
+  toAmount,
+  roundMoney,
+} from "../utils/dateUtils";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
 
@@ -71,7 +78,15 @@ const Expenses = () => {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedMonth, setSelectedMonth] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
-  const { currency, payCycleType, salaryDay, getPayCycleRange, calculateEffectiveIncome } = useCurrency();
+  const {
+    currency,
+    payCycleType,
+    salaryDay,
+    getPayCycleRange,
+    getCurrentCycleKey,
+    getCycleKeyForDate,
+    calculateEffectiveIncome,
+  } = useCurrency();
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
   const [alerts, setAlerts] = useState<BudgetAlert[]>([]);
@@ -90,7 +105,7 @@ const Expenses = () => {
   const [newExpense, setNewExpense] = useState({
     amount: "",
     description: "",
-    date: new Date().toISOString().split("T")[0],
+    date: todayLocalStr(),
     categories: [] as string[],
   });
 
@@ -99,10 +114,21 @@ const Expenses = () => {
     color: DEFAULT_COLORS[0],
   });
 
+  const incomeRequestRef = useRef(0);
   const updateEffectiveIncome = async () => {
-    const income = await calculateEffectiveIncome(selectedMonth);
-    setEffectiveIncome(income);
+    const requestId = ++incomeRequestRef.current;
+    try {
+      const income = await calculateEffectiveIncome(selectedMonth);
+      if (requestId === incomeRequestRef.current) setEffectiveIncome(income);
+    } catch (err) {
+      // Keep the previous figure rather than showing a misleading 0
+      console.error("Error calculating effective income:", err);
+    }
   };
+  // The realtime subscription below is registered once; route it through a ref so it
+  // always recalculates for the *currently* selected period, not the initial one.
+  const updateEffectiveIncomeRef = useRef(updateEffectiveIncome);
+  updateEffectiveIncomeRef.current = updateEffectiveIncome;
 
   useEffect(() => {
     fetchExpenses();
@@ -116,7 +142,7 @@ const Expenses = () => {
         "postgres_changes",
         { event: "*", schema: "public", table: "income" },
         () => {
-          updateEffectiveIncome();
+          updateEffectiveIncomeRef.current();
         }
       )
       .subscribe();
@@ -131,13 +157,8 @@ const Expenses = () => {
   }, [selectedMonth, payCycleType, salaryDay]);
 
   const changeMonth = (offset: number) => {
-    const baseMonth =
-      selectedMonth === "all"
-        ? new Date().toISOString().slice(0, 7)
-        : selectedMonth;
-    const [year, month] = baseMonth.split("-").map(Number);
-    const date = new Date(year, month - 1 + offset, 1);
-    setSelectedMonth(date.toISOString().slice(0, 7));
+    const baseMonth = selectedMonth === "all" ? getCurrentCycleKey() : selectedMonth;
+    setSelectedMonth(shiftCycleKey(baseMonth, offset));
   };
 
   const fetchExceededBudgets = async () => {
@@ -146,8 +167,8 @@ const Expenses = () => {
     } = await supabase.auth.getUser();
     if (!user) return;
 
-    const today = new Date();
-    const currentYearMonth = today.toISOString().slice(0, 7);
+    // Budgets are stored per calendar month
+    const currentYearMonth = toLocalMonthStr(new Date());
     const currentMonthFullDate = `${currentYearMonth}-01`;
 
     const { data: budgets, error } = await supabase
@@ -284,9 +305,8 @@ const Expenses = () => {
   };
 
   const calculateTotalExpenses = () => {
-    return filterExpenses().reduce(
-      (total, expense) => total + expense.amount,
-      0
+    return roundMoney(
+      filterExpenses().reduce((total, expense) => total + toAmount(expense.amount), 0)
     );
   };
 
@@ -480,7 +500,7 @@ const Expenses = () => {
           }
         }
 
-        const expenseMonth = newDate.slice(0, 7);
+        const expenseMonth = getCycleKeyForDate(newDate);
         if (selectedMonth !== "all" && selectedMonth !== expenseMonth) {
           setSelectedMonth(expenseMonth);
         }
@@ -543,7 +563,7 @@ const Expenses = () => {
           }
         }
 
-        const expenseMonth = newExpense.date.slice(0, 7);
+        const expenseMonth = getCycleKeyForDate(newExpense.date);
         if (selectedMonth !== "all" && selectedMonth !== expenseMonth) {
           setSelectedMonth(expenseMonth);
         }
@@ -552,7 +572,7 @@ const Expenses = () => {
       setNewExpense({
         amount: "",
         description: "",
-        date: new Date().toISOString().split("T")[0],
+        date: todayLocalStr(),
         categories: [],
       });
       setIsAddingExpense(false);
@@ -760,7 +780,7 @@ const Expenses = () => {
     }
   };
 
-  const currentSystemMonth = new Date().toISOString().slice(0, 7);
+  const currentSystemMonth = getCurrentCycleKey();
 
   const getMonthPeriodStatus = (month: string) => {
     if (month === "all") {
@@ -969,7 +989,7 @@ const Expenses = () => {
                 setNewExpense({
                   amount: "",
                   description: "",
-                  date: new Date().toISOString().split("T")[0],
+                  date: todayLocalStr(),
                   categories: [],
                 });
                 setIsAddingExpense(true);
@@ -1485,9 +1505,7 @@ const Expenses = () => {
         <div className="glass-card p-4 sm:p-6 overflow-x-auto">
           {(() => {
             const activeMonthStr =
-              selectedMonth === "all"
-                ? new Date().toISOString().slice(0, 7)
-                : selectedMonth;
+              selectedMonth === "all" ? getCurrentCycleKey() : selectedMonth;
 
             const [yearStr, monthStr] = activeMonthStr.split("-");
             const year = parseInt(yearStr, 10);
@@ -1497,7 +1515,7 @@ const Expenses = () => {
             const firstDayOfWeek = firstDayObj.getDay();
             const daysInMonth = new Date(year, month, 0).getDate();
             const totalCells = firstDayOfWeek + daysInMonth > 35 ? 42 : 35;
-            const todayStr = new Date().toISOString().split("T")[0];
+            const todayStr = todayLocalStr();
 
             return (
               <>

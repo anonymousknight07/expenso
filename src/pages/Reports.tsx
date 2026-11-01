@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useCurrency } from "../contexts/CurrencyContext";
+import { toLocalDateStr } from "../utils/dateUtils";
 import {
   FileSpreadsheet,
   File as FilePdf,
@@ -118,8 +119,8 @@ const Reports = () => {
         )
       `)
       .eq("user_id", user.id)
-      .gte("date", startDate.toISOString())
-      .lte("date", endDate.toISOString());
+      .gte("date", toLocalDateStr(startDate))
+      .lte("date", toLocalDateStr(endDate));
 
     if (expensesData) {
       const formattedExpenses = expensesData.map((expense: any) => {
@@ -146,8 +147,8 @@ const Reports = () => {
       .from("income")
       .select("*")
       .eq("user_id", user.id)
-      .gte("date", startDate.toISOString())
-      .lte("date", endDate.toISOString());
+      .gte("date", toLocalDateStr(startDate))
+      .lte("date", toLocalDateStr(endDate));
 
     if (incomesData) {
       setIncomes(incomesData);

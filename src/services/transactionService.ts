@@ -124,18 +124,9 @@ export async function ensureExpenseCategory(
       .single();
 
     if (createErr || !created) {
+      // Leave the expense uncategorised rather than filing it under an unrelated category
       console.warn("Could not create expense category:", createErr);
-      // Fallback: fetch any available category
-      const { data: anyCat } = await supabase
-        .from("expense_categories")
-        .select("id, name")
-        .eq("user_id", userId)
-        .limit(1);
-
-      if (anyCat && anyCat.length > 0) {
-        return { id: anyCat[0].id, name: anyCat[0].name };
-      }
-      return { id: "general", name: normalized };
+      return { id: "general", name: "Uncategorized" };
     }
 
     return { id: created.id, name: created.name };

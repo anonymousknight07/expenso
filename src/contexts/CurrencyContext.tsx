@@ -1,6 +1,13 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
-import { getPayCycleRange, PayCycleRange, PayCycleType } from '../utils/dateUtils';
+import {
+  getPayCycleRange,
+  getCurrentCycleKey,
+  getCycleKeyForDate,
+  PayCycleRange,
+  PayCycleType,
+} from '../utils/dateUtils';
+import { fetchEffectiveIncome } from '../services/periodSummaryService';
 
 interface Currency {
   code: string;
@@ -17,6 +24,11 @@ interface CurrencyContextType {
   setPayCycleType: (type: PayCycleType) => void;
   setSalaryDay: (day: number) => void;
   getPayCycleRange: (targetMonth?: string | Date | null) => PayCycleRange;
+  /** Period key (YYYY-MM) of the cycle active today. */
+  getCurrentCycleKey: () => string;
+  /** Period key (YYYY-MM) of the cycle containing a date. */
+  getCycleKeyForDate: (date: Date | string) => string;
+  /** Effective income for a period key ('YYYY-MM', 'all', or current when omitted). Throws on load failure. */
   calculateEffectiveIncome: (targetMonth?: string) => Promise<number>;
 }
 
@@ -46,6 +58,8 @@ const CurrencyContext = createContext<CurrencyContextType>({
   setPayCycleType: () => {},
   setSalaryDay: () => {},
   getPayCycleRange: (targetMonth?: string | Date | null) => getPayCycleRange(targetMonth, 'calendar', 28),
+  getCurrentCycleKey: () => getCurrentCycleKey('calendar', 28),
+  getCycleKeyForDate: (date: Date | string) => getCycleKeyForDate(date, 'calendar', 28),
   calculateEffectiveIncome: async () => 0,
 });
 
@@ -69,54 +83,25 @@ export const CurrencyProvider = ({ children }: { children: React.ReactNode }) =>
     [payCycleType, salaryDay]
   );
 
-  const calculateDaysInMonth = (date: Date) => {
-    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-  };
+  const getCurrentCycleKeyBound = useCallback(
+    () => getCurrentCycleKey(payCycleType, salaryDay),
+    [payCycleType, salaryDay]
+  );
 
-  const calculateEffectiveIncome = async (targetMonth?: string) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return 0;
+  const getCycleKeyForDateBound = useCallback(
+    (date: Date | string) => getCycleKeyForDate(date, payCycleType, salaryDay),
+    [payCycleType, salaryDay]
+  );
 
-    let query = supabase.from('income').select('*').eq('user_id', user.id);
-
-    if (targetMonth !== 'all') {
-      const range = getPayCycleRange(targetMonth, payCycleType, salaryDay);
-      query = query.gte('date', range.startDateStr).lte('date', range.endDateStr);
-    }
-
-    const { data: incomes, error } = await query;
-
-    if (error || !incomes) return 0;
-
-    let totalIncome = 0;
-    const leaves = incomes.filter(income =>
-      income.is_holiday &&
-      income.holiday_type === 'leave' &&
-      !isWeekend(new Date(income.date))
-    );
-
-    incomes.forEach(income => {
-      if (!income.is_holiday) {
-        const amt = Number(income.in_hand_amount) || Number(income.amount) || 0;
-        totalIncome += amt;
-      }
-    });
-
-    if (leaves.length > 0 && totalIncome > 0) {
-      const range = getPayCycleRange(targetMonth, payCycleType, salaryDay);
-      const daysInMonth = calculateDaysInMonth(range.startDate);
-      const dailyPay = totalIncome / (daysInMonth || 30);
-      const leaveDeduction = leaves.length * dailyPay;
-      totalIncome = Math.max(0, totalIncome - leaveDeduction);
-    }
-
-    return totalIncome;
-  };
-
-  const isWeekend = (date: Date) => {
-    const day = date.getDay();
-    return day === 0 || day === 6;
-  };
+  const calculateEffectiveIncome = useCallback(
+    async (targetMonth?: string) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return 0;
+      const periodKey = targetMonth || getCurrentCycleKey(payCycleType, salaryDay);
+      return fetchEffectiveIncome(user.id, periodKey, { payCycleType, salaryDay });
+    },
+    [payCycleType, salaryDay]
+  );
 
   useEffect(() => {
     const loadUserPreferences = async () => {
@@ -180,6 +165,8 @@ export const CurrencyProvider = ({ children }: { children: React.ReactNode }) =>
       setPayCycleType: updatePayCycleType,
       setSalaryDay: updateSalaryDay,
       getPayCycleRange: getPayCycleRangeBound,
+      getCurrentCycleKey: getCurrentCycleKeyBound,
+      getCycleKeyForDate: getCycleKeyForDateBound,
       calculateEffectiveIncome
     }}>
       {children}

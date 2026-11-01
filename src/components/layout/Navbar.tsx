@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 import { useCurrency } from "../../contexts/CurrencyContext";
 import { SalarySettingsModal } from "../common/SalarySettingsModal";
+import { listMyInvitations } from "../../services/groupService";
 
 interface NavItem {
   name: string;
@@ -17,11 +18,13 @@ const PRIMARY_ITEMS: NavItem[] = [
   { name: "Expenses", path: "/expenses" },
   { name: "Income", path: "/income" },
   { name: "Budget", path: "/budget" },
+  { name: "Groups", path: "/groups" },
   { name: "Reports", path: "/reports" },
 ];
 
 const MORE_ITEMS: NavItem[] = [
   { name: "UPI Sync", path: "/upi-sync" },
+  { name: "Import Statement", path: "/import" },
   { name: "Achievements", path: "/achievements" },
   { name: "Market News", path: "/market" },
   { name: "Receipt Scan", path: "/receipt-scanner" },
@@ -33,6 +36,7 @@ const Navbar = () => {
   const [isCurrencyMenuOpen, setIsCurrencyMenuOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [isSalarySettingsOpen, setIsSalarySettingsOpen] = useState(false);
+  const [pendingInvites, setPendingInvites] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
   const { currency, setCurrency, availableCurrencies, payCycleType, salaryDay } = useCurrency();
@@ -79,7 +83,30 @@ const Navbar = () => {
     navigate("/");
   };
 
-  const isActive = (path: string) => location.pathname === path;
+  // Group invitations waiting for this user (refreshed on navigation and after responding)
+  useEffect(() => {
+    if (!user) {
+      setPendingInvites(0);
+      return;
+    }
+    const refresh = () =>
+      listMyInvitations()
+        .then((rows) => setPendingInvites(rows.length))
+        .catch(() => setPendingInvites(0));
+    refresh();
+    window.addEventListener("expenso:invitations-changed", refresh);
+    return () => window.removeEventListener("expenso:invitations-changed", refresh);
+  }, [user, location.pathname]);
+
+  const badge = (item: NavItem) =>
+    item.path === "/groups" && pendingInvites > 0 ? (
+      <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-yellow text-black text-[10px] font-bold">
+        {pendingInvites}
+      </span>
+    ) : null;
+
+  const isActive = (path: string) =>
+    location.pathname === path || (path !== "/" && location.pathname.startsWith(`${path}/`));
   const moreIsActive = MORE_ITEMS.some((item) => isActive(item.path));
 
   const linkClasses = (path: string) =>
@@ -113,6 +140,7 @@ const Navbar = () => {
                 {PRIMARY_ITEMS.map((item) => (
                   <Link key={item.name} to={item.path} className={linkClasses(item.path)}>
                     {item.name}
+                    {badge(item)}
                   </Link>
                 ))}
 
@@ -251,6 +279,7 @@ const Navbar = () => {
                       onClick={() => setIsMenuOpen(false)}
                     >
                       {item.name}
+                      {badge(item)}
                     </Link>
                   )
                 )}

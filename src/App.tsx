@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
@@ -20,6 +21,9 @@ import ChatBot from "./components/chat/ChatBot";
 import MarketNews from "./pages/MarketNews";
 import UpiSync from "./pages/UpiSync";
 import Achievements from "./pages/Achievements";
+import Groups from "./pages/Groups";
+import GroupDetail from "./pages/GroupDetail";
+import ImportStatement from "./pages/ImportStatement";
 import NotFound from "./pages/NotFound";
 
 // Helper to reduce repetition
@@ -150,6 +154,30 @@ function App() {
             }
           />
           <Route
+            path="/groups"
+            element={
+              <PrivatePage>
+                <Groups />
+              </PrivatePage>
+            }
+          />
+          <Route
+            path="/groups/:groupId"
+            element={
+              <PrivatePage>
+                <GroupDetail />
+              </PrivatePage>
+            }
+          />
+          <Route
+            path="/import"
+            element={
+              <PrivatePage>
+                <ImportStatement />
+              </PrivatePage>
+            }
+          />
+          <Route
             path="/achievements"
             element={
               <PrivatePage>
@@ -167,6 +195,7 @@ function App() {
         </Routes>
 
         <ChatBot />
+        <Toaster position="top-center" />
       </Router>
     </CurrencyProvider>
   );

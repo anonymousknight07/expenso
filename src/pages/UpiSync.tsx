@@ -16,128 +16,19 @@ import {
 } from "lucide-react";
 const upilogo = "/upi.png";
 import Button from "../components/common/Button";
+import { ParsedUpiMessage, parseUpiMessage, splitMessages } from "../utils/upiMessage";
+import { importRows, ReviewRow } from "../services/import/importService";
+import { matchUserCategory, suggestCategory } from "../services/import/categorizer";
 
-/** A UPI transaction parsed out of an SMS / app-notification text */
-interface ParsedTxn {
+interface ParsedTxn extends ParsedUpiMessage {
   id: string; // local id
-  amount: number;
-  direction: "debit" | "credit";
-  merchant: string;
-  vpa: string | null;
-  ref: string | null;
-  date: string; // YYYY-MM-DD
-  raw: string;
   selected: boolean;
   status: "pending" | "imported" | "duplicate" | "error";
 }
 
 const UPI_CATEGORY_NAME = "UPI";
-const UPI_CATEGORY_COLOR = "#45B7D1";
 const SEEN_REFS_KEY = "expenso_upi_seen_refs";
 const AUTO_CAPTURE_KEY = "expenso_upi_auto_capture";
-
-/* ---------- parsing helpers ---------- */
-
-const MONTHS: Record<string, number> = {
-  jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
-  jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
-};
-
-const toISODate = (d: Date) => {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-};
-
-const parseDate = (text: string): string => {
-  // 12-Jun-26 / 12 Jun 2026 / 12-jun-2026
-  let m = text.match(/(\d{1,2})[-\s/]([A-Za-z]{3})[a-z]*[-\s/](\d{2,4})/);
-  if (m) {
-    const month = MONTHS[m[2].slice(0, 3).toLowerCase()];
-    if (month !== undefined) {
-      let year = parseInt(m[3], 10);
-      if (year < 100) year += 2000;
-      const d = new Date(year, month, parseInt(m[1], 10));
-      if (!isNaN(d.getTime())) return toISODate(d);
-    }
-  }
-  // 12/06/2026 or 12-06-26 (assume DD/MM/YYYY, the Indian convention)
-  m = text.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
-  if (m) {
-    let year = parseInt(m[3], 10);
-    if (year < 100) year += 2000;
-    const d = new Date(year, parseInt(m[2], 10) - 1, parseInt(m[1], 10));
-    if (!isNaN(d.getTime()) && d.getTime() <= Date.now()) return toISODate(d);
-  }
-  return toISODate(new Date());
-};
-
-/**
- * Parse one message blob into a transaction.
- * Understands common GPay / PhonePe / Paytm / bank SMS formats, e.g.
- *  "Rs.249.00 debited from A/c XX1234 on 05-Jul-26 to VPA swiggy@ybl (UPI Ref No 518812345678)"
- *  "You paid ₹120 to Ramesh Tea Stall via Google Pay. UPI transaction ID: 51881..."
- *  "INR 1,500.00 credited to your A/c via UPI from rahul@okaxis"
- */
-export const parseUpiMessage = (raw: string): Omit<ParsedTxn, "id" | "selected" | "status"> | null => {
-  const text = raw.replace(/\s+/g, " ").trim();
-  if (!text) return null;
-
-  const amountMatch = text.match(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i);
-  if (!amountMatch) return null;
-  const amount = parseFloat(amountMatch[1].replace(/,/g, ""));
-  if (!amount || isNaN(amount)) return null;
-
-  const isDebit = /debit|paid|sent|payment of|purchase|spent|withdrawn/i.test(text);
-  const isCredit = /credit|received|deposited|refund/i.test(text);
-  // A UPI message must at least look like a transaction
-  if (!isDebit && !isCredit) return null;
-  // Messages can mention both ("debited ... credited to beneficiary") — debit wins
-  const direction: "debit" | "credit" = isDebit ? "debit" : "credit";
-
-  const vpaMatch = text.match(/([a-z0-9][a-z0-9.\-_]{1,}@[a-z][a-z0-9]{1,})/i);
-  const vpa = vpaMatch ? vpaMatch[1].toLowerCase() : null;
-
-  const refMatch =
-    text.match(/(?:ref(?:erence)?\s*(?:no|number)?\.?\s*:?\s*)(\d{6,})/i) ||
-    text.match(/(?:utr|txn\s*id|transaction\s*id)\s*:?\s*([a-z0-9]{6,})/i) ||
-    text.match(/\b(\d{12})\b/);
-  const ref = refMatch ? refMatch[1] : null;
-
-  // Merchant: "to <name>" / "at <name>" / "<name> credited" / fall back to VPA handle
-  let merchant = "";
-  const toMatch = text.match(/\b(?:to|at)\s+(?:vpa\s+)?(?!your\b|a\/c|account\b)([A-Za-z][A-Za-z0-9 &.'-]{2,40}?)(?=\s+(?:on|via|upi|ref|through|from|txn|a\/c)\b|[.,(]|$)/i);
-  if (toMatch) merchant = toMatch[1].trim();
-  if (!merchant && direction === "debit") {
-    // e.g. "...debited for Rs 560.00 on 08-Jul-26; Big Bazaar credited."
-    const beneficiary = text.match(/[;,]\s*([A-Za-z][A-Za-z0-9 &.'-]{2,40}?)\s+credited/i);
-    if (beneficiary) merchant = beneficiary[1].trim();
-  }
-  if (!merchant && vpa) merchant = vpa.split("@")[0].replace(/[._-]/g, " ");
-  if (!merchant) merchant = direction === "debit" ? "UPI payment" : "UPI credit";
-
-  return {
-    amount,
-    direction,
-    merchant,
-    vpa,
-    ref,
-    date: parseDate(text),
-    raw: text,
-  };
-};
-
-/** Split pasted text into candidate messages (blank lines or one per line). */
-const splitMessages = (text: string): string[] => {
-  const blocks = text.split(/\n\s*\n/).flatMap((block) => {
-    // If a block has several lines that each look like their own SMS, split per line
-    const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
-    const smsLike = lines.filter((l) => /(?:rs\.?|inr|₹)\s*[\d,]/i.test(l));
-    return smsLike.length > 1 ? lines : [block];
-  });
-  return blocks.map((b) => b.trim()).filter(Boolean);
-};
 
 /* ---------- component ---------- */
 
@@ -289,29 +180,7 @@ const UpiSync = () => {
     localStorage.setItem(AUTO_CAPTURE_KEY, next ? "1" : "0");
   };
 
-  /** Find or create the "UPI" expense category for this user */
-  const ensureUpiCategory = async (userId: string): Promise<string | null> => {
-    const { data: existing } = await supabase
-      .from("expense_categories")
-      .select("id")
-      .eq("user_id", userId)
-      .ilike("name", UPI_CATEGORY_NAME)
-      .maybeSingle();
-    if (existing) return existing.id;
-
-    const { data: created, error } = await supabase
-      .from("expense_categories")
-      .insert([{ name: UPI_CATEGORY_NAME, color: UPI_CATEGORY_COLOR, user_id: userId }])
-      .select("id")
-      .single();
-    if (error) {
-      console.error("Error creating UPI category:", error);
-      return null;
-    }
-    return created.id;
-  };
-
-  /** Pick an income category for UPI credits ("UPI" > "Other" > first available) */
+  /** Pick an income category for UPI credits ("UPI" > "Other" > none) */
   const findIncomeCategory = async (): Promise<string | null> => {
     const { data: categories } = await supabase
       .from("income_categories")
@@ -321,7 +190,7 @@ const UpiSync = () => {
 
     const byName = (needle: string) =>
       categories.find((c) => c.name?.toLowerCase().includes(needle));
-    return (byName("upi") ?? byName("other") ?? categories[0]).id;
+    return (byName("upi") ?? byName("other"))?.id ?? null;
   };
 
   const importSelected = async () => {
@@ -340,115 +209,63 @@ const UpiSync = () => {
       return;
     }
 
-    const needsExpense = selected.some((t) => t.direction === "debit");
-    const needsIncome = selected.some((t) => t.direction === "credit");
-    const expenseCategoryId = needsExpense ? await ensureUpiCategory(user.id) : null;
-    const incomeCategoryId = needsIncome ? await findIncomeCategory() : null;
+    const [{ data: cats }, incomeCategoryId] = await Promise.all([
+      supabase.from("expense_categories").select("name").eq("user_id", user.id),
+      findIncomeCategory(),
+    ]);
+    const userCategoryNames = (cats ?? []).map((c: any) => c.name as string);
 
-    let importedExpenses = 0;
-    let importedIncome = 0;
-    let duplicates = 0;
+    // Debits → expenses (auto-categorised, "UPI" when nothing matches); credits → income.
+    // Duplicates are rejected by the database using the UPI reference / transaction details.
+    const rows: ReviewRow[] = txns
+      .filter((t) => t.status === "pending")
+      .map((t) => ({
+        rowKey: t.id,
+        type: t.direction === "debit" ? "expense" : "income",
+        amount: t.amount,
+        date: t.date,
+        time: null,
+        description: t.merchant,
+        merchant: t.merchant,
+        externalRef: t.ref,
+        paymentMethod: t.vpa ? `UPI (${t.vpa})` : "UPI",
+        suggestedCategory: null,
+        issues: [],
+        excludedReason: null,
+        raw: t.raw,
+        selected: t.selected,
+        category: matchUserCategory(suggestCategory("expense", t.merchant, t.vpa) ?? UPI_CATEGORY_NAME, userCategoryNames),
+        incomeCategoryId,
+        status: "new",
+      }));
 
-    for (const txn of selected) {
-      const targetTable = txn.direction === "debit" ? "expenses" : "income";
-      try {
-        // Dedupe against rows already in the database (by UPI ref in the description)
-        if (txn.ref) {
-          const { data: dupe } = await supabase
-            .from(targetTable)
-            .select("id")
-            .eq("user_id", user.id)
-            .ilike("description", `%${txn.ref}%`)
-            .limit(1);
-          if (dupe && dupe.length > 0) {
-            setTxns((prev) =>
-              prev.map((t) => (t.id === txn.id ? { ...t, status: "duplicate" } : t))
-            );
-            rememberRef(txn.ref);
-            duplicates++;
-            continue;
-          }
-        }
-
-        const description = `${txn.merchant}${txn.vpa ? ` (${txn.vpa})` : ""} — UPI${
-          txn.ref ? ` Ref ${txn.ref}` : ""
-        }`;
-
-        if (txn.direction === "debit") {
-          const { data: expense, error: expenseError } = await supabase
-            .from("expenses")
-            .insert([
-              {
-                amount: txn.amount,
-                description,
-                date: txn.date,
-                user_id: user.id,
-              },
-            ])
-            .select()
-            .single();
-          if (expenseError) throw expenseError;
-
-          if (expenseCategoryId) {
-            await supabase.from("expense_category_mappings").insert([
-              { expense_id: expense.id, category_id: expenseCategoryId, user_id: user.id },
-            ]);
-
-            // Keep the budget's "spent" in sync, same as manual expense entry
-            const month = `${txn.date.slice(0, 7)}-01`;
-            const { data: budget } = await supabase
-              .from("budgets")
-              .select("*")
-              .eq("category_id", expenseCategoryId)
-              .eq("month", month)
-              .maybeSingle();
-            if (budget) {
-              await supabase
-                .from("budgets")
-                .update({ spent: budget.spent + txn.amount })
-                .eq("id", budget.id);
-            }
-          }
-          importedExpenses++;
-        } else {
-          // Credit → income row. Dashboard/Reports sum in_hand_amount || amount,
-          // so setting both keeps every existing total consistent.
-          const { error: incomeError } = await supabase.from("income").insert([
-            {
-              amount: txn.amount,
-              in_hand_amount: txn.amount,
-              description,
-              date: txn.date,
-              is_holiday: false,
-              ...(incomeCategoryId ? { category_id: incomeCategoryId } : {}),
-              user_id: user.id,
-            },
-          ]);
-          if (incomeError) throw incomeError;
-          importedIncome++;
-        }
-
-        if (txn.ref) rememberRef(txn.ref);
-        setTxns((prev) =>
-          prev.map((t) => (t.id === txn.id ? { ...t, status: "imported" } : t))
-        );
-      } catch (error) {
-        console.error("Error importing UPI transaction:", error);
-        setTxns((prev) =>
-          prev.map((t) => (t.id === txn.id ? { ...t, status: "error" } : t))
-        );
-      }
+    try {
+      const summary = await importRows("upi_sms", null, null, rows);
+      setTxns((prev) =>
+        prev.map((t) => {
+          const res = summary.results.get(t.id);
+          if (!res) return t;
+          if (t.ref && res.status !== "failed") rememberRef(t.ref);
+          return {
+            ...t,
+            status: res.status === "imported" ? "imported" : res.status === "duplicate" ? "duplicate" : "error",
+          };
+        })
+      );
+      const parts: string[] = [];
+      if (summary.imported > 0) parts.push(`${summary.imported} transaction${summary.imported > 1 ? "s" : ""}`);
+      if (summary.duplicates > 0) parts.push(`${summary.duplicates} duplicate${summary.duplicates > 1 ? "s" : ""} skipped`);
+      if (summary.failed > 0) parts.push(`${summary.failed} failed`);
+      setMessage({
+        kind: summary.failed > 0 ? "warn" : "ok",
+        text: parts.length > 0 ? `Imported: ${parts.join(", ")}.` : "Nothing imported.",
+      });
+    } catch (error) {
+      console.error("Error importing UPI transactions:", error);
+      setMessage({ kind: "warn", text: "Import failed. Please try again." });
+    } finally {
+      setImporting(false);
     }
-
-    setImporting(false);
-    const parts: string[] = [];
-    if (importedExpenses > 0) parts.push(`${importedExpenses} expense${importedExpenses > 1 ? "s" : ""}`);
-    if (importedIncome > 0) parts.push(`${importedIncome} income entr${importedIncome > 1 ? "ies" : "y"}`);
-    if (duplicates > 0) parts.push(`${duplicates} duplicate${duplicates > 1 ? "s" : ""} skipped`);
-    setMessage({
-      kind: "ok",
-      text: parts.length > 0 ? `Imported: ${parts.join(", ")}.` : "Nothing imported.",
-    });
   };
 
   const pendingSelectable = txns.filter((t) => t.status === "pending");
@@ -660,7 +477,7 @@ const UpiSync = () => {
                     </p>
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    {new Date(txn.date).toLocaleDateString()}
+                    {new Date(`${txn.date}T00:00:00`).toLocaleDateString()}
                     {txn.vpa && <> · {txn.vpa}</>}
                     {txn.ref && <> · Ref {txn.ref}</>}
                   </p>
@@ -684,7 +501,12 @@ const UpiSync = () => {
                   )}
                   {txn.direction === "credit" && txn.status === "pending" && (
                     <span className="text-xs text-slate-400 mt-1 inline-block">
-                      Credit — not imported (expenses track debits only)
+                      Credit — will be added to income
+                    </span>
+                  )}
+                  {!txn.dateFound && txn.status === "pending" && (
+                    <span className="text-xs text-amber-300 mt-1 block">
+                      No date in this message — today's date will be used
                     </span>
                   )}
                 </div>

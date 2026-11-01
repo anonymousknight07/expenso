@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useCurrency } from '../contexts/CurrencyContext';
+import { fetchPeriodTotals } from '../services/periodSummaryService';
+import { parseLocalDate, shiftCycleKey } from '../utils/dateUtils';
 import { ALL_BADGES, syncUserXPAndAchievements } from '../lib/achievements';
 
 
@@ -261,11 +263,14 @@ const Dashboard = () => {
     price: '',
     reflection: '',
   });
-  const [selectedMonth, setSelectedMonth] = useState<string>(() =>
-    new Date().toISOString().slice(0, 7)
-  );
-
-  const { currency, payCycleType, salaryDay, getPayCycleRange, calculateEffectiveIncome } = useCurrency();
+  const { currency, payCycleType, salaryDay, getPayCycleRange, getCurrentCycleKey } = useCurrency();
+  // Period key: 'YYYY-MM' of the selected cycle (salary cycles are keyed by the month they end in) or 'all'
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => getCurrentCycleKey());
+  const [isLoadingPeriod, setIsLoadingPeriod] = useState(true);
+  const [periodError, setPeriodError] = useState<string | null>(null);
+  // Only the latest request may update the period figures (prevents stale responses
+  // from a previously selected month overwriting the current one).
+  const periodRequestRef = useRef(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -274,73 +279,43 @@ const Dashboard = () => {
   }, [selectedMonth, payCycleType, salaryDay]);
 
   const changeMonth = (offset: number) => {
-    const baseMonth =
-      selectedMonth === "all"
-        ? new Date().toISOString().slice(0, 7)
-        : selectedMonth;
-    const [year, month] = baseMonth.split("-").map(Number);
-    const date = new Date(year, month - 1 + offset, 1);
-    setSelectedMonth(date.toISOString().slice(0, 7));
+    const baseMonth = selectedMonth === "all" ? getCurrentCycleKey() : selectedMonth;
+    setSelectedMonth(shiftCycleKey(baseMonth, offset));
   };
 
   const fetchFinancialData = async (monthToUse = selectedMonth) => {
+    const requestId = ++periodRequestRef.current;
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
-    const cycleRange = getPayCycleRange(monthToUse);
-    const startOfMonth = cycleRange.startDateStr;
-    const endOfMonth = cycleRange.endDateStr;
+    setIsLoadingPeriod(true);
+    setPeriodError(null);
+    try {
+      const totals = await fetchPeriodTotals(user.id, monthToUse, { payCycleType, salaryDay });
+      if (requestId !== periodRequestRef.current) return;
 
-    const monthlyIncome = await calculateEffectiveIncome(monthToUse);
-    setTotalIncome(monthlyIncome);
+      setTotalIncome(totals.totalIncome);
+      setTotalExpenses(totals.totalExpenses);
 
-    let query = supabase
-      .from('expenses')
-      .select(`
-        amount,
-        date,
-        expense_category_mappings (
-          expense_categories (
-            name,
-            color
-          )
-        )
-      `)
-      .eq('user_id', user.id);
-
-    if (monthToUse !== 'all') {
-      query = query.gte('date', startOfMonth).lte('date', endOfMonth);
-    }
-
-    const { data: expensesData } = await query;
-
-    if (expensesData) {
-      const totalExp = expensesData.reduce((sum, exp) => sum + exp.amount, 0);
-      setTotalExpenses(totalExp);
-
-      const dailyExp = expensesData.reduce((acc: Record<string, number>, exp: any) => {
-        const date = new Date(exp.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      const dailyExp = totals.expenses.reduce((acc: Record<string, number>, exp) => {
+        const date = parseLocalDate(exp.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
         acc[date] = (acc[date] || 0) + exp.amount;
         return acc;
       }, {});
       setDailyExpenses(Object.entries(dailyExp).map(([date, amount]) => ({ date, amount })));
 
-      const categoryExp = expensesData.reduce((acc: Record<string, number>, exp) => {
-        const mapping: any = Array.isArray(exp.expense_category_mappings)
-          ? exp.expense_category_mappings[0]
-          : exp.expense_category_mappings;
-        const cat = Array.isArray(mapping?.expense_categories)
-          ? mapping.expense_categories[0]
-          : mapping?.expense_categories;
-        const category = cat?.name ?? "Uncategorized";
-        acc[category] = (acc[category] || 0) + exp.amount;
+      const categoryExp = totals.expenses.reduce((acc: Record<string, number>, exp) => {
+        acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
         return acc;
       }, {});
       setCategoryExpenses(Object.entries(categoryExp).map(([category, amount]) => ({ category, amount })));
-    } else {
-      setTotalExpenses(0);
-      setDailyExpenses([]);
-      setCategoryExpenses([]);
+    } catch (err) {
+      if (requestId !== periodRequestRef.current) return;
+      console.error('Error loading period totals:', err);
+      // Keep the last figures on screen and flag them, never replace them with zeros
+      setPeriodError("Couldn't load figures for this period. Check your connection and try again.");
+    } finally {
+      if (requestId === periodRequestRef.current) setIsLoadingPeriod(false);
     }
   };
 
@@ -522,7 +497,11 @@ const fetchLeaderboard = async () => {
       query = query.gte("date", cycleRange.startDateStr).lte("date", cycleRange.endDateStr);
     }
 
-    const { data } = await query.order("date", { ascending: false }).limit(6);
+    const { data, error } = await query.order("date", { ascending: false }).limit(6);
+    if (error) {
+      console.error("Error loading recent expenses:", error);
+      return;
+    }
     setRecentExpenses(data || []);
   };
 
@@ -1417,7 +1396,7 @@ useEffect(() => {
           </div>
 
           <button
-            onClick={() => setSelectedMonth(selectedMonth === 'all' ? new Date().toISOString().slice(0, 7) : 'all')}
+            onClick={() => setSelectedMonth(selectedMonth === 'all' ? getCurrentCycleKey() : 'all')}
             className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
               selectedMonth === 'all'
                 ? 'bg-yellow/20 text-yellow border-yellow/40'
@@ -1429,6 +1408,18 @@ useEffect(() => {
         </div>
       </div>
 
+      {periodError && (
+        <div className="mb-4 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-sm text-red-300 flex items-center justify-between gap-3">
+          <span>{periodError}</span>
+          <button
+            onClick={() => fetchFinancialData(selectedMonth)}
+            className="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Period summary cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
         <div className="glass-card p-5">
@@ -1439,8 +1430,7 @@ useEffect(() => {
             <h2 className="text-sm font-medium text-gray-300">Income</h2>
           </div>
           <p className="text-2xl md:text-3xl font-bold text-white">
-            {currency.symbol}
-            {totalIncome.toFixed(2)}
+            {isLoadingPeriod ? '…' : `${currency.symbol}${totalIncome.toFixed(2)}`}
           </p>
           <p className="text-xs text-gray-400 mt-1">
             {selectedMonth === 'all' ? 'all time' : getPayCycleRange(selectedMonth).label}
@@ -1455,8 +1445,7 @@ useEffect(() => {
             <h2 className="text-sm font-medium text-gray-300">Expenses</h2>
           </div>
           <p className="text-2xl md:text-3xl font-bold text-white">
-            {currency.symbol}
-            {totalExpenses.toFixed(2)}
+            {isLoadingPeriod ? '…' : `${currency.symbol}${totalExpenses.toFixed(2)}`}
           </p>
           <p className="text-xs text-gray-400 mt-1">
             {totalIncome > 0
@@ -1477,8 +1466,7 @@ useEffect(() => {
               balance >= 0 ? "text-white" : "text-red-400"
             }`}
           >
-            {currency.symbol}
-            {balance.toFixed(2)}
+            {isLoadingPeriod ? '…' : `${currency.symbol}${balance.toFixed(2)}`}
           </p>
           <p className="text-xs text-gray-400 mt-1">left to spend or save</p>
         </div>

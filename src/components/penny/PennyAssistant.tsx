@@ -22,6 +22,8 @@ import {
   Cpu,
   RefreshCw,
 } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { supabase } from "../../lib/supabase";
 import { useCurrency } from "../../contexts/CurrencyContext";
 import {
@@ -39,22 +41,27 @@ import {
   getFinancialSummary,
   FinancialSummary,
 } from "../../services/financialQueryService";
-import { parseDateRange, formatFriendlyDate } from "../../services/dateService";
+import { formatFriendlyDate } from "../../services/dateService";
 import { modelAdapter, ModelHealth } from "../../services/ai/modelAdapter";
+import { defaultPeriod } from "../../services/ai/periodResolver";
+import { todayLocalStr } from "../../utils/dateUtils";
 
 const SUGGESTED_PROMPTS = [
-  "I got my salary today",
-  "I spent ₹450 on dinner yesterday",
-  "I received ₹5,000 from freelance yesterday",
-  "I spent 200 on coffee this morning",
   "How much did I spend this month?",
-  "Compare this month with last month",
-  "What is my biggest expense category?",
+  "How much did I earn during my last pay cycle?",
+  "Which category did I spend the most on?",
+  "Compare my spending this month with last month",
+  "How much money do I have left from my income?",
+  "What are my recurring expenses?",
+  "I spent ₹450 on dinner yesterday",
+  "I got my salary today",
 ];
 
 export const PennyAssistant: React.FC = () => {
-  const { currency } = useCurrency();
+  const { currency, payCycleType, salaryDay } = useCurrency();
   const currSym = currency.symbol || "₹";
+  const cycleSettings = { payCycleType, salaryDay };
+  const statsPeriod = defaultPeriod(new Date(), cycleSettings);
 
   const [searchParams] = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
@@ -70,6 +77,7 @@ export const PennyAssistant: React.FC = () => {
   // Live financial stats
   const [stats, setStats] = useState<FinancialSummary | null>(null);
   const [isLoadingStats, setIsLoadingStats] = useState(true);
+  const [statsError, setStatsError] = useState(false);
 
   // Manual entry modal
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
@@ -78,7 +86,7 @@ export const PennyAssistant: React.FC = () => {
     amount: "",
     description: "",
     category: "",
-    date: new Date().toISOString().split("T")[0],
+    date: todayLocalStr(),
   });
 
   // Edit transaction modal
@@ -130,34 +138,49 @@ export const PennyAssistant: React.FC = () => {
     }
   }, []);
 
-  // Check auth & load financial summary
+  const welcomeTurn = (): ConversationTurn => ({
+    id: "welcome",
+    sender: "penny",
+    text: `Hi there! I'm **Penny**, your intelligent personal finance assistant.\n\nYou can chat with me naturally to log income and expenses, ask questions about your spending, or track your savings without filling out complicated forms.`,
+    timestamp: new Date().toISOString(),
+  });
+
+  // Check auth & load financial summary. Conversation context is per user, so a
+  // different account signing in on this tab starts a clean conversation.
   useEffect(() => {
+    let currentUser: string | null | undefined;
+    const applyUser = (uid: string | null) => {
+      if (uid === currentUser) return;
+      if (currentUser) conversationManager.resetState(currentUser);
+      currentUser = uid;
+      setUserId(uid);
+      setMessages([welcomeTurn()]);
+      setStats(null);
+    };
+
     const init = async () => {
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      if (session?.user) {
-        setUserId(session.user.id);
-        await refreshFinancialStats(session.user.id);
-      }
+      applyUser(session?.user?.id ?? null);
 
-      // Check AI model health
       const health = await modelAdapter.checkHealth();
       setModelHealth(health);
-
-      // Add friendly welcome turn if no messages
-      setMessages([
-        {
-          id: "welcome",
-          sender: "penny",
-          text: `Hi there! I'm **Penny**, your intelligent personal finance assistant.\n\nYou can chat with me naturally to log income and expenses, ask questions about your spending, or track your savings without filling out complicated forms.`,
-          timestamp: new Date().toISOString(),
-        },
-      ]);
     };
-
     init();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      applyUser(session?.user?.id ?? null);
+    });
+    return () => subscription.unsubscribe();
   }, []);
+
+  // Live stats follow the user's current pay cycle
+  useEffect(() => {
+    if (userId) refreshFinancialStats(userId);
+  }, [userId, payCycleType, salaryDay]);
 
   // If initial query provided via URL params, run it once userId is available
   useEffect(() => {
@@ -169,15 +192,22 @@ export const PennyAssistant: React.FC = () => {
   const refreshFinancialStats = async (uid: string) => {
     setIsLoadingStats(true);
     try {
-      const thisMonthRange = parseDateRange("this month", new Date());
-      const summary = await getFinancialSummary(uid, thisMonthRange);
+      const summary = await getFinancialSummary(uid, defaultPeriod(new Date(), cycleSettings));
       setStats(summary);
+      setStatsError(false);
     } catch (err) {
       console.error("Error refreshing stats:", err);
+      setStatsError(true);
     } finally {
       setIsLoadingStats(false);
     }
   };
+
+  const addPennyNote = (text: string, statusBadge?: ConversationTurn["statusBadge"]) =>
+    setMessages((prev) => [
+      ...prev,
+      { id: `penny_note_${Date.now()}`, sender: "penny", text, timestamp: new Date().toISOString(), statusBadge },
+    ]);
 
   const toggleListening = () => {
     if (!speechSupported || !recognitionRef.current) return;
@@ -205,7 +235,13 @@ export const PennyAssistant: React.FC = () => {
     setMessages((prev) => [...prev, userTurn]);
 
     try {
-      const res = await conversationManager.handleMessage(textToSend, userId, currSym, new Date());
+      const res = await conversationManager.handleMessage(
+        textToSend,
+        userId,
+        currSym,
+        new Date(),
+        cycleSettings
+      );
 
       const pennyTurn: ConversationTurn = {
         id: `penny_${Date.now()}`,
@@ -219,6 +255,8 @@ export const PennyAssistant: React.FC = () => {
           ? "updated"
           : res.deletedTransactionId
           ? "deleted"
+          : res.isError
+          ? "error"
           : res.isAwaitingInput
           ? "clarification"
           : "query",
@@ -270,20 +308,24 @@ export const PennyAssistant: React.FC = () => {
       date: editForm.date,
     });
 
-    if (res.success && res.record) {
+    const updated = res.record;
+    if (res.success && updated) {
       setMessages((prev) => [
         ...prev,
         {
           id: `penny_edit_${Date.now()}`,
           sender: "penny",
-          text: `Got it! I've updated your ${res.record.type} record to ${currSym}${res.record.amount.toLocaleString()} for ${res.record.description}.`,
+          text: `Got it! I've updated your ${updated.type} record to ${currSym}${updated.amount.toLocaleString()} for ${updated.description}.`,
           timestamp: new Date().toISOString(),
-          transaction: res.record,
+          transaction: updated,
           statusBadge: "updated",
         },
       ]);
       setEditingTransaction(null);
       await refreshFinancialStats(userId);
+    } else {
+      setEditingTransaction(null);
+      addPennyNote(`I couldn't update that transaction: ${res.error || "unknown error"}. Nothing was changed.`, "error");
     }
   };
 
@@ -305,6 +347,9 @@ export const PennyAssistant: React.FC = () => {
       ]);
       setDeletingId(null);
       await refreshFinancialStats(userId);
+    } else {
+      setDeletingId(null);
+      addPennyNote(`I couldn't delete that transaction: ${res.error || "unknown error"}.`, "error");
     }
   };
 
@@ -329,32 +374,37 @@ export const PennyAssistant: React.FC = () => {
     };
 
     const res = await createTransaction(draft, userId);
-    if (res.success && res.record) {
+    const created = res.record;
+    if (res.success && created) {
       setIsManualModalOpen(false);
       setManualForm({
         type: "expense",
         amount: "",
         description: "",
         category: "",
-        date: new Date().toISOString().split("T")[0],
+        date: todayLocalStr(),
       });
 
-      const friendly = formatFriendlyDate(res.record.date);
+      const friendly = formatFriendlyDate(created.date);
       setMessages((prev) => [
         ...prev,
         {
           id: `penny_manual_${Date.now()}`,
           sender: "penny",
-          text: `Recorded ${currSym}${res.record.amount.toLocaleString()} for ${res.record.description} on ${friendly} under ${res.record.category}.`,
+          text: `Recorded ${currSym}${created.amount.toLocaleString()} for ${created.description} on ${friendly} under ${created.category}.`,
           timestamp: new Date().toISOString(),
-          transaction: res.record,
+          transaction: created,
           statusBadge: "recorded",
         },
       ]);
 
       await refreshFinancialStats(userId);
+    } else {
+      addPennyNote(`I couldn't save that transaction: ${res.error || "unknown error"}. Nothing was recorded.`, "error");
     }
   };
+
+  const statValue = (value: string) => (isLoadingStats ? "..." : statsError ? "—" : value);
 
   return (
     <div className="flex flex-col h-[calc(100vh-5rem)] max-w-6xl mx-auto px-4 py-4 gap-4">
@@ -395,7 +445,7 @@ export const PennyAssistant: React.FC = () => {
               <Cpu size={13} />
               <span>
                 {modelHealth?.isAvailable
-                  ? `Ollama: ${modelHealth.model}`
+                  ? `AI routing: ${modelHealth.model}`
                   : "Deterministic Rule-Engine"}
               </span>
             </div>
@@ -414,15 +464,19 @@ export const PennyAssistant: React.FC = () => {
         {/* Live Month Stats Bar */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-white/5">
           <div className="glass-inset p-2.5 rounded-xl">
-            <p className="text-[10px] uppercase font-semibold text-gray-400">This Month's Spend</p>
+            <p className="text-[10px] uppercase font-semibold text-gray-400" title={statsPeriod.label}>
+              {statsPeriod.kind === "pay_cycle" ? "This Cycle's Spend" : "This Month's Spend"}
+            </p>
             <p className="text-base font-bold text-white mt-0.5">
-              {isLoadingStats ? "..." : `${currSym}${stats?.totalExpenses.toLocaleString() ?? 0}`}
+              {statValue(`${currSym}${(stats?.totalExpenses ?? 0).toLocaleString()}`)}
             </p>
           </div>
           <div className="glass-inset p-2.5 rounded-xl">
-            <p className="text-[10px] uppercase font-semibold text-gray-400">This Month's Income</p>
+            <p className="text-[10px] uppercase font-semibold text-gray-400" title={statsPeriod.label}>
+              {statsPeriod.kind === "pay_cycle" ? "This Cycle's Income" : "This Month's Income"}
+            </p>
             <p className="text-base font-bold text-emerald-400 mt-0.5">
-              {isLoadingStats ? "..." : `${currSym}${stats?.totalIncome.toLocaleString() ?? 0}`}
+              {statValue(`${currSym}${(stats?.totalIncome ?? 0).toLocaleString()}`)}
             </p>
           </div>
           <div className="glass-inset p-2.5 rounded-xl">
@@ -432,19 +486,19 @@ export const PennyAssistant: React.FC = () => {
                 (stats?.netCashFlow || 0) >= 0 ? "text-emerald-400" : "text-red-400"
               }`}
             >
-              {isLoadingStats
-                ? "..."
-                : `${(stats?.netCashFlow || 0) >= 0 ? "+" : ""}${currSym}${stats?.netCashFlow.toLocaleString() ?? 0}`}
+              {statValue(
+                `${(stats?.netCashFlow || 0) >= 0 ? "+" : "-"}${currSym}${Math.abs(stats?.netCashFlow ?? 0).toLocaleString()}`
+              )}
             </p>
           </div>
           <div className="glass-inset p-2.5 rounded-xl">
             <p className="text-[10px] uppercase font-semibold text-gray-400">Top Spend Category</p>
             <p className="text-base font-bold text-yellow truncate mt-0.5">
-              {isLoadingStats
-                ? "..."
-                : stats?.biggestCategory
-                ? `${stats.biggestCategory.category} (${stats.biggestCategory.percentage}%)`
-                : "None"}
+              {statValue(
+                stats?.biggestCategory
+                  ? `${stats.biggestCategory.category} (${stats.biggestCategory.percentage}%)`
+                  : "None"
+              )}
             </p>
           </div>
         </div>
@@ -517,6 +571,11 @@ export const PennyAssistant: React.FC = () => {
                         Updated
                       </span>
                     )}
+                    {turn.statusBadge === "error" && (
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/20 text-red-400 border border-red-500/30">
+                        Not saved
+                      </span>
+                    )}
                     {turn.statusBadge === "deleted" && (
                       <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/20 text-red-400 border border-red-500/30">
                         Deleted
@@ -525,7 +584,13 @@ export const PennyAssistant: React.FC = () => {
                   </div>
                 )}
 
-                <div className="whitespace-pre-wrap">{turn.text}</div>
+                {isUser ? (
+                  <div className="whitespace-pre-wrap">{turn.text}</div>
+                ) : (
+                  <div className="prose prose-invert prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.text}</ReactMarkdown>
+                  </div>
+                )}
 
                 {/* ── Render Interactive Transaction Card ───────────── */}
                 {turn.transaction && (

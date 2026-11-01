@@ -1,5 +1,11 @@
-import { parseUserMessage, ParseResult } from "./ai/ruleBasedParser";
+import {
+  parseUserMessage,
+  ParseResult,
+  ParsedFinancialQueryIntent,
+  FinancialQueryType,
+} from "./ai/ruleBasedParser";
 import { modelAdapter } from "./ai/modelAdapter";
+import { routeWithModel, chatReplyWithModel } from "./ai/llmIntentRouter";
 import {
   createTransaction,
   updateTransaction,
@@ -9,10 +15,24 @@ import {
 } from "./transactionService";
 import {
   getFinancialSummary,
-  compareWithLastMonth,
+  comparePeriods,
   getCategorySpend,
+  getRecurringExpenses,
+  listTransactions,
+  formatRange,
+  FinancialDataError,
 } from "./financialQueryService";
-import { parseDateRange, formatFriendlyDate } from "./dateService";
+import { formatFriendlyDate } from "./dateService";
+import {
+  CycleSettings,
+  DEFAULT_CYCLE_SETTINGS,
+  ResolvedPeriod,
+  defaultPeriod,
+  previousPeriod,
+  resolveAllPeriods,
+  resolvePeriod,
+} from "./ai/periodResolver";
+import { toLocalDateStr } from "../utils/dateUtils";
 
 export interface ConversationTurn {
   id: string;
@@ -20,7 +40,7 @@ export interface ConversationTurn {
   text: string;
   timestamp: string;
   transaction?: TransactionRecord;
-  statusBadge?: "recorded" | "updated" | "deleted" | "query" | "clarification";
+  statusBadge?: "recorded" | "updated" | "deleted" | "query" | "clarification" | "error";
 }
 
 export interface ConversationState {
@@ -29,6 +49,10 @@ export interface ConversationState {
   isAwaitingAmount: boolean;
   isAwaitingDescription: boolean;
   lastCreatedTransaction: TransactionRecord | null;
+  /** Last answered question, so "what about last month?" can reuse it. */
+  lastQuery: { queryType: FinancialQueryType; categoryFilter?: string } | null;
+  /** Short text history for the model router (never contains other users' data). */
+  history: { role: "user" | "assistant"; content: string }[];
   modelStatus: "connected" | "offline_fallback";
 }
 
@@ -38,32 +62,56 @@ export interface ProcessMessageResult {
   updatedTransaction?: TransactionRecord;
   deletedTransactionId?: string;
   isAwaitingInput?: boolean;
+  isError?: boolean;
   modelStatus: "connected" | "offline_fallback";
 }
 
-class ConversationManager {
-  private state: ConversationState = {
-    turns: [],
-    pendingDraft: null,
-    isAwaitingAmount: false,
-    isAwaitingDescription: false,
-    lastCreatedTransaction: null,
-    modelStatus: "offline_fallback",
-  };
+const HELP_TEXT =
+  "I'm Penny, your personal finance assistant! You can say things like 'I spent ₹450 on dinner yesterday', 'I got my salary today', 'How much did I spend this month?', 'How much did I earn during my last pay cycle?' or 'What are my recurring expenses?'.";
 
-  public getState(): ConversationState {
-    return { ...this.state };
+const DATA_ERROR_TEXT =
+  "I couldn't load your financial records just now, so I won't guess at the numbers. Please check your connection and try again in a moment.";
+
+const freshState = (): ConversationState => ({
+  turns: [],
+  pendingDraft: null,
+  isAwaitingAmount: false,
+  isAwaitingDescription: false,
+  lastCreatedTransaction: null,
+  lastQuery: null,
+  history: [],
+  modelStatus: "offline_fallback",
+});
+
+const money = (sym: string, n: number) =>
+  `${sym}${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
+
+/**
+ * Conversation state is kept per authenticated user. Switching accounts in the
+ * same tab can never expose another user's pending draft or "last transaction".
+ */
+class ConversationManager {
+  private sessions = new Map<string, ConversationState>();
+
+  private session(userId: string): ConversationState {
+    let s = this.sessions.get(userId);
+    if (!s) {
+      s = freshState();
+      this.sessions.set(userId, s);
+    }
+    return s;
   }
 
-  public resetState() {
-    this.state = {
-      turns: [],
-      pendingDraft: null,
-      isAwaitingAmount: false,
-      isAwaitingDescription: false,
-      lastCreatedTransaction: null,
-      modelStatus: "offline_fallback",
-    };
+  public getState(userId?: string): ConversationState {
+    const s = userId ? this.sessions.get(userId) : Array.from(this.sessions.values()).pop();
+    return { ...(s ?? freshState()) };
+  }
+
+  /** Clears one user's context, or every session when called without a user (e.g. on sign-out). */
+  public resetState(userId?: string) {
+    if (userId) this.sessions.delete(userId);
+    else this.sessions.clear();
   }
 
   /**
@@ -73,105 +121,109 @@ class ConversationManager {
     userMessage: string,
     userId: string,
     currencySymbol: string = "₹",
-    referenceDate: Date = new Date()
+    referenceDate: Date = new Date(),
+    cycleSettings: CycleSettings = DEFAULT_CYCLE_SETTINGS
   ): Promise<ProcessMessageResult> {
+    const state = this.session(userId);
     const trimmed = userMessage.trim();
     if (!trimmed) {
-      return {
-        reply: "Please enter a message or question.",
-        modelStatus: this.state.modelStatus,
+      return { reply: "Please enter a message or question.", modelStatus: state.modelStatus };
+    }
+
+    // 1. Check open-weight model health (cached by the adapter)
+    const health = await modelAdapter.checkHealth();
+    state.modelStatus = health.isAvailable ? "connected" : "offline_fallback";
+
+    // 2. Deterministic parse first; the model only routes what the rules can't classify
+    let parsed: ParseResult = parseUserMessage(trimmed, referenceDate, {
+      isAwaitingAmount: state.isAwaitingAmount,
+      isAwaitingDescription: state.isAwaitingDescription,
+      pendingDraft: state.pendingDraft || undefined,
+      lastCreatedTransactionId: state.lastCreatedTransaction?.id,
+    });
+
+    if (parsed.intent === "general_chat" && health.isAvailable) {
+      const routed = await routeWithModel(trimmed, referenceDate, state.history);
+      if (routed) parsed = routed;
+    }
+
+    let result: ProcessMessageResult;
+    try {
+      result = await this.dispatch(parsed, trimmed, state, userId, currencySymbol, referenceDate, cycleSettings);
+    } catch (err) {
+      console.error("Penny failed to process message:", err);
+      result = {
+        reply:
+          err instanceof FinancialDataError
+            ? DATA_ERROR_TEXT
+            : "Something went wrong while I was working on that. Nothing was changed — please try again.",
+        isError: true,
+        modelStatus: state.modelStatus,
       };
     }
 
-    // 1. Check open-weight model health
-    const health = await modelAdapter.checkHealth();
-    this.state.modelStatus = health.isAvailable ? "connected" : "offline_fallback";
+    state.history.push({ role: "user", content: trimmed }, { role: "assistant", content: result.reply });
+    state.history = state.history.slice(-8);
+    return result;
+  }
 
-    // 2. Determine intent and extracted fields using rule-based parser or hybrid model
-    let parsed: ParseResult = parseUserMessage(trimmed, referenceDate, {
-      isAwaitingAmount: this.state.isAwaitingAmount,
-      isAwaitingDescription: this.state.isAwaitingDescription,
-      pendingDraft: this.state.pendingDraft || undefined,
-      lastCreatedTransactionId: this.state.lastCreatedTransaction?.id,
-    });
+  private async dispatch(
+    parsed: ParseResult,
+    message: string,
+    state: ConversationState,
+    userId: string,
+    currencySymbol: string,
+    referenceDate: Date,
+    cycleSettings: CycleSettings
+  ): Promise<ProcessMessageResult> {
+    const modelStatus = state.modelStatus;
 
-    // 3. Process Intent
     switch (parsed.intent) {
       // ----------------------------------------------------------------------
       // Clarification Answer (Resolving pending draft)
       // ----------------------------------------------------------------------
       case "clarification_answer": {
-        if (!this.state.pendingDraft) {
+        if (!state.pendingDraft) {
           return {
             reply: "I wasn't sure what that was referring to. Could you tell me what you spent or received?",
-            modelStatus: this.state.modelStatus,
+            modelStatus,
           };
         }
 
         const mergedDraft: TransactionDraft = {
-          type: this.state.pendingDraft.type || "expense",
-          amount: parsed.amount ?? this.state.pendingDraft.amount ?? null,
-          currency: this.state.pendingDraft.currency || "INR",
-          description: parsed.description ?? this.state.pendingDraft.description ?? null,
-          category: parsed.category ?? this.state.pendingDraft.category ?? null,
-          transactionDate:
-            this.state.pendingDraft.transactionDate ||
-            new Date(referenceDate).toISOString().split("T")[0],
+          type: state.pendingDraft.type || "expense",
+          amount: parsed.amount ?? state.pendingDraft.amount ?? null,
+          currency: state.pendingDraft.currency || "INR",
+          description: parsed.description ?? state.pendingDraft.description ?? null,
+          category: parsed.category ?? state.pendingDraft.category ?? null,
+          transactionDate: state.pendingDraft.transactionDate || toLocalDateStr(referenceDate),
           confidence: 0.95,
           missingFields: [],
           requiresConfirmation: false,
         };
 
-        // Check if amount is still missing
         if (mergedDraft.amount === null) {
-          this.state.isAwaitingAmount = true;
-          this.state.pendingDraft = mergedDraft;
+          state.isAwaitingAmount = true;
+          state.pendingDraft = mergedDraft;
           return {
             reply: `Got it. How much did you ${mergedDraft.type === "income" ? "receive" : "spend"}?`,
             isAwaitingInput: true,
-            modelStatus: this.state.modelStatus,
+            modelStatus,
           };
         }
 
-        // Check if description is missing for an expense
         if (!mergedDraft.description && mergedDraft.type === "expense") {
-          this.state.isAwaitingDescription = true;
-          this.state.pendingDraft = mergedDraft;
+          state.isAwaitingDescription = true;
+          state.isAwaitingAmount = false;
+          state.pendingDraft = mergedDraft;
           return {
             reply: `Sure! What was the ${currencySymbol}${mergedDraft.amount} for?`,
             isAwaitingInput: true,
-            modelStatus: this.state.modelStatus,
+            modelStatus,
           };
         }
 
-        // Complete! Persist to Supabase
-        const idempotencyKey = `penny_${userId}_${Date.now()}`;
-        const saveRes = await createTransaction(mergedDraft, userId, idempotencyKey);
-
-        if (!saveRes.success || !saveRes.record) {
-          return {
-            reply: `I encountered an issue saving your transaction: ${saveRes.error}. Please try again.`,
-            modelStatus: this.state.modelStatus,
-          };
-        }
-
-        // Clear pending draft and save as last transaction
-        this.state.pendingDraft = null;
-        this.state.isAwaitingAmount = false;
-        this.state.isAwaitingDescription = false;
-        this.state.lastCreatedTransaction = saveRes.record;
-
-        const friendlyDate = formatFriendlyDate(saveRes.record.date, referenceDate);
-        const reply =
-          saveRes.record.type === "income"
-            ? `Done! I've recorded your ${currencySymbol}${saveRes.record.amount.toLocaleString()} ${saveRes.record.description} for ${friendlyDate} under Income, tagged as ${saveRes.record.category}.`
-            : `Done! I've recorded ${currencySymbol}${saveRes.record.amount.toLocaleString()} for ${saveRes.record.description} on ${friendlyDate} under ${saveRes.record.category}.`;
-
-        return {
-          reply,
-          recordedTransaction: saveRes.record,
-          modelStatus: this.state.modelStatus,
-        };
+        return this.persistDraft(mergedDraft, state, userId, currencySymbol, referenceDate, `penny_${userId}_${Date.now()}`);
       }
 
       // ----------------------------------------------------------------------
@@ -180,222 +232,344 @@ class ConversationManager {
       case "record_transaction": {
         const draft = parsed.draft;
 
-        // If amount is missing: ask for amount
         if (draft.amount === null) {
-          this.state.pendingDraft = draft;
-          this.state.isAwaitingAmount = true;
-          this.state.isAwaitingDescription = false;
-          const prompt =
-            draft.type === "income"
-              ? `That's great! How much ${draft.description?.toLowerCase() || "salary"} did you receive?`
-              : "Sure! How much did you spend?";
+          state.pendingDraft = draft;
+          state.isAwaitingAmount = true;
+          state.isAwaitingDescription = false;
           return {
-            reply: prompt,
+            reply:
+              draft.type === "income"
+                ? `That's great! How much ${draft.description?.toLowerCase() || "salary"} did you receive?`
+                : "Sure! How much did you spend?",
             isAwaitingInput: true,
-            modelStatus: this.state.modelStatus,
+            modelStatus,
           };
         }
 
-        // If description is missing on expense: ask for description
         if (!draft.description && draft.type === "expense") {
-          this.state.pendingDraft = draft;
-          this.state.isAwaitingAmount = false;
-          this.state.isAwaitingDescription = true;
+          state.pendingDraft = draft;
+          state.isAwaitingAmount = false;
+          state.isAwaitingDescription = true;
           return {
             reply: `Sure! What was the ${currencySymbol}${draft.amount} for?`,
             isAwaitingInput: true,
-            modelStatus: this.state.modelStatus,
+            modelStatus,
           };
         }
 
-        // Complete transaction! Persist directly
         const idempotencyKey = `penny_${userId}_${draft.type}_${draft.amount}_${draft.transactionDate}_${draft.description}`;
-        const saveRes = await createTransaction(draft, userId, idempotencyKey);
-
-        if (!saveRes.success || !saveRes.record) {
-          return {
-            reply: `I couldn't record that transaction: ${saveRes.error}. Please check the details.`,
-            modelStatus: this.state.modelStatus,
-          };
-        }
-
-        this.state.pendingDraft = null;
-        this.state.isAwaitingAmount = false;
-        this.state.isAwaitingDescription = false;
-        this.state.lastCreatedTransaction = saveRes.record;
-
-        const friendlyDate = formatFriendlyDate(saveRes.record.date, referenceDate);
-        const reply =
-          saveRes.record.type === "income"
-            ? `Done! I've recorded your ${currencySymbol}${saveRes.record.amount.toLocaleString()} ${saveRes.record.description} for ${friendlyDate} under Income, tagged as ${saveRes.record.category}.`
-            : `Done! I've recorded ${currencySymbol}${saveRes.record.amount.toLocaleString()} for ${saveRes.record.description} on ${friendlyDate} under ${saveRes.record.category}.`;
-
-        return {
-          reply,
-          recordedTransaction: saveRes.record,
-          modelStatus: this.state.modelStatus,
-        };
+        return this.persistDraft(draft, state, userId, currencySymbol, referenceDate, idempotencyKey);
       }
 
       // ----------------------------------------------------------------------
       // Correction ("Actually, it was ₹900", "That was two days ago, not yesterday")
       // ----------------------------------------------------------------------
       case "correction": {
-        if (!this.state.lastCreatedTransaction) {
+        if (!state.lastCreatedTransaction) {
           return {
             reply: "I don't have a recent transaction to update. Which transaction would you like to edit?",
-            modelStatus: this.state.modelStatus,
+            modelStatus,
           };
         }
 
-        const target = this.state.lastCreatedTransaction;
+        const target = state.lastCreatedTransaction;
         const updates: any = {};
         updates[parsed.field] = parsed.value;
 
-        const updateRes = await updateTransaction(
-          userId,
-          target.id,
-          target.type,
-          updates
-        );
-
+        const updateRes = await updateTransaction(userId, target.id, target.type, updates);
         if (!updateRes.success || !updateRes.record) {
-          return {
-            reply: `Failed to update transaction: ${updateRes.error}`,
-            modelStatus: this.state.modelStatus,
-          };
+          return { reply: `Failed to update transaction: ${updateRes.error}`, isError: true, modelStatus };
         }
 
-        this.state.lastCreatedTransaction = updateRes.record;
+        state.lastCreatedTransaction = updateRes.record;
 
         let confirmationText = "";
         if (parsed.field === "amount") {
           confirmationText = `Got it! I've updated the ${target.description} transaction amount to ${currencySymbol}${parsed.value.toLocaleString()}.`;
         } else if (parsed.field === "date") {
-          const friendly = formatFriendlyDate(parsed.value, referenceDate);
-          confirmationText = `Done! I've updated the date to ${friendly}.`;
+          confirmationText = `Done! I've updated the date to ${formatFriendlyDate(parsed.value, referenceDate)}.`;
         } else if (parsed.field === "category") {
           confirmationText = `Updated! The category is now set to ${parsed.value}.`;
         } else {
           confirmationText = `Updated! Description is now ${parsed.value}.`;
         }
 
-        return {
-          reply: confirmationText,
-          updatedTransaction: updateRes.record,
-          modelStatus: this.state.modelStatus,
-        };
+        return { reply: confirmationText, updatedTransaction: updateRes.record, modelStatus };
       }
 
       // ----------------------------------------------------------------------
       // Deletion ("Delete the transaction I just added")
       // ----------------------------------------------------------------------
       case "deletion": {
-        if (!this.state.lastCreatedTransaction) {
-          return {
-            reply: "There are no recently added transactions in this session to delete.",
-            modelStatus: this.state.modelStatus,
-          };
+        if (!state.lastCreatedTransaction) {
+          return { reply: "There are no recently added transactions in this session to delete.", modelStatus };
         }
 
-        const target = this.state.lastCreatedTransaction;
+        const target = state.lastCreatedTransaction;
         const delRes = await deleteTransaction(userId, target.id, target.type);
-
         if (!delRes.success) {
-          return {
-            reply: `Could not delete transaction: ${delRes.error}`,
-            modelStatus: this.state.modelStatus,
-          };
+          return { reply: `Could not delete transaction: ${delRes.error}`, isError: true, modelStatus };
         }
 
-        this.state.lastCreatedTransaction = null;
+        state.lastCreatedTransaction = null;
         return {
           reply: `Done! I've deleted the ${currencySymbol}${target.amount.toLocaleString()} ${target.description} transaction.`,
           deletedTransactionId: target.id,
-          modelStatus: this.state.modelStatus,
+          modelStatus,
         };
       }
 
       // ----------------------------------------------------------------------
-      // Financial Queries (Deterministic Calculations)
+      // Financial Queries (deterministic calculations on the user's own rows)
       // ----------------------------------------------------------------------
       case "financial_query": {
-        const range = parseDateRange(parsed.datePhrase, referenceDate);
-
-        // A. Period Comparison (e.g. Compare with last month)
-        if (parsed.queryType === "compare_month") {
-          const comp = await compareWithLastMonth(userId, referenceDate);
-          const dirWord = comp.increased ? "higher" : "lower";
-          const emoji = comp.increased ? "📈" : "📉";
-          const reply = `${emoji} **Monthly Comparison**:\nYou've spent **${currencySymbol}${comp.currentExpense.toLocaleString()}** this month compared to **${currencySymbol}${comp.previousExpense.toLocaleString()}** last month (a **${comp.percentageChange}% ${dirWord}** spend). ${
-            comp.increased
-              ? "Look out for non-essential spending!"
-              : "Great job keeping expenses down!"
-          }`;
-          return { reply, modelStatus: this.state.modelStatus };
-        }
-
-        // B. Biggest Expense Category
-        if (parsed.queryType === "biggest_category") {
-          const summary = await getFinancialSummary(userId, range);
-          if (!summary.biggestCategory) {
-            return {
-              reply: `You haven't recorded any expenses for ${range.label.toLowerCase()} yet!`,
-              modelStatus: this.state.modelStatus,
-            };
-          }
-          const reply = `🏆 Your biggest expense category for ${range.label.toLowerCase()} is **${
-            summary.biggestCategory.category
-          }** at **${currencySymbol}${summary.biggestCategory.amount.toLocaleString()}** (${
-            summary.biggestCategory.percentage
-          }% of your total expenses).`;
-          return { reply, modelStatus: this.state.modelStatus };
-        }
-
-        // C. Specific Category Spend (e.g. food, shopping)
-        if (parsed.queryType === "category_spend" && parsed.categoryFilter) {
-          const catData = await getCategorySpend(userId, parsed.categoryFilter, range);
-          const reply = `🍽️ You've spent **${currencySymbol}${catData.totalSpent.toLocaleString()}** on ${catData.matchedCategory} ${range.label.toLowerCase()} across ${catData.transactions.length} transaction${catData.transactions.length === 1 ? "" : "s"}.`;
-          return { reply, modelStatus: this.state.modelStatus };
-        }
-
-        // D. General Spend Query
-        if (parsed.queryType === "spend_total") {
-          const summary = await getFinancialSummary(userId, range);
-          const reply = `💸 You have spent **${currencySymbol}${summary.totalExpenses.toLocaleString()}** ${range.label.toLowerCase()} (${summary.expenseCount} transaction${summary.expenseCount === 1 ? "" : "s"}).`;
-          return { reply, modelStatus: this.state.modelStatus };
-        }
-
-        // E. Income Query
-        if (parsed.queryType === "income_total") {
-          const summary = await getFinancialSummary(userId, range);
-          const reply = `💰 You have received **${currencySymbol}${summary.totalIncome.toLocaleString()}** in income ${range.label.toLowerCase()}.`;
-          return { reply, modelStatus: this.state.modelStatus };
-        }
-
-        // F. Savings / Net Cash Flow
-        if (parsed.queryType === "savings") {
-          const summary = await getFinancialSummary(userId, range);
-          const surplus = summary.netCashFlow >= 0;
-          const reply = `📊 For ${range.label.toLowerCase()}:\n- Total Income: **${currencySymbol}${summary.totalIncome.toLocaleString()}**\n- Total Expenses: **${currencySymbol}${summary.totalExpenses.toLocaleString()}**\n- Net ${surplus ? "Surplus" : "Deficit"}: **${currencySymbol}${Math.abs(summary.netCashFlow).toLocaleString()}** (${summary.savingsRate}% savings rate).`;
-          return { reply, modelStatus: this.state.modelStatus };
-        }
-
-        return {
-          reply: `I checked your finances for ${range.label}: let me know if you want expenses, income, or category breakdown!`,
-          modelStatus: this.state.modelStatus,
-        };
+        // A question cancels any half-finished transaction so answers aren't misread as amounts
+        state.pendingDraft = null;
+        state.isAwaitingAmount = false;
+        state.isAwaitingDescription = false;
+        return this.answerQuery(parsed, message, state, userId, currencySymbol, referenceDate, cycleSettings);
       }
 
       // ----------------------------------------------------------------------
       // General Chat / Fallback
       // ----------------------------------------------------------------------
       default: {
+        const modelReply = state.modelStatus === "connected" ? await chatReplyWithModel(message) : null;
+        return { reply: modelReply || parsed.response || HELP_TEXT, modelStatus };
+      }
+    }
+  }
+
+  private async persistDraft(
+    draft: TransactionDraft,
+    state: ConversationState,
+    userId: string,
+    currencySymbol: string,
+    referenceDate: Date,
+    idempotencyKey: string
+  ): Promise<ProcessMessageResult> {
+    const saveRes = await createTransaction(draft, userId, idempotencyKey);
+    if (!saveRes.success || !saveRes.record) {
+      return {
+        reply: `I couldn't record that transaction: ${saveRes.error}. Nothing was saved — please try again.`,
+        isError: true,
+        modelStatus: state.modelStatus,
+      };
+    }
+
+    state.pendingDraft = null;
+    state.isAwaitingAmount = false;
+    state.isAwaitingDescription = false;
+    state.lastCreatedTransaction = saveRes.record;
+
+    const r = saveRes.record;
+    const friendlyDate = formatFriendlyDate(r.date, referenceDate);
+    const reply =
+      r.type === "income"
+        ? `Done! I've recorded your ${currencySymbol}${r.amount.toLocaleString()} ${r.description} for ${friendlyDate} under Income, tagged as ${r.category}.`
+        : `Done! I've recorded ${currencySymbol}${r.amount.toLocaleString()} for ${r.description} on ${friendlyDate} under ${r.category}.`;
+    return { reply, recordedTransaction: r, modelStatus: state.modelStatus };
+  }
+
+  private async answerQuery(
+    parsed: ParsedFinancialQueryIntent,
+    message: string,
+    state: ConversationState,
+    userId: string,
+    sym: string,
+    referenceDate: Date,
+    settings: CycleSettings
+  ): Promise<ProcessMessageResult> {
+    const modelStatus = state.modelStatus;
+    let queryType = parsed.queryType;
+    let categoryFilter = parsed.categoryFilter;
+
+    // Periods are resolved from the user's own words with their pay-cycle settings
+    const mentioned = resolveAllPeriods(message, referenceDate, settings);
+    const fromPhrase = (phrase?: string) =>
+      phrase ? resolvePeriod(phrase, referenceDate, settings) : null;
+    const period: ResolvedPeriod =
+      mentioned[0] ?? fromPhrase(parsed.datePhrase) ?? defaultPeriod(referenceDate, settings);
+
+    if (queryType === "follow_up") {
+      if (!state.lastQuery) {
         return {
-          reply:
-            parsed.response ||
-            "I'm Penny, your personal finance assistant! You can say things like 'I spent ₹450 on dinner yesterday', 'I got my salary today', or 'How much did I spend this month?'.",
-          modelStatus: this.state.modelStatus,
+          reply: `What would you like to know about ${period.label}? For example your spending, income, or what's left.`,
+          isAwaitingInput: true,
+          modelStatus,
+        };
+      }
+      queryType = state.lastQuery.queryType;
+      categoryFilter = categoryFilter ?? state.lastQuery.categoryFilter;
+    }
+
+    if (queryType === "ambiguous") {
+      return {
+        reply: `Do you want to know how much you **spent**, **earned**, or have **left** for ${period.label}?`,
+        isAwaitingInput: true,
+        modelStatus,
+      };
+    }
+
+    state.lastQuery = { queryType, categoryFilter };
+    const rangeText = `_${formatRange(period)}_`;
+    const cycleNote =
+      period.kind === "pay_cycle" && !(settings.payCycleType === "salary" && settings.salaryDay > 1)
+        ? "\n\n_Your pay cycle is set to calendar months. You can set your payday in Payday & Cycle Settings._"
+        : "";
+
+    switch (queryType) {
+      case "compare_month": {
+        const current = mentioned[0] ?? fromPhrase(parsed.datePhrase) ?? defaultPeriod(referenceDate, settings);
+        const previous = mentioned[1] ?? fromPhrase(parsed.comparePhrase) ?? previousPeriod(current, settings);
+        const comp = await comparePeriods(userId, current, previous);
+        if (comp.currentCount === 0 && comp.previousCount === 0) {
+          return {
+            reply: `You haven't recorded any expenses for ${current.label} or ${previous.label}, so there's nothing to compare yet.`,
+            modelStatus,
+          };
+        }
+        const direction =
+          comp.difference === 0
+            ? "exactly the same as"
+            : `**${money(sym, Math.abs(comp.difference))} ${comp.increased ? "more" : "less"}** than`;
+        const pct = comp.previousExpense > 0 ? ` (${comp.percentageChange}% ${comp.increased ? "higher" : "lower"})` : "";
+        return {
+          reply: `${comp.increased ? "📈" : "📉"} **Spending comparison**\n- ${current.label}: **${money(sym, comp.currentExpense)}** (${plural(comp.currentCount, "transaction")}, ${formatRange(current)})\n- ${previous.label}: **${money(sym, comp.previousExpense)}** (${plural(comp.previousCount, "transaction")}, ${formatRange(previous)})\n\nYou spent ${direction} ${previous.label}${pct}.${cycleNote}`,
+          modelStatus,
+        };
+      }
+
+      case "biggest_category": {
+        const summary = await getFinancialSummary(userId, period);
+        if (!summary.biggestCategory) {
+          return { reply: `You haven't recorded any expenses for ${period.label} yet (${formatRange(period)}).${cycleNote}`, modelStatus };
+        }
+        const runnerUp = summary.categoryBreakdown[1];
+        return {
+          reply: `🏆 Your biggest spending category for ${period.label} is **${summary.biggestCategory.category}** at **${money(sym, summary.biggestCategory.amount)}** (${summary.biggestCategory.percentage}% of your ${money(sym, summary.totalExpenses)} total).${runnerUp ? ` Next is ${runnerUp.category} at ${money(sym, runnerUp.amount)}.` : ""}\n${rangeText}${cycleNote}`,
+          modelStatus,
+        };
+      }
+
+      case "category_breakdown": {
+        const summary = await getFinancialSummary(userId, period);
+        if (summary.categoryBreakdown.length === 0) {
+          return { reply: `You haven't recorded any expenses for ${period.label} yet (${formatRange(period)}).${cycleNote}`, modelStatus };
+        }
+        const lines = summary.categoryBreakdown
+          .slice(0, 8)
+          .map((c) => `- ${c.category}: **${money(sym, c.amount)}** (${c.percentage}%)`)
+          .join("\n");
+        return {
+          reply: `📊 Spending by category for ${period.label} — total **${money(sym, summary.totalExpenses)}**:\n${lines}\n${rangeText}${cycleNote}`,
+          modelStatus,
+        };
+      }
+
+      case "category_spend": {
+        const cat = categoryFilter || "General";
+        const catData = await getCategorySpend(userId, cat, period);
+        if (catData.transactions.length === 0) {
+          return {
+            reply: `I couldn't find any ${cat} expenses for ${period.label} (${formatRange(period)}).${cycleNote}`,
+            modelStatus,
+          };
+        }
+        const names = catData.matchedCategoryNames.length ? ` (categories: ${catData.matchedCategoryNames.join(", ")})` : "";
+        return {
+          reply: `🧾 You've spent **${money(sym, catData.totalSpent)}** on ${cat} ${period.label} across ${plural(catData.transactions.length, "transaction")}${names}.\n${rangeText}${cycleNote}`,
+          modelStatus,
+        };
+      }
+
+      case "income_total": {
+        const summary = await getFinancialSummary(userId, period);
+        if (summary.incomeCount === 0) {
+          return {
+            reply: `You haven't recorded any income for ${period.label} (${formatRange(period)}).${cycleNote}`,
+            modelStatus,
+          };
+        }
+        return {
+          reply: `💰 You earned **${money(sym, summary.totalIncome)}** in income during ${period.label} (${plural(summary.incomeCount, "entry", "entries")}).\n${rangeText}${cycleNote}`,
+          modelStatus,
+        };
+      }
+
+      case "savings":
+      case "net_cash_flow": {
+        const summary = await getFinancialSummary(userId, period);
+        if (summary.incomeCount === 0 && summary.expenseCount === 0) {
+          return {
+            reply: `You haven't recorded any income or expenses for ${period.label} (${formatRange(period)}) yet.${cycleNote}`,
+            modelStatus,
+          };
+        }
+        if (summary.incomeCount === 0) {
+          return {
+            reply: `You haven't recorded any income for ${period.label}, so I can't work out what's left from it. You've spent **${money(sym, summary.totalExpenses)}** so far.\n${rangeText}${cycleNote}`,
+            modelStatus,
+          };
+        }
+        const surplus = summary.netCashFlow >= 0;
+        return {
+          reply: `📊 For ${period.label}:\n- Income: **${money(sym, summary.totalIncome)}**\n- Expenses: **${money(sym, summary.totalExpenses)}**\n- ${surplus ? "Left over" : "Overspent by"}: **${money(sym, Math.abs(summary.netCashFlow))}**${surplus ? ` (${summary.savingsRate}% of your income)` : ""}\n${rangeText}${cycleNote}`,
+          modelStatus,
+        };
+      }
+
+      case "list_transactions": {
+        const rows = await listTransactions(userId, period, 10);
+        if (rows.length === 0) {
+          return { reply: `There are no transactions recorded for ${period.label} (${formatRange(period)}).${cycleNote}`, modelStatus };
+        }
+        const lines = rows
+          .map((r) => `- ${r.date} · ${r.description} (${r.category}) · ${r.type === "income" ? "+" : "−"}${money(sym, r.amount)}`)
+          .join("\n");
+        return {
+          reply: `🧾 Your most recent transactions for ${period.label}:\n${lines}${cycleNote}`,
+          modelStatus,
+        };
+      }
+
+      case "recurring": {
+        const { items, startDate, endDate } = await getRecurringExpenses(userId, referenceDate, 3);
+        const window = formatRange({ startDateStr: startDate, endDateStr: endDate, label: "" });
+        if (items.length === 0) {
+          return {
+            reply: `I didn't find any expenses that repeat across months between ${window}. Recurring items show up once the same payee appears in at least two different months.`,
+            modelStatus,
+          };
+        }
+        const lines = items
+          .slice(0, 10)
+          .map(
+            (i) =>
+              `- **${i.name}** (${i.category}) · ~${money(sym, i.averageAmount)} · ${i.frequency}, ${plural(i.occurrences, "payment")} · last on ${i.lastDate}`
+          )
+          .join("\n");
+        const monthlyTotal = items
+          .filter((i) => i.frequency === "monthly")
+          .reduce((s, i) => s + i.averageAmount, 0);
+        return {
+          reply: `🔁 Recurring expenses I found in your records (${window}):\n${lines}${monthlyTotal > 0 ? `\n\nMonthly recurring total: about **${money(sym, Math.round(monthlyTotal * 100) / 100)}**.` : ""}`,
+          modelStatus,
+        };
+      }
+
+      case "spend_total":
+      default: {
+        const summary = await getFinancialSummary(userId, period);
+        if (summary.expenseCount === 0) {
+          return {
+            reply: `You haven't recorded any expenses for ${period.label} (${formatRange(period)}).${cycleNote}`,
+            modelStatus,
+          };
+        }
+        return {
+          reply: `💸 You have spent **${money(sym, summary.totalExpenses)}** ${period.label} (${plural(summary.expenseCount, "transaction")}).\n${rangeText}${cycleNote}`,
+          modelStatus,
         };
       }
     }

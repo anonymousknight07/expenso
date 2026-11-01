@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import {
   Plus,
@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import Button from "../components/common/Button";
 import { useCurrency } from "../contexts/CurrencyContext";
+import { shiftCycleKey } from "../utils/dateUtils";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
 import { toast } from "react-hot-toast";
@@ -77,10 +78,15 @@ const Budget = () => {
   const [isEditingMonthlyBudget, setIsEditingMonthlyBudget] = useState(false);
   const [monthlyBudgetAmount, setMonthlyBudgetAmount] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [selectedMonth, setSelectedMonth] = useState<string>(
-    new Date().toISOString().slice(0, 7)
-  );
-  const { currency, payCycleType, salaryDay, getPayCycleRange, calculateEffectiveIncome } = useCurrency();
+  const {
+    currency,
+    payCycleType,
+    salaryDay,
+    getPayCycleRange,
+    getCurrentCycleKey,
+    calculateEffectiveIncome,
+  } = useCurrency();
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => getCurrentCycleKey());
 
   const [newBudget, setNewBudget] = useState({
     category_id: "",
@@ -89,9 +95,16 @@ const Budget = () => {
     notification_threshold: 0.75,
   });
 
+  const incomeRequestRef = useRef(0);
   const updateEffectiveIncome = async () => {
-    const income = await calculateEffectiveIncome();
-    setEffectiveIncome(income);
+    const requestId = ++incomeRequestRef.current;
+    try {
+      // Income must follow the selected budget period, not always the current one
+      const income = await calculateEffectiveIncome(selectedMonth);
+      if (requestId === incomeRequestRef.current) setEffectiveIncome(income);
+    } catch (err) {
+      console.error("Error calculating effective income:", err);
+    }
   };
 
   useEffect(() => {
@@ -181,10 +194,7 @@ const Budget = () => {
   }, [budgets, monthlyBudget]);
 
   const changeMonth = (offset: number) => {
-    const [year, month] = selectedMonth.split("-").map(Number);
-    const date = new Date(year, month - 1 + offset, 1);
-    const newMonthStr = date.toISOString().slice(0, 7);
-    setSelectedMonth(newMonthStr);
+    setSelectedMonth(shiftCycleKey(selectedMonth, offset));
   };
 
   const fetchMonthlyBudget = async () => {
@@ -744,7 +754,7 @@ const Budget = () => {
         year: "numeric",
       });
 
-  const currentSystemMonth = new Date().toISOString().slice(0, 7);
+  const currentSystemMonth = getCurrentCycleKey();
 
   const getMonthPeriodStatus = (month: string) => {
     if (month < currentSystemMonth) {

@@ -141,7 +141,14 @@ const JarSystem = () => {
   }, [isDraggingTouch]);
 
   const fetchAvailableMoney = async () => {
-    const income = await calculateEffectiveIncome();
+    let income: number;
+    try {
+      income = await calculateEffectiveIncome();
+    } catch (err) {
+      // Leave the previous figure in place instead of showing ₹0 available
+      console.error("Error calculating effective income:", err);
+      return;
+    }
 
     const totalAllocated = jars.reduce(
       (sum, jar) => sum + jar.current_amount,

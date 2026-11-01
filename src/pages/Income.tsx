@@ -12,7 +12,15 @@ import {
 } from "lucide-react";
 import Button from "../components/common/Button";
 import { useCurrency } from "../contexts/CurrencyContext";
-import { isDateInPayCycle } from "../utils/dateUtils";
+import {
+  computeEffectiveIncome,
+  isDateInPayCycle,
+  shiftCycleKey,
+  todayLocalStr,
+  toLocalDateStr,
+  toAmount,
+  roundMoney,
+} from "../utils/dateUtils";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
 
@@ -104,10 +112,16 @@ const Income = () => {
   const [incomes, setIncomes] = useState<Income[]>([]);
   const [categories, setCategories] = useState<IncomeCategory[]>([]);
   const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
-  const { currency, payCycleType, salaryDay, getPayCycleRange } = useCurrency();
+  const { currency, getPayCycleRange, getCurrentCycleKey } = useCurrency();
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
-  const [selectedMonth, setSelectedMonth] = useState(new Date());
+  // Selected period key ('YYYY-MM', same convention as Dashboard/Expenses/Budget)
+  const [selectedKey, setSelectedKey] = useState<string>(() => getCurrentCycleKey());
+  // First day of the key's calendar month — used for the calendar grid and daily-pay hints
+  const selectedMonth = (() => {
+    const [y, m] = selectedKey.split("-").map(Number);
+    return new Date(y, m - 1, 1);
+  })();
   const [leaveCount, setLeaveCount] = useState(0);
   const [isAddingIncome, setIsAddingIncome] = useState(false);
   const [isAddingHoliday, setIsAddingHoliday] = useState(false);
@@ -117,13 +131,13 @@ const Income = () => {
   const [newIncome, setNewIncome] = useState({
     amount: "",
     description: "",
-    date: new Date().toISOString().split("T")[0],
+    date: todayLocalStr(),
     category_id: "",
     in_hand_amount: "",
   });
 
   const [newHoliday, setNewHoliday] = useState({
-    date: new Date().toISOString().split("T")[0],
+    date: todayLocalStr(),
     holiday_type: "" as "leave" | "festival" | "",
     holiday_reason: "",
   });
@@ -135,7 +149,7 @@ const Income = () => {
 
   useEffect(() => {
     calculateLeaveCount();
-  }, [incomes, selectedMonth]);
+  }, [incomes, selectedKey]);
 
   const fetchIncomes = async () => {
     const { data, error } = await supabase
@@ -180,45 +194,24 @@ const Income = () => {
   };
 
   const calculateSalaryAfterLeaves = () => {
-    const currentRange = getPayCycleRange(selectedMonth);
-    const currentMonthIncomes = incomes.filter((income) =>
+    const currentRange = getPayCycleRange(selectedKey);
+    const periodIncomes = incomes.filter((income) =>
       isDateInPayCycle(income.date, currentRange)
     );
-
-    const regularIncomes = currentMonthIncomes.filter(
-      (income) => !income.is_holiday
-    );
-    const totalIncome = regularIncomes.reduce(
-      (sum, income) => sum + (income.in_hand_amount || income.amount),
-      0
-    );
-
-    let dailyPayRate = 0;
-    for (const income of regularIncomes) {
-      if (income.in_hand_amount) {
-        dailyPayRate = calculateDailyPay(income.in_hand_amount);
-        break;
-      }
-    }
-
-    const leaveEntries = currentMonthIncomes.filter(
-      (income) => income.is_holiday && income.holiday_type === "leave"
-    );
-    const leaveCount = leaveEntries.length;
-
-    const leaveDeduction = leaveCount * dailyPayRate;
-
-    return Math.max(0, totalIncome - leaveDeduction);
+    return computeEffectiveIncome(periodIncomes, currentRange);
   };
 
   const calculateTotalIncome = () => {
-    const currentRange = getPayCycleRange(selectedMonth);
-    return incomes.reduce((total, income) => {
-      if (!income.is_holiday && isDateInPayCycle(income.date, currentRange)) {
-        return total + (income.in_hand_amount || income.amount);
-      }
-      return total;
-    }, 0);
+    const currentRange = getPayCycleRange(selectedKey);
+    return roundMoney(
+      incomes.reduce((total, income) => {
+        if (!income.is_holiday && isDateInPayCycle(income.date, currentRange)) {
+          const inHand = toAmount(income.in_hand_amount);
+          return total + (inHand > 0 ? inHand : toAmount(income.amount));
+        }
+        return total;
+      }, 0)
+    );
   };
 
   const handleAddIncome = async (e: React.FormEvent) => {
@@ -244,7 +237,7 @@ const Income = () => {
     setNewIncome({
       amount: "",
       description: "",
-      date: new Date().toISOString().split("T")[0],
+      date: todayLocalStr(),
       category_id: "",
       in_hand_amount: "",
     });
@@ -286,7 +279,7 @@ const Income = () => {
     }
 
     setNewHoliday({
-      date: new Date().toISOString().split("T")[0],
+      date: todayLocalStr(),
       holiday_type: "",
       holiday_reason: "",
     });
@@ -306,14 +299,14 @@ const Income = () => {
   };
 
   const calculateMonthlyTotal = () => {
-    const currentRange = getPayCycleRange(selectedMonth);
+    const currentRange = getPayCycleRange(selectedKey);
     return incomes
       .filter((income) => isDateInPayCycle(income.date, currentRange))
       .reduce((total, income) => total + income.amount, 0);
   };
 
   const calculateLeaveCount = () => {
-    const currentRange = getPayCycleRange(selectedMonth);
+    const currentRange = getPayCycleRange(selectedKey);
     const leaves = incomes.filter((income) => {
       return (
         isDateInPayCycle(income.date, currentRange) &&
@@ -510,7 +503,7 @@ const Income = () => {
     setNewIncome({
       amount: "",
       description: "",
-      date: new Date().toISOString().split("T")[0],
+      date: todayLocalStr(),
       category_id: "",
       in_hand_amount: "",
     });
@@ -989,24 +982,16 @@ const Income = () => {
         <div className="glass-card p-4 overflow-x-auto">
           <div className="flex justify-between items-center mb-4">
             <button
-              onClick={() => {
-                const newDate = new Date(selectedMonth);
-                newDate.setMonth(newDate.getMonth() - 1);
-                setSelectedMonth(newDate);
-              }}
+              onClick={() => setSelectedKey((key) => shiftCycleKey(key, -1))}
               className="p-2 hover:bg-white/10 rounded"
             >
               Previous Month
             </button>
             <h2 className="text-xl font-semibold">
-              {getPayCycleRange(selectedMonth).label}
+              {getPayCycleRange(selectedKey).label}
             </h2>
             <button
-              onClick={() => {
-                const newDate = new Date(selectedMonth);
-                newDate.setMonth(newDate.getMonth() + 1);
-                setSelectedMonth(newDate);
-              }}
+              onClick={() => setSelectedKey((key) => shiftCycleKey(key, 1))}
               className="p-2 hover:bg-white/10 rounded"
             >
               Next Month
@@ -1023,7 +1008,7 @@ const Income = () => {
               date.setDate(1);
               const firstDay = date.getDay();
               date.setDate(i - firstDay + 1);
-              const dateStr = date.toISOString().split("T")[0];
+              const dateStr = toLocalDateStr(date);
               const dayIncomes = incomes.filter(
                 (income) => income.date === dateStr
               );
