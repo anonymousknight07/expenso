@@ -18,11 +18,13 @@ import {
   comparePeriods,
   getCategorySpend,
   getRecurringExpenses,
+  normaliseMerchant,
   listTransactions,
   formatRange,
   FinancialDataError,
 } from "./financialQueryService";
 import { formatFriendlyDate } from "./dateService";
+import { describeSchedule, fetchActiveSchedules, monthlyEquivalent } from "./recurringExpenseService";
 import {
   CycleSettings,
   DEFAULT_CYCLE_SETTINGS,
@@ -534,28 +536,48 @@ class ConversationManager {
       }
 
       case "recurring": {
-        const { items, startDate, endDate } = await getRecurringExpenses(userId, referenceDate, 3);
-        const window = formatRange({ startDateStr: startDate, endDateStr: endDate, label: "" });
-        if (items.length === 0) {
+        const [schedules, detected] = await Promise.all([
+          fetchActiveSchedules(userId),
+          getRecurringExpenses(userId, referenceDate, 3),
+        ]);
+        const window = formatRange({ startDateStr: detected.startDate, endDateStr: detected.endDate, label: "" });
+        // Expenses registered by a schedule also repeat in history — don't list them twice
+        const scheduledNames = new Set(schedules.map((r) => normaliseMerchant(r.description)));
+        const items = detected.items.filter((i) => !scheduledNames.has(normaliseMerchant(i.name)));
+
+        if (schedules.length === 0 && items.length === 0) {
           return {
-            reply: `I didn't find any expenses that repeat across months between ${window}. Recurring items show up once the same payee appears in at least two different months.`,
+            reply: `You haven't set up any recurring expenses, and I didn't find any expenses that repeat across months between ${window}. You can add schedules like rent or subscriptions on the Recurring page.`,
             modelStatus,
           };
         }
-        const lines = items
-          .slice(0, 10)
-          .map(
-            (i) =>
-              `- **${i.name}** (${i.category}) · ~${money(sym, i.averageAmount)} · ${i.frequency}, ${plural(i.occurrences, "payment")} · last on ${i.lastDate}`
-          )
-          .join("\n");
-        const monthlyTotal = items
-          .filter((i) => i.frequency === "monthly")
-          .reduce((s, i) => s + i.averageAmount, 0);
-        return {
-          reply: `🔁 Recurring expenses I found in your records (${window}):\n${lines}${monthlyTotal > 0 ? `\n\nMonthly recurring total: about **${money(sym, Math.round(monthlyTotal * 100) / 100)}**.` : ""}`,
-          modelStatus,
-        };
+
+        const parts: string[] = [];
+        if (schedules.length > 0) {
+          const lines = schedules
+            .map(
+              (r) =>
+                `- **${r.description}**${r.category_name ? ` (${r.category_name})` : ""} · ${money(sym, r.amount)} · ${describeSchedule(r.frequency, r.interval_count).toLowerCase()} · next on ${r.next_due_date}`
+            )
+            .join("\n");
+          const perMonth = schedules.reduce((s, r) => s + monthlyEquivalent(r.amount, r.frequency, r.interval_count), 0);
+          parts.push(
+            `🔁 Your scheduled recurring expenses:\n${lines}\n\nThat's about **${money(sym, Math.round(perMonth * 100) / 100)}** a month.`
+          );
+        }
+        if (items.length > 0) {
+          const lines = items
+            .slice(0, 10)
+            .map(
+              (i) =>
+                `- **${i.name}** (${i.category}) · ~${money(sym, i.averageAmount)} · ${i.frequency}, ${plural(i.occurrences, "payment")} · last on ${i.lastDate}`
+            )
+            .join("\n");
+          parts.push(
+            `${schedules.length > 0 ? "Other expenses that repeat" : "🔁 Recurring expenses I found"} in your records (${window}):\n${lines}`
+          );
+        }
+        return { reply: parts.join("\n\n"), modelStatus };
       }
 
       case "spend_total":

@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { fetchPeriodTotals } from '../services/periodSummaryService';
+import { TRANSACTIONS_CHANGED_EVENT } from '../services/recurringExpenseService';
 import { parseLocalDate, shiftCycleKey } from '../utils/dateUtils';
 import { ALL_BADGES, syncUserXPAndAchievements } from '../lib/achievements';
 
@@ -276,6 +277,16 @@ const Dashboard = () => {
   useEffect(() => {
     fetchFinancialData(selectedMonth);
     fetchRecentExpenses(selectedMonth);
+  }, [selectedMonth, payCycleType, salaryDay]);
+
+  // Recurring expenses can be registered in the background after this page loads
+  useEffect(() => {
+    const refresh = () => {
+      fetchFinancialData(selectedMonth);
+      fetchRecentExpenses(selectedMonth);
+    };
+    window.addEventListener(TRANSACTIONS_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(TRANSACTIONS_CHANGED_EVENT, refresh);
   }, [selectedMonth, payCycleType, salaryDay]);
 
   const changeMonth = (offset: number) => {

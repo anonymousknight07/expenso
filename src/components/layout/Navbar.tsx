@@ -23,6 +23,8 @@ const PRIMARY_ITEMS: NavItem[] = [
 ];
 
 const MORE_ITEMS: NavItem[] = [
+  { name: "Recurring", path: "/recurring" },
+  { name: "Spent on Me", path: "/spent-on-me" },
   { name: "UPI Sync", path: "/upi-sync" },
   { name: "Import Statement", path: "/import" },
   { name: "Achievements", path: "/achievements" },

@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import Button from "../components/common/Button";
 import { useCurrency } from "../contexts/CurrencyContext";
+import { TRANSACTIONS_CHANGED_EVENT } from "../services/recurringExpenseService";
 import {
   isDateInPayCycle,
   shiftCycleKey,
@@ -42,6 +43,7 @@ interface Expense {
   description: string;
   date: string;
   categories: Category[];
+  recurring_expense_id?: string | null;
 }
 
 interface Category {
@@ -147,8 +149,13 @@ const Expenses = () => {
       )
       .subscribe();
 
+    // Recurring expenses registered in the background (see RecurringExpenseSync)
+    const onTransactionsChanged = () => fetchExpenses();
+    window.addEventListener(TRANSACTIONS_CHANGED_EVENT, onTransactionsChanged);
+
     return () => {
       supabase.removeChannel(incomeChannel);
+      window.removeEventListener(TRANSACTIONS_CHANGED_EVENT, onTransactionsChanged);
     };
   }, []);
 
@@ -1433,6 +1440,14 @@ const Expenses = () => {
                           <span className="text-xs sm:text-sm font-semibold text-gray-200 truncate max-w-full">
                             {expense.description}
                           </span>
+                          {expense.recurring_expense_id && (
+                            <span
+                              className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30"
+                              title="Added automatically from a recurring expense"
+                            >
+                              Recurring
+                            </span>
+                          )}
                         </div>
 
                         {expense.categories.length > 0 && (

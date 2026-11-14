@@ -24,6 +24,9 @@ import Achievements from "./pages/Achievements";
 import Groups from "./pages/Groups";
 import GroupDetail from "./pages/GroupDetail";
 import ImportStatement from "./pages/ImportStatement";
+import RecurringExpenses from "./pages/RecurringExpenses";
+import PaidForMe from "./pages/PaidForMe";
+import RecurringExpenseSync from "./components/RecurringExpenseSync";
 import NotFound from "./pages/NotFound";
 
 // Helper to reduce repetition
@@ -178,6 +181,22 @@ function App() {
             }
           />
           <Route
+            path="/recurring"
+            element={
+              <PrivatePage>
+                <RecurringExpenses />
+              </PrivatePage>
+            }
+          />
+          <Route
+            path="/spent-on-me"
+            element={
+              <PrivatePage>
+                <PaidForMe />
+              </PrivatePage>
+            }
+          />
+          <Route
             path="/achievements"
             element={
               <PrivatePage>
@@ -196,6 +215,7 @@ function App() {
 
         <ChatBot />
         <Toaster position="top-center" />
+        <RecurringExpenseSync />
       </Router>
     </CurrencyProvider>
   );
