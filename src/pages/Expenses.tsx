@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { Calendar, Plus, Trash2, X, Share2, Edit, Filter, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, Plus, Trash2, X, Share2, Edit, Filter, ChevronLeft, ChevronRight, Check, Tags, Loader2 } from "lucide-react";
 import Button from "../components/common/Button";
 import { useCurrency } from "../contexts/CurrencyContext";
 import { TRANSACTIONS_CHANGED_EVENT } from "../services/recurringExpenseService";
@@ -81,6 +81,15 @@ const Expenses = () => {
       spent: number;
     }[]
   >([]);
+  // Multi-select (long-press an expense to start)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkPicker, setBulkPicker] = useState<string[] | null>(null); // categories chosen in the move sheet
+  const [bulkConfirmDelete, setBulkConfirmDelete] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const pressTimer = useRef<number | null>(null);
+  const pressStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
+  const selecting = selectedIds.size > 0;
   const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
 
   const [newExpense, setNewExpense] = useState({
@@ -300,7 +309,29 @@ const Expenses = () => {
     return effectiveIncome - calculateTotalExpenses();
   };
 
+  /** Moves budget "spent" for one category/month by delta (never below 0). */
+  const adjustBudget = async (categoryId: string, monthFullDate: string, delta: number) => {
+    const { data: budget, error } = await supabase
+      .from("budgets")
+      .select("*")
+      .eq("category_id", categoryId)
+      .eq("month", monthFullDate)
+      .single();
+    if (error || !budget) return;
+    await supabase
+      .from("budgets")
+      .update({ spent: Math.max(0, budget.spent + delta) })
+      .eq("id", budget.id);
+  };
+
   const handleDeleteExpense = async (id: string) => {
+    if (await removeExpense(id)) {
+      await Promise.all([fetchExpenses(), fetchAlerts(), fetchExceededBudgets()]);
+    }
+  };
+
+  /** Deletes one expense and its category mappings, reverting budgets. No refetch. */
+  const removeExpense = async (id: string): Promise<boolean> => {
     try {
       const { data: expense, error: expenseError } = await supabase
         .from("expenses")
@@ -317,7 +348,7 @@ const Expenses = () => {
 
       if (expenseError) {
         console.error("Error fetching expense:", expenseError);
-        return;
+        return false;
       }
 
       const expenseMonth = expense.date.slice(0, 7);
@@ -357,17 +388,107 @@ const Expenses = () => {
 
       if (deleteError) {
         console.error("Error deleting expense:", deleteError);
-        return;
+        return false;
       }
-
-      await Promise.all([
-        fetchExpenses(),
-        fetchAlerts(),
-        fetchExceededBudgets(),
-      ]);
+      return true;
     } catch (error) {
       console.error("Unexpected error during expense deletion:", error);
+      return false;
     }
+  };
+
+  // ── Multi-select ──────────────────────────────────────────────
+  const toggleSelected = (id: string) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      if (next.size === 0) setBulkConfirmDelete(false);
+      return next;
+    });
+  const clearSelection = () => {
+    setSelectedIds(new Set());
+    setBulkConfirmDelete(false);
+    setBulkPicker(null);
+  };
+  const cancelPress = () => {
+    if (pressTimer.current) window.clearTimeout(pressTimer.current);
+    pressTimer.current = null;
+  };
+  const pressHandlers = (id: string) => ({
+    onPointerDown: (e: React.PointerEvent) => {
+      if ((e.target as HTMLElement).closest("button")) return;
+      pressStart.current = { x: e.clientX, y: e.clientY };
+      cancelPress();
+      pressTimer.current = window.setTimeout(() => {
+        suppressClick.current = true;
+        navigator.vibrate?.(12);
+        toggleSelected(id);
+      }, 450);
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const s0 = pressStart.current;
+      if (s0 && Math.hypot(e.clientX - s0.x, e.clientY - s0.y) > 8) cancelPress();
+    },
+    onPointerUp: cancelPress,
+    onPointerLeave: cancelPress,
+    onPointerCancel: cancelPress,
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    onClick: (e: React.MouseEvent) => {
+      if (suppressClick.current) {
+        suppressClick.current = false;
+        return;
+      }
+      if (selecting && !(e.target as HTMLElement).closest("button")) toggleSelected(id);
+    },
+  });
+
+  const bulkDelete = async () => {
+    setBulkBusy(true);
+    const ids = [...selectedIds];
+    let failed = 0;
+    for (const id of ids) if (!(await removeExpense(id))) failed++;
+    await Promise.all([fetchExpenses(), fetchAlerts(), fetchExceededBudgets()]);
+    setBulkBusy(false);
+    clearSelection();
+    if (failed) alert(`${failed} expense${failed === 1 ? "" : "s"} could not be deleted.`);
+  };
+
+  const bulkRecategorize = async (categoryIds: string[]) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    setBulkBusy(true);
+    let failed = 0;
+    for (const id of selectedIds) {
+      try {
+        const { data: exp, error } = await supabase
+          .from("expenses")
+          .select("id, amount, date, expense_category_mappings ( category_id )")
+          .eq("id", id)
+          .single();
+        if (error || !exp) {
+          failed++;
+          continue;
+        }
+        const month = `${exp.date.slice(0, 7)}-01`;
+        const oldIds: string[] = (exp.expense_category_mappings || []).map((m: any) => m.category_id);
+        for (const c of oldIds) await adjustBudget(c, month, -exp.amount);
+        await supabase.from("expense_category_mappings").delete().eq("expense_id", id);
+        if (categoryIds.length > 0) {
+          const { error: insErr } = await supabase
+            .from("expense_category_mappings")
+            .insert(categoryIds.map((category_id) => ({ expense_id: id, category_id, user_id: user.id })));
+          if (insErr) failed++;
+        }
+        for (const c of categoryIds) await adjustBudget(c, month, exp.amount);
+      } catch {
+        failed++;
+      }
+    }
+    await Promise.all([fetchExpenses(), fetchAlerts(), fetchExceededBudgets()]);
+    setBulkBusy(false);
+    clearSelection();
+    if (failed) alert(`${failed} expense${failed === 1 ? "" : "s"} could not be updated.`);
   };
 
   const handleEditExpense = (expense: Expense) => {
@@ -1389,11 +1510,26 @@ const Expenses = () => {
                 </div>
 
                 <div className="space-y-3">
-                  {dayExpenses.map((expense: Expense) => (
+                  {dayExpenses.map((expense: Expense) => {
+                    const isPicked = selectedIds.has(expense.id);
+                    return (
                     <div
                       key={expense.id}
-                      className="glass-inset p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:border-black/10 transition-all group"
+                      {...pressHandlers(expense.id)}
+                      className={`glass-inset p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:border-black/10 transition-all group select-none relative ${
+                        selecting ? "cursor-pointer" : ""
+                      } ${isPicked ? "ring-2 ring-ink scale-[0.99]" : ""}`}
+                      style={{ WebkitTouchCallout: "none" }}
                     >
+                      {selecting && (
+                        <span
+                          className={`absolute right-3 top-3 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 transition ${
+                            isPicked ? "border-ink bg-ink text-white" : "border-neutral-300"
+                          }`}
+                        >
+                          {isPicked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                        </span>
+                      )}
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-baseline justify-between sm:justify-start gap-2">
                           <span className="text-lg sm:text-xl font-extrabold text-ink tracking-tight">
@@ -1432,6 +1568,7 @@ const Expenses = () => {
                         )}
                       </div>
 
+                      {!selecting && (
                       <div className="flex items-center gap-2 justify-end pt-2 sm:pt-0 border-t border-black/[0.06] sm:border-t-0">
                         <button
                           onClick={() => handleEditExpense(expense)}
@@ -1448,8 +1585,10 @@ const Expenses = () => {
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
+                      )}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -1620,6 +1759,92 @@ const Expenses = () => {
               </>
             );
           })()}
+        </div>
+      )}
+
+      {/* Multi-select action bar */}
+      {selecting && (
+        <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
+          <div className="split-sent flex w-full max-w-md items-center gap-2 rounded-full bg-ink p-1.5 pl-4 text-white shadow-pop">
+            <button onClick={clearSelection} className="text-white/60 hover:text-white" aria-label="Clear selection">
+              <X className="h-4 w-4" />
+            </button>
+            <span className="flex-1 text-sm font-semibold">{selectedIds.size} selected</span>
+            {bulkBusy ? (
+              <Loader2 className="mr-3 h-4 w-4 animate-spin" />
+            ) : bulkConfirmDelete ? (
+              <>
+                <button onClick={() => setBulkConfirmDelete(false)} className="rounded-full px-3 py-2 text-xs font-semibold text-white/70 hover:text-white">
+                  Cancel
+                </button>
+                <button onClick={bulkDelete} className="rounded-full bg-red-500 px-4 py-2 text-xs font-semibold hover:bg-red-600">
+                  Delete {selectedIds.size}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => setBulkPicker([])}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-neutral-200"
+                >
+                  <Tags className="h-3.5 w-3.5" /> Category
+                </button>
+                <button
+                  onClick={() => setBulkConfirmDelete(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-red-300 hover:bg-white/20"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Change category for selected expenses */}
+      {bulkPicker && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-2 backdrop-blur-sm sm:items-center" onClick={() => setBulkPicker(null)}>
+          <div className="split-sheet-in w-full max-w-md rounded-[28px] bg-white p-5" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-1 flex items-center justify-between">
+              <h3 className="text-lg font-bold text-ink">Move {selectedIds.size} expense{selectedIds.size === 1 ? "" : "s"}</h3>
+              <button onClick={() => setBulkPicker(null)} className="text-neutral-500 hover:text-ink" aria-label="Close">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="mb-4 text-xs text-neutral-500">Their current categories will be replaced with the ones you pick.</p>
+            <div className="flex max-h-64 flex-wrap gap-2 overflow-y-auto">
+              {categories.map((c) => {
+                const on = bulkPicker.includes(c.id);
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => setBulkPicker(on ? bulkPicker.filter((x) => x !== c.id) : [...bulkPicker, c.id])}
+                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition"
+                    style={{
+                      backgroundColor: on ? c.color : `${c.color}14`,
+                      borderColor: `${c.color}66`,
+                      color: on ? "#fff" : c.color,
+                    }}
+                  >
+                    {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                    {c.name}
+                  </button>
+                );
+              })}
+              {categories.length === 0 && <p className="text-sm text-neutral-500">No categories yet.</p>}
+            </div>
+            <button
+              disabled={bulkPicker.length === 0 || bulkBusy}
+              onClick={() => {
+                const picked = bulkPicker;
+                setBulkPicker(null);
+                bulkRecategorize(picked);
+              }}
+              className="mt-5 w-full rounded-full bg-ink py-3 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-40"
+            >
+              {bulkPicker.length === 0 ? "Pick a category" : `Move to ${bulkPicker.length === 1 ? categories.find((c) => c.id === bulkPicker[0])?.name : `${bulkPicker.length} categories`}`}
+            </button>
+          </div>
         </div>
       )}
     </div>

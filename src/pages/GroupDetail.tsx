@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Plus, Loader2, Trash2, X, HandCoins, Receipt, History, Users, ArrowRight } from "lucide-react";
-import SplitBurst, { type SplitShare } from "../components/groups/SplitBurst";
+import SplitSheet from "../components/groups/SplitSheet";
 import { supabase } from "../lib/supabase";
 import Button from "../components/common/Button";
 import { todayLocalStr } from "../utils/dateUtils";
@@ -76,7 +76,12 @@ const GroupDetail = () => {
   const [expenseForm, setExpenseForm] = useState<ExpenseForm | null>(null);
   const [settlementForm, setSettlementForm] = useState<SettlementForm | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<{ kind: "expense" | "settlement"; id: string; label: string } | null>(null);
-  const [burst, setBurst] = useState<{ description: string; total: number; shares: SplitShare[] } | null>(null);
+  // Gooey drag-to-split sheet: for a new equal-split expense, or re-splitting an existing one.
+  const [splitSheet, setSplitSheet] = useState<
+    | { kind: "new"; total: number; payerId: string; input: Parameters<typeof addGroupExpense>[1]; requestId: string }
+    | { kind: "existing"; total: number; payerId: string; expense: GroupExpense; readOnly: boolean }
+    | null
+  >(null);
 
   const load = async () => {
     setLoadError(null);
@@ -198,13 +203,11 @@ const GroupDetail = () => {
       participants: expenseForm.participants,
       customShares,
     };
-    const shares: SplitShare[] =
-      expenseForm.splitType === "equal"
-        ? expenseForm.participants.map((id) => ({ name: nameOf(id), amount: equalPreview[id] ?? 0 }))
-        : Object.entries(customShares ?? {})
-            .filter(([, amount]) => amount > 0)
-            .map(([id, amount]) => ({ name: nameOf(id), amount }));
-    const added = !expenseForm.id;
+    // New equal split: pick people by dragging them onto the bill.
+    if (!expenseForm.id && expenseForm.splitType === "equal") {
+      setSplitSheet({ kind: "new", total: input.amount, payerId: input.paidBy, input, requestId: expenseForm.requestId });
+      return;
+    }
     const ok = await run(
       () =>
         expenseForm.id
@@ -212,20 +215,42 @@ const GroupDetail = () => {
           : addGroupExpense(groupId, input, expenseForm.requestId),
       expenseForm.id ? "Expense updated." : "Expense added."
     );
-    if (ok) {
-      setExpenseForm(null);
-      if (added && shares.length > 0) {
-        setBurst({ description: input.description, total: input.amount, shares });
-      }
-    }
+    if (ok) setExpenseForm(null);
   };
 
   const playSplit = (expense: GroupExpense) => {
-    setBurst({
-      description: expense.description,
+    setSplitSheet({
+      kind: "existing",
       total: expense.amount,
-      shares: expense.splits.map((split) => ({ name: nameOf(split.user_id), amount: split.share_amount })),
+      payerId: expense.paid_by,
+      expense,
+      readOnly: !(me === expense.created_by || me === expense.paid_by || myRole === "owner"),
     });
+  };
+
+  const confirmSplit = async (participants: string[]) => {
+    if (!splitSheet) return false;
+    if (splitSheet.kind === "new") {
+      const ok = await run(
+        () => addGroupExpense(groupId, { ...splitSheet.input, participants, splitType: "equal" }, splitSheet.requestId),
+        "Expense added."
+      );
+      if (ok) setExpenseForm(null);
+      return ok;
+    }
+    const e = splitSheet.expense;
+    return run(
+      () =>
+        updateGroupExpense(e.id, {
+          description: e.description,
+          amount: e.amount,
+          expenseDate: e.expense_date,
+          paidBy: e.paid_by,
+          splitType: "equal",
+          participants,
+        }),
+      "Split updated."
+    );
   };
 
   // ── Settlement form ───────────────────────────────────────────
@@ -747,6 +772,11 @@ const GroupDetail = () => {
               ))}
             </div>
 
+            {!expenseForm.id && expenseForm.splitType === "equal" ? (
+              <p className="glass-inset p-3 text-sm text-neutral-600">
+                Next you'll drag friends onto the bill to split it equally.
+              </p>
+            ) : (
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {data.members.map((m) => {
                 const included = expenseForm.participants.includes(m.user_id);
@@ -794,6 +824,7 @@ const GroupDetail = () => {
                 );
               })}
             </div>
+            )}
 
             {expenseFormError ? (
               <p className="text-xs text-yellow-600">{expenseFormError}</p>
@@ -806,7 +837,7 @@ const GroupDetail = () => {
                 Cancel
               </Button>
               <Button type="submit" variant="primary" disabled={busy || !!expenseFormError}>
-                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : expenseForm.id ? "Save changes" : "Add expense"}
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : expenseForm.id ? "Save changes" : expenseForm.splitType === "equal" ? "Next: split" : "Add expense"}
               </Button>
             </div>
           </form>
@@ -914,13 +945,19 @@ const GroupDetail = () => {
         </div>
       )}
 
-      {burst && (
-        <SplitBurst
-          description={burst.description}
-          total={burst.total}
-          shares={burst.shares}
+      {splitSheet && (
+        <SplitSheet
+          key={splitSheet.kind === "existing" ? splitSheet.expense.id : "new"}
+          total={splitSheet.total}
+          payer={{ id: splitSheet.payerId, name: nameOf(splitSheet.payerId) }}
+          people={data.members
+            .filter((m) => m.user_id !== splitSheet.payerId)
+            .map((m) => ({ id: m.user_id, name: nameOf(m.user_id) }))}
+          initial={splitSheet.kind === "existing" ? splitSheet.expense.splits.map((s) => s.user_id) : []}
+          readOnly={splitSheet.kind === "existing" && splitSheet.readOnly}
           formatMoney={money}
-          onClose={() => setBurst(null)}
+          onConfirm={confirmSplit}
+          onClose={() => setSplitSheet(null)}
         />
       )}
     </div>

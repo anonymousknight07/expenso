@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import Sidebar from "../components/layout/Sidebar";
 import ChartFocus from "../components/charts/ChartFocus";
-import SplitBurst from "../components/groups/SplitBurst";
+import SplitSheet from "../components/groups/SplitSheet";
 
 const fakeUser = { id: "preview", email: "sam@expenso.app" } as User;
 
@@ -39,15 +39,17 @@ const PreviewLab = () => {
         />
       )}
       {split && (
-        <SplitBurst
-          description="Dinner at Lupa"
+        <SplitSheet
           total={186.4}
-          shares={[
-            { name: "You", amount: 62.13 },
-            { name: "Maya", amount: 62.13 },
-            { name: "Sam", amount: 62.14 },
+          payer={{ id: "me", name: "You" }}
+          people={[
+            { id: "a", name: "Lyndsey" },
+            { id: "b", name: "Iddris" },
+            { id: "c", name: "Elliott" },
+            { id: "d", name: "Karla" },
           ]}
           formatMoney={(n) => `₹${n.toFixed(2)}`}
+          onConfirm={async () => true}
           onClose={() => setSplit(false)}
         />
       )}
