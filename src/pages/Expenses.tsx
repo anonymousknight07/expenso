@@ -1,28 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import {
-  Calendar,
-  Plus,
-  Tag,
-  Trash2,
-  X,
-  FileSpreadsheet,
-  File as FilePdf,
-  Share2,
-  AlertTriangle,
-  Edit,
-  Zap,
-  Wallet,
-  PiggyBank,
-  ArrowUpRight,
-  Filter,
-  CreditCard,
-  ChevronLeft,
-  ChevronRight,
-  Calendar as CalendarIcon,
-  RotateCcw,
-} from "lucide-react";
+import { Calendar, Plus, Trash2, X, Share2, Edit, Filter, ChevronLeft, ChevronRight } from "lucide-react";
 import Button from "../components/common/Button";
 import { useCurrency } from "../contexts/CurrencyContext";
 import { TRANSACTIONS_CHANGED_EVENT } from "../services/recurringExpenseService";
@@ -825,9 +804,7 @@ const Expenses = () => {
       {/* Month Navigation Control Bar */}
       <div className="mb-6 glass-card p-4 flex flex-col sm:flex-row justify-between items-center gap-4 border border-black/[0.06] shadow-lg">
         <div className="flex items-center gap-3 w-full sm:w-auto">
-          <div className="p-2.5 rounded-xl bg-yellow/10 text-yellow flex-shrink-0">
-            <CalendarIcon className="w-5 h-5" />
-          </div>
+          
           <div>
             <h2 className="text-sm sm:text-base font-bold text-ink">
               Expense Period Filter
@@ -874,7 +851,7 @@ const Expenses = () => {
             onClick={() => setSelectedMonth("all")}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
               selectedMonth === "all"
-                ? "bg-yellow/20 border-yellow text-ink shadow-md shadow-yellow/10"
+                ? "bg-yellow/20 border-yellow text-ink"
                 : "bg-black/[0.035] border-black/[0.06] text-neutral-500 hover:text-ink"
             }`}
           >
@@ -887,7 +864,7 @@ const Expenses = () => {
               className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-black/[0.035] hover:bg-black/[0.04] text-neutral-700 border border-black/[0.06] transition-all flex items-center gap-1.5"
               title="Switch to current system month"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-yellow" />
+              
               <span>Go to Current Month</span>
             </button>
           )}
@@ -898,9 +875,7 @@ const Expenses = () => {
       {exceededBudgets.length > 0 && (
         <div className="mb-6 rounded-2xl bg-red-50 border border-red-200 p-4 sm:p-5 backdrop-blur-xl shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-rose-500/20 text-red-600 mt-0.5 flex-shrink-0">
-              <AlertTriangle className="w-5 h-5 animate-pulse" />
-            </div>
+            
             <div>
               <h3 className="text-sm sm:text-base font-bold text-red-600">
                 Budget Alert: Exceeded Categories
@@ -962,7 +937,7 @@ const Expenses = () => {
               onClick={() => navigate("/upi-sync")}
               className="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-indigo-500/10 border border-indigo-500/30 text-violet-600 hover:bg-indigo-500/20 transition-all flex items-center justify-center gap-2"
             >
-              <Zap className="w-4 h-4 text-violet-600" />
+              
               <span>UPI Sync</span>
             </button>
 
@@ -970,7 +945,7 @@ const Expenses = () => {
               onClick={exportToExcel}
               className="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-black/[0.035] border border-black/[0.06] text-neutral-600 hover:bg-black/[0.04] transition-all flex items-center justify-center gap-2"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+              
               <span>Excel</span>
             </button>
 
@@ -978,7 +953,7 @@ const Expenses = () => {
               onClick={exportToPDF}
               className="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-black/[0.035] border border-black/[0.06] text-neutral-600 hover:bg-black/[0.04] transition-all flex items-center justify-center gap-2"
             >
-              <FilePdf className="w-4 h-4 text-red-600" />
+              
               <span>PDF</span>
             </button>
 
@@ -1002,7 +977,7 @@ const Expenses = () => {
                 setIsAddingExpense(true);
               }}
               variant="primary"
-              className="col-span-1 sm:col-span-1 shadow-lg shadow-yellow/20 justify-center"
+              className="col-span-1 sm:col-span-1 justify-center"
             >
               <Plus className="w-4 h-4 mr-1" />
               Add Expense
@@ -1017,16 +992,14 @@ const Expenses = () => {
               <span className="text-xs sm:text-sm font-medium text-neutral-500">
                 {selectedMonth === "all" ? "Total Income (All Time)" : "Monthly Income"}
               </span>
-              <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600">
-                <Wallet className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
+              
             </div>
             <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 tracking-tight">
               {currency.symbol}
               {effectiveIncome.toFixed(2)}
             </div>
             <p className="text-[11px] sm:text-xs text-neutral-500 mt-2 flex items-center gap-1">
-              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-600" />
+              
               In-hand earnings available
             </p>
           </div>
@@ -1037,9 +1010,7 @@ const Expenses = () => {
                 Total Expenses (
                 {selectedMonth === "all" ? "All Time" : selectedMonth})
               </span>
-              <div className="p-2 sm:p-2.5 rounded-xl bg-rose-500/10 text-red-600">
-                <CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
+              
             </div>
             <div className="text-2xl sm:text-3xl font-extrabold text-red-600 tracking-tight">
               {currency.symbol}
@@ -1055,15 +1026,7 @@ const Expenses = () => {
               <span className="text-xs sm:text-sm font-medium text-neutral-500">
                 Net Remaining Balance
               </span>
-              <div
-                className={`p-2 sm:p-2.5 rounded-xl ${
-                  calculateIncomeAfterExpenses() >= 0
-                    ? "bg-emerald-500/10 text-emerald-600"
-                    : "bg-rose-500/10 text-red-600"
-                }`}
-              >
-                <PiggyBank className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
+              
             </div>
             <div
               className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${
@@ -1120,7 +1083,7 @@ const Expenses = () => {
       <div className="mb-8 glass-card p-4 sm:p-5">
         <div className="flex items-center justify-between gap-4 mb-3 sm:mb-4">
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-yellow" />
+            
             <h2 className="text-sm sm:text-base font-bold text-ink">
               Filter by Category
             </h2>
@@ -1139,7 +1102,7 @@ const Expenses = () => {
             onClick={() => setSelectedCategories([])}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 border ${
               selectedCategories.length === 0
-                ? "bg-yellow/20 border-yellow text-ink shadow-md shadow-yellow/10"
+                ? "bg-yellow/20 border-yellow text-ink"
                 : "bg-black/[0.035] border-black/[0.06] text-neutral-500 hover:text-ink"
             }`}
           >
@@ -1202,7 +1165,7 @@ const Expenses = () => {
           <div className="glass-modal p-5 sm:p-6 w-full max-w-md border border-black/[0.06] shadow-2xl rounded-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-lg sm:text-xl font-bold text-ink flex items-center gap-2">
-                <Tag className="w-5 h-5 text-yellow" />
+                
                 Add Category
               </h2>
               <button
@@ -1270,7 +1233,7 @@ const Expenses = () => {
           <div className="glass-modal p-5 sm:p-6 w-full max-w-md border border-black/[0.06] shadow-2xl rounded-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4 sm:mb-5">
               <h2 className="text-lg sm:text-xl font-bold text-ink flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-yellow" />
+                
                 {editingExpenseId ? "Edit Expense" : "Log New Expense"}
               </h2>
               <button
@@ -1366,7 +1329,7 @@ const Expenses = () => {
                           color: isSelected ? "#111111" : "#737373",
                         }}
                       >
-                        <Tag className="w-3.5 h-3.5" />
+                        
                         {category.name}
                       </button>
                     );
@@ -1494,9 +1457,7 @@ const Expenses = () => {
 
           {filterExpenses().length === 0 && (
             <div className="glass-card p-8 sm:p-12 text-center border border-dashed border-black/10 rounded-2xl">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-yellow/10 text-yellow flex items-center justify-center mx-auto mb-4 border border-yellow/20">
-                <CreditCard className="w-7 h-7 sm:w-8 sm:h-8" />
-              </div>
+              
               <h3 className="text-lg sm:text-xl font-bold text-ink mb-1">
                 No Expenses Logged for{" "}
                 {selectedMonth === "all" ? "All Time" : selectedMonth}
@@ -1508,7 +1469,7 @@ const Expenses = () => {
               <Button
                 onClick={() => setIsAddingExpense(true)}
                 variant="primary"
-                className="shadow-lg shadow-yellow/20"
+                className="shadow-lg"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add New Expense
@@ -1536,7 +1497,7 @@ const Expenses = () => {
               <>
                 <div className="flex flex-col sm:flex-row justify-between items-center mb-4 pb-3 border-b border-black/[0.06] gap-3">
                   <div className="flex items-center gap-2">
-                    <CalendarIcon className="w-5 h-5 text-yellow" />
+                    
                     <h2 className="text-base sm:text-lg font-bold text-ink">
                       {firstDayObj.toLocaleDateString("en-US", {
                         month: "long",
@@ -1559,7 +1520,7 @@ const Expenses = () => {
                 </div>
 
                 <p className="sm:hidden text-[11px] text-neutral-500 mb-3 flex items-center gap-1">
-                  💡 Scroll horizontally to view full calendar grid
+                  Scroll horizontally to view full calendar grid
                 </p>
 
                 <div className="min-w-[650px]">

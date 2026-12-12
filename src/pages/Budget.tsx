@@ -1,29 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "../lib/supabase";
-import {
-  Plus,
-  Trash2,
-  FileSpreadsheet,
-  File as FilePdf,
-  BellOff,
-  Bell,
-  Edit2,
-  X,
-  Wallet,
-  PiggyBank,
-  AlertTriangle,
-  RefreshCw,
-  PieChart,
-  Target,
-  ArrowUpRight,
-  ShieldAlert,
-  Sparkles,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Calendar as CalendarIcon,
-  RotateCcw,
-} from "lucide-react";
+import { Plus, Trash2, Edit2, X, AlertTriangle, RefreshCw, Target, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 import Button from "../components/common/Button";
 import { useCurrency } from "../contexts/CurrencyContext";
 import { shiftCycleKey } from "../utils/dateUtils";
@@ -785,9 +762,7 @@ const Budget = () => {
       {/* Month Navigation Control Bar */}
       <div className="mb-6 glass-card p-4 flex flex-col sm:flex-row justify-between items-center gap-4 border border-black/[0.06] shadow-lg">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-yellow/10 text-yellow">
-            <CalendarIcon className="w-5 h-5" />
-          </div>
+          
           <div>
             <h2 className="text-base font-bold text-ink">Active Budget Period</h2>
             <p className="text-xs text-neutral-500">View and manage budgets for any selected month</p>
@@ -832,7 +807,7 @@ const Budget = () => {
               className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-black/[0.035] hover:bg-black/[0.04] text-neutral-700 border border-black/[0.06] transition-all flex items-center gap-1.5"
               title="Switch to current system month"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-yellow" />
+              
               <span>Go to Current Month</span>
             </button>
           )}
@@ -848,7 +823,7 @@ const Budget = () => {
                 Budget Management
               </h1>
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-yellow/10 text-yellow border border-yellow/20 flex items-center gap-1.5 shadow-sm">
-                <Sparkles className="w-3.5 h-3.5" />
+                
                 {formattedSelectedMonthName}
               </span>
               <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase border ${monthStatus.color}`}>
@@ -870,11 +845,7 @@ const Budget = () => {
                     : "bg-black/[0.035] border-black/[0.06] text-neutral-600 hover:bg-black/[0.04]"
                 }`}
               >
-                {alerts.length > 0 ? (
-                  <Bell className="w-4 h-4 text-red-600 animate-pulse" />
-                ) : (
-                  <BellOff className="w-4 h-4 text-neutral-500" />
-                )}
+                {alerts.length > 0 ? null : null}
                 <span>Alerts</span>
                 {alerts.length > 0 && (
                   <span className="bg-red-500 text-white rounded-full text-[11px] font-bold h-5 px-1.5 flex items-center justify-center">
@@ -887,7 +858,7 @@ const Budget = () => {
                 <div className="absolute right-0 mt-2 w-72 md:w-96 glass-modal z-50 overflow-hidden shadow-2xl rounded-2xl border border-black/[0.06] animate-fade-in-out">
                   <div className="p-3.5 bg-black/[0.035] border-b border-black/[0.06] flex justify-between items-center">
                     <div className="flex items-center gap-2">
-                      <ShieldAlert className="w-4 h-4 text-red-600" />
+                      
                       <h3 className="font-semibold text-sm">Budget Alerts</h3>
                     </div>
                     <button
@@ -962,7 +933,7 @@ const Budget = () => {
               onClick={exportToExcel}
               className="px-4 py-2.5 rounded-xl font-medium text-sm bg-black/[0.035] border border-black/[0.06] text-neutral-600 hover:bg-black/[0.04] transition-all duration-200 flex items-center gap-2"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+              
               <span className="hidden sm:inline">Export Excel</span>
             </button>
 
@@ -970,7 +941,7 @@ const Budget = () => {
               onClick={exportToPDF}
               className="px-4 py-2.5 rounded-xl font-medium text-sm bg-black/[0.035] border border-black/[0.06] text-neutral-600 hover:bg-black/[0.04] transition-all duration-200 flex items-center gap-2"
             >
-              <FilePdf className="w-4 h-4 text-red-600" />
+              
               <span className="hidden sm:inline">Export PDF</span>
             </button>
 
@@ -980,7 +951,7 @@ const Budget = () => {
                 setIsAddingBudget(true);
               }}
               variant="primary"
-              className="shadow-lg shadow-yellow/20"
+              className="shadow-lg"
             >
               <Plus className="w-4 h-4 mr-2" />
               Add Budget
@@ -994,9 +965,7 @@ const Budget = () => {
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative z-10">
             <div className="flex-1 space-y-3">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-purple-500/20 text-violet-600">
-                  <Target className="w-5 h-5" />
-                </div>
+                
                 <h2 className="text-lg font-semibold text-violet-600">
                   Overall Target Cap ({formattedSelectedMonthName})
                 </h2>
@@ -1101,16 +1070,14 @@ const Budget = () => {
               <span className="text-sm font-medium text-neutral-500">
                 Monthly Income
               </span>
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 group-hover:scale-110 transition-transform">
-                <Wallet className="w-5 h-5" />
-              </div>
+              
             </div>
             <div className="text-3xl font-extrabold text-emerald-600 tracking-tight">
               {currency.symbol}
               {effectiveIncome.toFixed(2)}
             </div>
             <p className="text-xs text-neutral-500 mt-2 flex items-center gap-1">
-              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-600" />
+              
               In-hand earnings available
             </p>
           </div>
@@ -1120,9 +1087,7 @@ const Budget = () => {
               <span className="text-sm font-medium text-neutral-500">
                 Allocated Budgets ({selectedMonth})
               </span>
-              <div className="p-2.5 rounded-xl bg-sky-500/10 text-sky-600 group-hover:scale-110 transition-transform">
-                <PieChart className="w-5 h-5" />
-              </div>
+              
             </div>
             <div className="text-3xl font-extrabold text-sky-600 tracking-tight">
               {currency.symbol}
@@ -1142,15 +1107,7 @@ const Budget = () => {
               <span className="text-sm font-medium text-neutral-500">
                 Unallocated Savings
               </span>
-              <div
-                className={`p-2.5 rounded-xl ${
-                  calculateSavings() >= 0
-                    ? "bg-purple-500/10 text-violet-600"
-                    : "bg-rose-500/10 text-red-600"
-                } group-hover:scale-110 transition-transform`}
-              >
-                <PiggyBank className="w-5 h-5" />
-              </div>
+              
             </div>
             <div
               className={`text-3xl font-extrabold tracking-tight ${
@@ -1175,7 +1132,7 @@ const Budget = () => {
           <div className="glass-modal p-6 w-full max-w-md border border-black/[0.06] shadow-2xl">
             <div className="flex justify-between items-center mb-5">
               <h2 className="text-xl font-bold text-ink flex items-center gap-2">
-                <Target className="w-5 h-5 text-violet-600" />
+                
                 {isEditingMonthlyBudget
                   ? `Edit Monthly Cap (${selectedMonth})`
                   : `Set Monthly Cap (${selectedMonth})`}
@@ -1351,7 +1308,7 @@ const Budget = () => {
       <div className="mt-8 space-y-4">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold text-ink flex items-center gap-2">
-            <PieChart className="w-5 h-5 text-yellow" />
+            
             Category Budgets for {formattedSelectedMonthName} ({budgets.length})
           </h2>
         </div>
@@ -1392,13 +1349,13 @@ const Budget = () => {
                     <div className="flex items-center gap-2">
                       {isExceeded && (
                         <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-red-600 border border-rose-500/40 flex items-center gap-1">
-                          <AlertTriangle className="w-3 h-3" />
+                          
                           Exceeded
                         </span>
                       )}
                       {isApproaching && (
                         <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-yellow-600 border border-amber-500/40 flex items-center gap-1">
-                          <AlertTriangle className="w-3 h-3" />
+                          
                           Near Limit
                         </span>
                       )}
@@ -1483,9 +1440,7 @@ const Budget = () => {
 
         {budgets.length === 0 && (
           <div className="glass-card p-12 text-center border border-dashed border-black/10 rounded-2xl">
-            <div className="w-16 h-16 rounded-2xl bg-yellow/10 text-yellow flex items-center justify-center mx-auto mb-4 border border-yellow/20">
-              <PieChart className="w-8 h-8" />
-            </div>
+            
             <h3 className="text-xl font-bold text-ink mb-1">
               No Budgets Set for {formattedSelectedMonthName}
             </h3>
@@ -1498,7 +1453,7 @@ const Budget = () => {
                 setIsAddingBudget(true);
               }}
               variant="primary"
-              className="shadow-lg shadow-yellow/20"
+              className="shadow-lg"
             >
               <Plus className="w-4 h-4 mr-2" />
               Create Budget for {formattedSelectedMonthName}

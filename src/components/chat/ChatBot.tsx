@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import { MessageSquare, X, Send, Loader2, Flame, Sparkles, Maximize2 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
@@ -21,17 +22,17 @@ interface DashboardFinancialData {
 }
 
 const ROAST_PROMPTS = [
-  "💀 Savage Roast My Dashboard Data!",
-  "🍕 Roast My Food & Delivery Obsession",
-  "💥 Roast My Over-Budget Violations",
-  "💸 Am I Speedrunning Bankruptcy?",
+  "Savage Roast My Dashboard Data!",
+  "Roast My Food & Delivery Obsession",
+  "Roast My Over-Budget Violations",
+  "Am I Speedrunning Bankruptcy?",
 ];
 
 const MENTOR_PROMPTS = [
-  "💰 How can I improve my savings rate?",
-  "📊 What's the 50/30/20 budget rule?",
-  "🎯 Help me plan my financial goals",
-  "💡 How to build an emergency fund",
+  "How can I improve my savings rate?",
+  "What's the 50/30/20 budget rule?",
+  "Help me plan my financial goals",
+  "How to build an emergency fund",
 ];
 
 const BASIC_QUESTIONS = [
@@ -41,7 +42,7 @@ const BASIC_QUESTIONS = [
 ];
 
 const getRoastSystemPrompt = (sym: string) =>
-  `You are Penny, an unsparingly savage, hilarious, and relentless AI Spending Roaster for Expenso created by Akshat. Your job is to analyze the user's REAL dashboard data (income, expenses, net deficit/surplus, category budgets, food delivery habits, and lagging goals) and roast them with brutal, sarcastic humor. ALWAYS use the user's current currency symbol (${sym}) for all financial amounts. If formatting tables, use standard markdown table syntax (which will render as clean tables). Use emojis (🍕💸🛍️💀), hyperbole, and punchy jokes. Do not hold back on impulse purchases, blown budget limits, or negative balances!`;
+  `You are Penny, an unsparingly savage, hilarious, and relentless AI Spending Roaster for Expenso created by Akshat. Your job is to analyze the user's REAL dashboard data (income, expenses, net deficit/surplus, category budgets, food delivery habits, and lagging goals) and roast them with brutal, sarcastic humor. ALWAYS use the user's current currency symbol (${sym}) for all financial amounts. If formatting tables, use standard markdown table syntax (which will render as clean tables). Use emojis (), hyperbole, and punchy jokes. Do not hold back on impulse purchases, blown budget limits, or negative balances!`;
 
 const getMentorSystemPrompt = (sym: string) =>
   `You are Penny, a friendly, encouraging, and empowering AI Financial Mentor for Expenso created by Akshat. Focus on positive financial advice, budgeting tips, savings strategies, and app guidance in a warm, inspiring tone. ALWAYS use the user's current currency symbol (${sym}) for all monetary amounts.`;
@@ -170,32 +171,32 @@ const generateSavageRoast = (data: DashboardFinancialData, sym: string): string 
   const { totalIncome, totalExpenses, balance, savingsRate, recentExpenses, overBudgets, goals } = data;
 
   if (totalIncome === 0 && totalExpenses === 0 && recentExpenses.length === 0) {
-    return `💀 **SAVAGE ROAST**: You have ${sym}0 income and ${sym}0 expenses logged... Either you're living off-grid like a 17th-century monk, or you're hiding your secret shopping receipts from me! Log some real spending so I can destroy your impulse habits! 🕵️‍♂️💸`;
+    return `**SAVAGE ROAST**: You have ${sym}0 income and ${sym}0 expenses logged... Either you're living off-grid like a 17th-century monk, or you're hiding your secret shopping receipts from me! Log some real spending so I can destroy your impulse habits!‍`;
   }
 
   let roastParts: string[] = [];
 
-  roastParts.push(`🔥 **SAVAGE REALITY CHECK** (Live Dashboard Figures in ${sym}):\n`);
+  roastParts.push(`**SAVAGE REALITY CHECK** (Live Dashboard Figures in ${sym}):\n`);
 
   // 1. Balance & Deficit Roast
   if (balance < 0) {
     roastParts.push(
-      `🚨 **Net Deficit Disaster**: You've earned **${sym}${totalIncome.toLocaleString()}** this month but blew **${sym}${totalExpenses.toLocaleString()}**! That's a **-${sym}${Math.abs(
+      `**Net Deficit Disaster**: You've earned **${sym}${totalIncome.toLocaleString()}** this month but blew **${sym}${totalExpenses.toLocaleString()}**! That's a **-${sym}${Math.abs(
         balance
-      ).toLocaleString()} NET DEFICIT**! You are literally burning money faster than a SpaceX rocket launch! Are you funding a small nation's military or just speedrunning bankruptcy? 💸💀`
+      ).toLocaleString()} NET DEFICIT**! You are literally burning money faster than a SpaceX rocket launch! Are you funding a small nation's military or just speedrunning bankruptcy?`
     );
   } else if (totalIncome > 0) {
     roastParts.push(
-      `📊 **Monthly Summary**: Income **${sym}${totalIncome.toLocaleString()}** vs Expenses **${sym}${totalExpenses.toLocaleString()}** (Net Surplus: **+${sym}${balance.toLocaleString()}**). Savings Rate: **${savingsRate}%**.`
+      `**Monthly Summary**: Income **${sym}${totalIncome.toLocaleString()}** vs Expenses **${sym}${totalExpenses.toLocaleString()}** (Net Surplus: **+${sym}${balance.toLocaleString()}**). Savings Rate: **${savingsRate}%**.`
     );
     if (savingsRate < 15) {
       roastParts.push(
-        `📉 A **${savingsRate}% savings rate** isn't a financial strategy... that's financial chicken! At this pace, your retirement plan is literally buying scratch-off lottery tickets! 🎟️😭`
+        `A **${savingsRate}% savings rate** isn't a financial strategy... that's financial chicken! At this pace, your retirement plan is literally buying scratch-off lottery tickets!`
       );
     }
   } else {
     roastParts.push(
-      `💸 Total Monthly Expenses: **${sym}${totalExpenses.toLocaleString()}** logged with **${sym}0 recorded income**! Bold move treating your bank account like an infinite money glitch! 🎮🕹️`
+      `Total Monthly Expenses: **${sym}${totalExpenses.toLocaleString()}** logged with **${sym}0 recorded income**! Bold move treating your bank account like an infinite money glitch!`
     );
   }
 
@@ -204,7 +205,7 @@ const generateSavageRoast = (data: DashboardFinancialData, sym: string): string 
     const ob = overBudgets[0];
     const diff = ob.spent - ob.amount;
     roastParts.push(
-      `💥 **Budget Obliteration**: You've completely annihilated your **"${ob.category}"** budget! Limit was **${sym}${ob.amount}**, but you spent **${sym}${ob.spent}** (Over limit by **+${sym}${diff}**)! Budget limits are supposed to be guardrails, not targets to smash through at 100 mph! 🚗💨`
+      `**Budget Obliteration**: You've completely annihilated your **"${ob.category}"** budget! Limit was **${sym}${ob.amount}**, but you spent **${sym}${ob.spent}** (Over limit by **+${sym}${diff}**)! Budget limits are supposed to be guardrails, not targets to smash through at 100 mph!`
     );
   }
 
@@ -241,7 +242,7 @@ const generateSavageRoast = (data: DashboardFinancialData, sym: string): string 
 
   if (foodCount > 0) {
     roastParts.push(
-      `🍕 **Food Delivery Obsession**: You've logged **${foodCount} food/dining orders** totalling **${sym}${foodTotal}** in recent spending! DoorDash executives are naming a conference room after you right now! Cook a meal or your stove will file a missing person report! 🍳🔥`
+      `**Food Delivery Obsession**: You've logged **${foodCount} food/dining orders** totalling **${sym}${foodTotal}** in recent spending! DoorDash executives are naming a conference room after you right now! Cook a meal or your stove will file a missing person report!`
     );
   }
 
@@ -251,17 +252,18 @@ const generateSavageRoast = (data: DashboardFinancialData, sym: string): string 
     const pct = g.target_amount > 0 ? Math.round((g.current_amount / g.target_amount) * 100) : 0;
     if (pct < 30) {
       roastParts.push(
-        `🎯 **Goal Lag**: Your savings goal *"${g.title}"* is currently sitting at **${pct}% funded** (${sym}${g.current_amount} / ${sym}${g.target_amount}). At this velocity, you will reach your goal in the year 2089! Hope your future self enjoys vintage wheelchairs! ♿👴`
+        `**Goal Lag**: Your savings goal *"${g.title}"* is currently sitting at **${pct}% funded** (${sym}${g.current_amount} / ${sym}${g.target_amount}). At this velocity, you will reach your goal in the year 2089! Hope your future self enjoys vintage wheelchairs!`
       );
     }
   }
 
-  roastParts.push(`\n*Want gentle mercy? Toggle to Encouragement Mentor Mode in the top right header! 👼*`);
+  roastParts.push(`\n*Want gentle mercy? Toggle to Encouragement Mentor Mode in the top right header!*`);
 
   return roastParts.join("\n\n");
 };
 
 const ChatBot = () => {
+  const { pathname } = useLocation();
   const { currency, payCycleType, salaryDay } = useCurrency();
   const currSym = currency.symbol || "$";
 
@@ -445,7 +447,7 @@ const ChatBot = () => {
         if (personalityMode === "roast") {
           botResponse = generateSavageRoast(dashboardData, currSym);
         } else {
-          botResponse = `💡 **Financial Summary**: You've earned **${currSym}${dashboardData.totalIncome}** and spent **${currSym}${dashboardData.totalExpenses}** this month. Your current savings rate is **${dashboardData.savingsRate}%**. Keep staying disciplined!`;
+          botResponse = `**Financial Summary**: You've earned **${currSym}${dashboardData.totalIncome}** and spent **${currSym}${dashboardData.totalExpenses}** this month. Your current savings rate is **${dashboardData.savingsRate}%**. Keep staying disciplined!`;
         }
       }
 
@@ -471,254 +473,153 @@ const ChatBot = () => {
     }
   };
 
-  if (isCheckingAuth) {
-    return (
-      <div className="fixed bottom-4 right-4 z-50">
-        <div className="bg-yellow text-white p-3 rounded-full shadow-lg">
-          <Loader2 className="w-6 h-6 animate-spin" />
-        </div>
-      </div>
-    );
-  }
+  if (isCheckingAuth || /^\/(login|register|forgotPassword|reset-password|verify|assistant)/i.test(pathname)) return null;
+
+  const roast = isLoggedIn && personalityMode === "roast";
+  const chips = isLoggedIn ? suggestedQuestions : BASIC_QUESTIONS;
 
   return (
-    <div className="fixed bottom-0 right-0 sm:bottom-4 sm:right-4 z-50">
+    <div className="fixed bottom-0 right-0 z-50 sm:bottom-5 sm:right-5">
       {isOpen ? (
-        <div className="bg-white flex flex-col h-[100vh] w-full sm:h-[540px] sm:w-[420px] sm:rounded-2xl sm:shadow-2xl border border-black/[0.06] overflow-hidden resize min-w-[320px] min-h-[380px] max-w-[95vw] max-h-[90vh]">
+        <div className="flex h-[100dvh] w-screen flex-col overflow-hidden bg-white sm:h-[min(640px,calc(100dvh-2.5rem))] sm:w-[400px] sm:rounded-[28px] sm:shadow-pop sm:ring-1 sm:ring-black/5">
           {/* Header */}
-          <div className="p-3 sm:p-4 bg-gradient-to-r from-[#d63d04] to-[#ee7a1a] flex items-center justify-between gap-2 shadow-md flex-shrink-0">
-            <div className="flex items-center gap-2">
-              <img
-                src="https://cdn.sanity.io/images/rh8hx4sn/production/d825c54520f99ecb48bf87a896d4435543a56d84-1024x1024.png"
-                alt="AI Assistant"
-                className="w-9 h-9 rounded-full object-cover border-2 border-black/10 shadow-md"
-              />
+          <div className="hero-gradient !rounded-none sm:!rounded-b-none flex-shrink-0 px-5 pb-4 pt-5">
+            <div className="relative z-10 flex items-start justify-between">
               <div>
-                <h3 className="font-extrabold text-ink text-sm">
-                  Penny {personalityMode === "roast" ? "💀🔥" : "👼"}
-                </h3>
-                <p className="text-[11px] text-ink/60">
-                  {personalityMode === "roast" ? `Savage Roaster (${currSym})` : `Financial Mentor (${currSym})`}
-                </p>
+                <p className="text-xs text-white/70">{!isLoggedIn ? "Expenso assistant" : roast ? "Savage mode" : "Financial mentor"}</p>
+                <h3 className="mt-0.5 text-2xl font-semibold tracking-tight text-white">Penny</h3>
               </div>
-            </div>
-
-            {/* Personality Toggle & Close */}
-            <div className="flex items-center gap-2">
-              {isLoggedIn && (
-                <button
-                  onClick={() =>
-                    setPersonalityMode(personalityMode === "roast" ? "mentor" : "roast")
-                  }
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border transition-all flex items-center gap-1 shadow-sm ${
-                    personalityMode === "roast"
-                      ? "bg-yellow/10 text-yellow border-yellow/40 hover:bg-yellow/15"
-                      : "bg-black/[0.07] text-ink border-black/20 hover:bg-black/10"
-                  }`}
-                  title="Toggle AI Coach Personality"
-                >
-                  {personalityMode === "roast" ? (
-                    <>
-                      <Flame className="w-3 h-3 text-yellow" /> Savage Roast
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-3 h-3 text-ink" /> Mentor
-                    </>
-                  )}
-                </button>
-              )}
-
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-ink/60 hover:text-ink p-1 rounded-lg hover:bg-black/[0.04] transition-colors"
+                aria-label="Close chat"
+                className="rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur transition hover:bg-white/30"
               >
-                <X className="w-5 h-5" />
+                Close
               </button>
             </div>
+            {isLoggedIn && (
+              <div className="relative z-10 mt-4 inline-flex rounded-full bg-black/25 p-1 text-xs font-medium backdrop-blur">
+                {(["mentor", "roast"] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => setPersonalityMode(m)}
+                    className={`rounded-full px-4 py-1.5 capitalize transition ${
+                      personalityMode === m ? "bg-white text-ink" : "text-white/80 hover:text-white"
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4">
+          <div className="flex-1 space-y-3 overflow-y-auto bg-neutral-50 px-4 py-4">
             {messages.length === 0 && (
-              <div className="text-center text-neutral-500 py-4 sm:py-6">
-                <img
-                  src="https://cdn.sanity.io/images/rh8hx4sn/production/d825c54520f99ecb48bf87a896d4435543a56d84-1024x1024.png"
-                  alt="Welcome"
-                  className="w-14 h-14 mx-auto mb-3 rounded-full border-2 border-yellow shadow-lg"
-                />
-                <p className="font-extrabold text-ink text-base">
-                  Hi! I'm Penny 👋
+              <div className="pt-2">
+                <p className="text-xl font-semibold leading-snug text-ink">
+                  {roast ? "Ready to be humbled?" : isLoggedIn ? "What shall we look at today?" : "Ask me about Expenso."}
                 </p>
-                <p className="text-xs text-neutral-600 mt-1 max-w-[300px] mx-auto">
-                  {personalityMode === "roast"
-                    ? `Connected to your real Dashboard data in ${currSym}! Ready for a savage, unsparing roast? 💀🔥`
-                    : `Ready to guide you towards positive financial growth in ${currSym}! 👼`}
+                <p className="mt-1 text-sm text-neutral-500">
+                  {isLoggedIn
+                    ? `I read your real dashboard numbers in ${currSym}. Ask me anything about them.`
+                    : "Log in to get answers based on your own spending."}
                 </p>
-
-                {isLoggedIn ? (
-                  <div className="mt-4 space-y-2">
-                    {suggestedQuestions.map((prompt, index) => (
-                      <button
-                        key={index}
-                        onClick={(e) => handleSubmit(e, prompt)}
-                        className={`w-full p-2.5 text-left rounded-xl transition-all text-xs font-bold border flex items-center justify-between ${
-                          personalityMode === "roast"
-                            ? "bg-red-500/10 border-red-500/30 text-red-600 hover:bg-red-500/20"
-                            : "bg-black/[0.04] border-black/[0.06] text-ink hover:bg-black/[0.04]"
-                        }`}
-                      >
-                        <span>{prompt}</span>
-                        <Send className="w-3.5 h-3.5 opacity-60" />
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="mt-4 space-y-2">
-                    <p className="text-xs text-yellow font-semibold mb-2">
-                      Log in to unlock Savage Dashboard AI Roasts!
-                    </p>
-                    {BASIC_QUESTIONS.map((prompt, index) => (
-                      <button
-                        key={index}
-                        onClick={(e) => handleSubmit(e, prompt)}
-                        className="w-full p-2 text-left hover:bg-black/[0.04] rounded-lg transition-colors text-xs text-neutral-600"
-                      >
-                        {prompt}
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
             )}
 
-            {messages.map((message, index) => (
-              <div
-                key={index}
-                className={`flex ${
-                  message.role === "user" ? "justify-end" : "justify-start"
-                } items-end gap-2`}
-              >
-                {message.role === "assistant" && (
-                  <img
-                    src="https://cdn.sanity.io/images/rh8hx4sn/production/d825c54520f99ecb48bf87a896d4435543a56d84-1024x1024.png"
-                    alt="Assistant"
-                    className="w-6 h-6 rounded-full object-cover flex-shrink-0 self-start mt-1"
-                  />
-                )}
-                <div
-                  className={`max-w-[90%] rounded-2xl p-3 text-xs leading-relaxed ${
-                    message.role === "user"
-                      ? "bg-ink text-white shadow-md"
-                      : "bg-black/[0.04] text-ink border border-black/[0.06] shadow-md"
-                  }`}
-                >
-                  <ReactMarkdown
-                    remarkPlugins={[remarkGfm]}
-                    components={{
-                      table: ({ node, ...props }) => (
-                        <div className="overflow-x-auto my-3 rounded-xl border border-black/10 bg-black/[0.05] shadow-inner">
-                          <table className="w-full text-left border-collapse text-[11px]" {...props} />
-                        </div>
-                      ),
-                      thead: ({ node, ...props }) => (
-                        <thead className="bg-yellow/20 text-yellow font-extrabold uppercase text-[10px] tracking-wider" {...props} />
-                      ),
-                      tbody: ({ node, ...props }) => <tbody className="divide-y divide-black/[0.06]" {...props} />,
-                      tr: ({ node, ...props }) => <tr className="hover:bg-black/[0.04] transition-colors" {...props} />,
-                      th: ({ node, ...props }) => <th className="p-2 border-b border-black/10 font-bold" {...props} />,
-                      td: ({ node, ...props }) => <td className="p-2 border-b border-black/[0.06] text-neutral-700" {...props} />,
-                    }}
+            {messages.map((message, index) => {
+              const mine = message.role === "user";
+              return (
+                <div key={index} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                  <div
+                    className={`max-w-[88%] px-4 py-2.5 text-sm leading-relaxed ${
+                      mine
+                        ? "rounded-[20px] rounded-br-md bg-ink text-white"
+                        : "rounded-[20px] rounded-bl-md bg-white text-neutral-800 shadow-card"
+                    }`}
                   >
-                    {message.content}
-                  </ReactMarkdown>
-                </div>
-                {message.role === "user" && (
-                  <img
-                    src="https://cdn.sanity.io/images/rh8hx4sn/production/66378e3886cbbfa29ae7eaea174bb98cf9fceaf7-1024x1024.png"
-                    alt="User"
-                    className="w-6 h-6 rounded-full object-cover flex-shrink-0 self-start mt-1"
-                  />
-                )}
-              </div>
-            ))}
-
-            {messages.length > 0 && !isLoading && (
-              <div className="mt-3">
-                <p className="text-[11px] font-semibold text-neutral-500 mb-1.5">
-                  Suggested Prompts:
-                </p>
-                <div className="space-y-1.5">
-                  {suggestedQuestions.map((question, index) => (
-                    <button
-                      key={index}
-                      onClick={(e) => handleSubmit(e, question)}
-                      className="w-full p-2 text-left bg-black/[0.035] hover:bg-black/[0.04] rounded-xl transition-colors text-xs text-neutral-600 border border-black/[0.06] flex items-center justify-between"
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        p: ({ node, ...props }) => <p className="my-1 first:mt-0 last:mb-0" {...props} />,
+                        ul: ({ node, ...props }) => <ul className="my-1 list-disc pl-4" {...props} />,
+                        ol: ({ node, ...props }) => <ol className="my-1 list-decimal pl-4" {...props} />,
+                        table: ({ node, ...props }) => (
+                          <div className="my-2 overflow-x-auto rounded-xl bg-neutral-100">
+                            <table className="w-full border-collapse text-left text-xs" {...props} />
+                          </div>
+                        ),
+                        thead: ({ node, ...props }) => <thead className="text-[10px] uppercase tracking-wider text-neutral-500" {...props} />,
+                        tbody: ({ node, ...props }) => <tbody className="divide-y divide-black/[0.06]" {...props} />,
+                        th: ({ node, ...props }) => <th className="px-2.5 py-2 font-semibold" {...props} />,
+                        td: ({ node, ...props }) => <td className="px-2.5 py-2" {...props} />,
+                      }}
                     >
-                      <span>{question}</span>
-                    </button>
+                      {message.content}
+                    </ReactMarkdown>
+                  </div>
+                </div>
+              );
+            })}
+
+            {isLoading && (
+              <div className="flex justify-start">
+                <div className="flex items-center gap-1.5 rounded-[20px] rounded-bl-md bg-white px-4 py-3 shadow-card" aria-label="Penny is typing">
+                  {[0, 150, 300].map((d) => (
+                    <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400" style={{ animationDelay: `${d}ms` }} />
                   ))}
                 </div>
               </div>
             )}
 
-            {isLoading && (
-              <div className="flex justify-start items-end gap-2">
-                <img
-                  src="https://cdn.sanity.io/images/rh8hx4sn/production/d825c54520f99ecb48bf87a896d4435543a56d84-1024x1024.png"
-                  alt="Assistant"
-                  className="w-6 h-6 rounded-full object-cover"
-                />
-                <div className="bg-black/[0.04] rounded-xl p-3 flex items-center gap-2 text-xs text-yellow">
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Fetching live dashboard figures in {currSym} & roasting...</span>
-                </div>
+            {!isLoading && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {chips.map((q, i) => (
+                  <button
+                    key={i}
+                    onClick={(e) => handleSubmit(e, q)}
+                    className="rounded-full bg-white px-3.5 py-2 text-left text-xs font-medium text-neutral-700 shadow-card transition hover:bg-neutral-100"
+                  >
+                    {q}
+                  </button>
+                ))}
               </div>
             )}
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input Bar */}
-          <div className="p-3 border-t border-black/[0.06] bg-black/[0.05] flex-shrink-0">
-            <div className="flex gap-2">
+          {/* Input */}
+          <div className="flex-shrink-0 border-t border-black/[0.06] bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <form
+              className="flex items-center gap-2 rounded-full bg-neutral-100 p-1.5 pl-4"
+              onSubmit={(e) => { e.preventDefault(); handleSubmit(e as any); }}
+            >
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyPress={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleSubmit(e);
-                  }
-                }}
-                placeholder={
-                  isLoggedIn
-                    ? personalityMode === "roast"
-                      ? `Ask to roast your balance, food, or budgets in ${currSym}...`
-                      : `Ask Penny for financial guidance in ${currSym}...`
-                    : "Ask about Expenso..."
-                }
-                className="flex-1 px-3 py-2 border border-black/[0.06] bg-black/[0.04] rounded-xl text-xs text-ink placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-yellow/50"
+                placeholder={isLoggedIn ? "Message Penny" : "Ask about Expenso"}
+                className="min-w-0 flex-1 !border-0 !bg-transparent !p-0 text-sm !shadow-none !ring-0 placeholder-neutral-400"
               />
               <button
-                onClick={handleSubmit}
-                disabled={isLoading}
-                className="bg-gradient-to-r from-[#d63d04] to-[#ee7a1a] text-white px-3.5 py-2 rounded-xl hover:brightness-110 disabled:opacity-50 transition-all shadow-md"
+                type="submit"
+                disabled={isLoading || !input.trim()}
+                className="rounded-full bg-ink px-5 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-40"
               >
-                <Send className="w-4 h-4" />
+                Send
               </button>
-            </div>
+            </form>
           </div>
         </div>
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className="bg-gradient-to-r from-[#d63d04] to-[#ee7a1a] text-white p-3.5 rounded-full shadow-2xl hover:brightness-110 transition-all relative group border border-black/10"
+          className="m-4 flex items-center gap-2.5 rounded-full bg-ink py-3 pl-4 pr-5 text-sm font-medium text-white shadow-pop transition hover:bg-neutral-800 sm:m-0"
         >
-          <MessageSquare className="w-6 h-6" />
-          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-yellow text-[10px] font-extrabold text-black border border-white animate-pulse">
-            💀
-          </span>
+          <span className="h-2 w-2 rounded-full bg-yellow ring-4 ring-yellow/25" />
+          Ask Penny
         </button>
       )}
     </div>

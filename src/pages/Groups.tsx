@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Users, Plus, Check, X, Loader2, Mail, ChevronRight, AlertCircle } from "lucide-react";
+import { Plus, Check, X, Loader2, ChevronRight } from "lucide-react";
 import Button from "../components/common/Button";
 import { useCurrency } from "../contexts/CurrencyContext";
 import {
@@ -83,9 +83,7 @@ const Groups = () => {
     <div className="container mx-auto px-4 py-8 max-w-5xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl accent-gradient flex items-center justify-center shadow-md shadow-yellow/25">
-            <Users className="w-5 h-5 text-ink" />
-          </div>
+          
           <div>
             <h1 className="text-3xl font-bold">Groups</h1>
             <p className="text-neutral-600 text-sm">Split shared expenses and settle up with friends.</p>
@@ -114,7 +112,7 @@ const Groups = () => {
       {invitations.length > 0 && (
         <div className="glass-card p-5 mb-6 border border-yellow/30">
           <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-            <Mail className="w-5 h-5 text-yellow" />
+            
             Invitations ({invitations.length})
           </h2>
           <div className="space-y-3">
@@ -164,7 +162,7 @@ const Groups = () => {
       ) : loadError ? (
         <div className="glass-card p-6 text-red-600 flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
-            <AlertCircle className="w-5 h-5" /> {loadError}
+             {loadError}
           </span>
           <Button size="sm" variant="outline" onClick={load}>
             Retry
@@ -172,7 +170,7 @@ const Groups = () => {
         </div>
       ) : groups.length === 0 ? (
         <div className="glass-card p-10 text-center">
-          <Users className="w-10 h-10 mx-auto text-neutral-500 mb-3" />
+          
           <p className="text-ink font-semibold">No groups yet</p>
           <p className="text-neutral-500 text-sm mt-1 mb-4">
             Create a group for a trip, your flat or a dinner, then invite people by their Expenso email.

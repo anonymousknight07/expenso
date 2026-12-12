@@ -71,7 +71,7 @@ const PrivacyPolicy: React.FC = () => {
 
         <h2 className="text-xl font-semibold mt-6">10. Contact Us</h2>
         <p>
-          📧 For questions or privacy concerns, reach out to us at <strong>appquery.team@gmail.com</strong>
+          For questions or privacy concerns, reach out to us at <strong>appquery.team@gmail.com</strong>
         </p>
       </div>
     </div>

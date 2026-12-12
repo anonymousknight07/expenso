@@ -1,15 +1,6 @@
 import { useState, useEffect } from "react";
 import { useChatContext } from "../../contexts/ChatContext";
-import {
-  Plus,
-  Search,
-  Users,
-  Lock,
-  Hash,
-  Settings,
-  Eye,
-  EyeOff,
-} from "lucide-react";
+import { Plus, Search, Settings, Eye, EyeOff } from "lucide-react";
 import CreateRoomModal from "./CreateRoomModal";
 
 const RoomList = () => {
@@ -158,7 +149,7 @@ const RoomList = () => {
             {joinedRoomsList.length > 0 && (
               <div className="p-3 md:p-4">
                 <h3 className="text-sm font-medium text-neutral-700 mb-3 flex items-center gap-2">
-                  <Users className="w-4 h-4" />
+                  
                   Your Rooms ({joinedRoomsList.length})
                 </h3>
                 <div className="space-y-1">
@@ -180,7 +171,7 @@ const RoomList = () => {
             {publicRoomsList.length > 0 && (
               <div className="p-3 md:p-4">
                 <h3 className="text-sm font-medium text-neutral-700 mb-3 flex items-center gap-2">
-                  <Hash className="w-4 h-4" />
+                  
                   Public Rooms ({publicRoomsList.length})
                 </h3>
                 <div className="space-y-1">
@@ -201,7 +192,7 @@ const RoomList = () => {
             {showPrivateRooms && privateRoomsList.length > 0 && (
               <div className="p-3 md:p-4">
                 <h3 className="text-sm font-medium text-neutral-700 mb-3 flex items-center gap-2">
-                  <Lock className="w-4 h-4" />
+                  
                   Private Rooms ({privateRoomsList.length})
                 </h3>
                 <div className="space-y-1">
@@ -221,7 +212,7 @@ const RoomList = () => {
             {/* Empty State */}
             {displayRooms.length === 0 && (
               <div className="p-6 text-center text-neutral-500">
-                <Hash className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                
                 <p className="text-sm">No rooms available</p>
                 <button
                   onClick={() => setShowCreateModal(true)}
@@ -275,11 +266,7 @@ const RoomItem = ({
     >
       <div className="flex items-center gap-2 md:gap-3">
         <div className="flex-shrink-0">
-          {room.is_private ? (
-            <Lock className="w-3 h-3 md:w-4 md:h-4 text-neutral-500" />
-          ) : (
-            <Hash className="w-3 h-3 md:w-4 md:h-4 text-neutral-500" />
-          )}
+          {room.is_private ? null : null}
         </div>
 
         <div className="flex-1 min-w-0">
@@ -287,7 +274,7 @@ const RoomItem = ({
             <h4 className="font-medium text-sm truncate pr-2">{room.name}</h4>
             {room.member_count > 0 && (
               <span className="text-xs text-neutral-500 flex items-center gap-1 flex-shrink-0">
-                <Users className="w-3 h-3" />
+                
                 {room.member_count}
               </span>
             )}

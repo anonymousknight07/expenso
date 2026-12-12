@@ -1,5 +1,5 @@
 import React from "react";
-import { X, Calendar, DollarSign, Info } from "lucide-react";
+import { X, Calendar } from "lucide-react";
 import { useCurrency } from "../../contexts/CurrencyContext";
 import { PayCycleType } from "../../utils/dateUtils";
 
@@ -41,7 +41,7 @@ export const SalarySettingsModal: React.FC<SalarySettingsModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-black/[0.06] pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-gradient-to-tr from-[#d63d04] to-[#ee7a1a] text-white shadow-lg shadow-[#ea5a0c]/30">
+            <div className="p-2.5 rounded-2xl bg-ink hover:bg-neutral-800 text-white">
               <Calendar className="w-5 h-5" />
             </div>
             <div>
@@ -66,7 +66,7 @@ export const SalarySettingsModal: React.FC<SalarySettingsModalProps> = ({
               onClick={() => handleTypeChange("calendar")}
               className={`p-4 rounded-2xl border text-left transition-all flex flex-col justify-between ${
                 payCycleType === "calendar"
-                  ? "border-[#ea5a0c] bg-[#ea5a0c]/10 text-ink shadow-md shadow-[#ea5a0c]/20"
+                  ? "border-[#ea5a0c] bg-[#ea5a0c]/10 text-ink"
                   : "border-black/[0.06] bg-black/[0.04] text-neutral-600 hover:bg-black/[0.04]"
               }`}
             >
@@ -85,12 +85,12 @@ export const SalarySettingsModal: React.FC<SalarySettingsModalProps> = ({
               onClick={() => handleTypeChange("salary")}
               className={`p-4 rounded-2xl border text-left transition-all flex flex-col justify-between ${
                 payCycleType === "salary"
-                  ? "border-[#ea5a0c] bg-[#ea5a0c]/10 text-ink shadow-md shadow-[#ea5a0c]/20"
+                  ? "border-[#ea5a0c] bg-[#ea5a0c]/10 text-ink"
                   : "border-black/[0.06] bg-black/[0.04] text-neutral-600 hover:bg-black/[0.04]"
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <DollarSign className="w-5 h-5 text-yellow" />
+                
                 {payCycleType === "salary" && (
                   <span className="w-2 h-2 rounded-full bg-[#ea5a0c]"></span>
                 )}
@@ -151,7 +151,7 @@ export const SalarySettingsModal: React.FC<SalarySettingsModalProps> = ({
 
         {/* Explanation Note */}
         <div className="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-xs text-sky-600 flex items-start gap-2.5">
-          <Info className="w-4 h-4 text-sky-600 flex-shrink-0 mt-0.5" />
+          
           <p className="leading-relaxed">
             {payCycleType === "salary"
               ? `When month changes on the 1st, all your incomes and expenses from the ${salaryDay}th of the previous month persist until your next payday.`
@@ -163,7 +163,7 @@ export const SalarySettingsModal: React.FC<SalarySettingsModalProps> = ({
         <div className="pt-2">
           <button
             onClick={onClose}
-            className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#d63d04] to-[#ee7a1a] text-white font-bold text-sm shadow-lg shadow-[#ea5a0c]/30 hover:brightness-110 transition-all"
+            className="w-full py-3 rounded-2xl bg-ink hover:bg-neutral-800 text-white font-bold text-sm hover:brightness-110 transition-all"
           >
             Apply & Close
           </button>

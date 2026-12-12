@@ -1,28 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { useCurrency } from "../contexts/CurrencyContext";
-import {
-  Plus,
-  Trash2,
-  RotateCcw,
-  Sparkles,
-  Target,
-  PiggyBank,
-  Coffee,
-  Home,
-  Car,
-  Gamepad2,
-  Heart,
-  GraduationCap,
-  Plane,
-  ShoppingBag,
-  Utensils,
-  CircleDot as DragHandleDots2,
-  Save,
-  RefreshCw,
-  Menu,
-  X,
-} from "lucide-react";
+import { Plus, Trash2, Sparkles, Target, PiggyBank, Coffee, Home, Car, Gamepad2, Heart, GraduationCap, Plane, ShoppingBag, Utensils, RefreshCw, Menu, X } from "lucide-react";
 import Button from "../components/common/Button";
 import { toast } from "react-hot-toast";
 
@@ -218,7 +197,7 @@ const JarSystem = () => {
     });
     setIsAddingJar(false);
     fetchJars();
-    toast.success("Jar created successfully! 🎉");
+    toast.success("Jar created successfully!");
   };
   const handleDeleteJar = async (jarId: string) => {
     const jar = jars.find((j) => j.id === jarId);
@@ -242,10 +221,10 @@ const JarSystem = () => {
 
     if (jar.current_amount >= jar.target_amount) {
       toast.success(
-        `🎉 ${jar.name} jar was full but now it's gone! Money returned! 💰`
+        `${jar.name} jar was full but now it's gone! Money returned!`
       );
     } else {
-      toast.success("Jar deleted and money returned! 💰");
+      toast.success("Jar deleted and money returned!");
     }
   };
   const handleTouchStart = (e, type, id) => {
@@ -364,7 +343,7 @@ const JarSystem = () => {
         ) {
           // Handle jar drop logic (copy from existing code)
           if (jar.current_amount >= jar.target_amount) {
-            toast.error(`🍯 ${jar.name} jar is already full! 🚫`);
+            toast.error(`${jar.name} jar is already full!`);
             setAvailableMoney((prev) => prev + draggingMoney.amount);
             setDraggedMoney((prev) =>
               prev.filter((m) => m.id !== draggingMoney.id)
@@ -377,7 +356,7 @@ const JarSystem = () => {
           if (newAmount > jar.target_amount) {
             const excessAmount = newAmount - jar.target_amount;
             toast.error(
-              `🎯 ${jar.name} only needs ${currency.symbol}${(
+              `${jar.name} only needs ${currency.symbol}${(
                 jar.target_amount - jar.current_amount
               ).toFixed(2)} more!`
             );
@@ -400,7 +379,7 @@ const JarSystem = () => {
             );
             fetchJars();
             toast.success(
-              `💰 Added ${currency.symbol}${draggingMoney.amount} to ${jar.name}!`
+              `Added ${currency.symbol}${draggingMoney.amount} to ${jar.name}!`
             );
             droppedOnJar = true;
           }
@@ -535,11 +514,11 @@ const JarSystem = () => {
     
         if (jar.current_amount >= jar.target_amount) {
           const funMessages = [
-            `🍯 ${jar.name} jar is already stuffed! No more room! 🚫`,
-            `🎪 ${jar.name} is at max capacity! The jar says "I'm full!" 🤪`,
-            `🎯 ${jar.name} has reached the finish line! No more money needed! 🏁`,
-            `💝 ${jar.name} is completely satisfied! It can't eat anymore! 😋`,
-            `🎈 ${jar.name} might pop if you add more! Safety first! 💥`,
+            `${jar.name} jar is already stuffed! No more room!`,
+            `${jar.name} is at max capacity! The jar says "I'm full!"`,
+            `${jar.name} has reached the finish line! No more money needed!`,
+            `${jar.name} is completely satisfied! It can't eat anymore!`,
+            `${jar.name} might pop if you add more! Safety first!`,
           ];
           const randomMessage =
             funMessages[Math.floor(Math.random() * funMessages.length)];
@@ -559,17 +538,17 @@ const JarSystem = () => {
         if (newAmount > jar.target_amount) {
           const excessAmount = newAmount - jar.target_amount;
           const funExcessMessages = [
-            `🤯 Whoa there! ${jar.name} would burst with an extra ${
+            `Whoa there! ${jar.name} would burst with an extra ${
               currency.symbol
-            }${excessAmount.toFixed(2)}! 💥`,
-            `🎪 That's too much for ${jar.name}! It would overflow by ${
+            }${excessAmount.toFixed(2)}!`,
+            `That's too much for ${jar.name}! It would overflow by ${
               currency.symbol
-            }${excessAmount.toFixed(2)}! 🌊`,
-            `🎯 Almost! But ${jar.name} only needs ${currency.symbol}${(
+            }${excessAmount.toFixed(2)}!`,
+            `Almost! But ${jar.name} only needs ${currency.symbol}${(
               jar.target_amount - jar.current_amount
-            ).toFixed(2)} more! 🎲`,
-            `🍯 ${jar.name} is on a diet! ${currency.symbol}${draggingMoney.amount} is too much honey! 🐝`,
-            `🎈 Careful! ${jar.name} might float away with that much extra! 🎈`,
+            ).toFixed(2)} more!`,
+            `${jar.name} is on a diet! ${currency.symbol}${draggingMoney.amount} is too much honey!`,
+            `Careful! ${jar.name} might float away with that much extra!`,
           ];
           const randomExcessMessage =
             funExcessMessages[
@@ -610,10 +589,10 @@ const JarSystem = () => {
               setTimeout(() => setFullJar(null), 1000);
             }, 3000);
 
-            toast.success(`🎉 ${jar.name} jar is full! Great job!`);
+            toast.success(`${jar.name} jar is full! Great job!`);
           } else {
             toast.success(
-              `💰 Added ${currency.symbol}${draggingMoney.amount} to ${jar.name}!`
+              `Added ${currency.symbol}${draggingMoney.amount} to ${jar.name}!`
             );
           }
           droppedOnJar = true;
@@ -732,7 +711,7 @@ const JarSystem = () => {
 
     setAvailableMoney((prev) => prev + totalMoney);
     fetchJars();
-    toast.success("All jars reset! Money returned to available pool 🔄");
+    toast.success("All jars reset! Money returned to available pool");
   };
 
   const IconComponent = (iconName: string) => {
@@ -751,7 +730,7 @@ const JarSystem = () => {
       {/* Celebration Effect */}
       {showCelebration && (
         <div className="fixed inset-0 pointer-events-none z-50 flex items-center justify-center">
-          <div className="text-4xl sm:text-6xl animate-bounce">🎉</div>
+          <div className="text-4xl sm:text-6xl animate-bounce"></div>
           <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 via-pink-500 to-purple-600 opacity-20 animate-pulse"></div>
         </div>
       )}
@@ -761,7 +740,7 @@ const JarSystem = () => {
         <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
           <div className="glass-modal p-6 max-w-md w-full transform transition-all duration-500 scale-0 animate-scaleIn">
             <div className="flex flex-col items-center text-center">
-              <div className="text-6xl mb-4">🎉</div>
+              <div className="text-6xl mb-4"></div>
               <h3 className="text-2xl font-bold mb-2">Jar Full!</h3>
               <p className="text-neutral-600 mb-4">
                 Your <span className="font-bold">{fullJar.name}</span> jar has
@@ -794,11 +773,11 @@ const JarSystem = () => {
           <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
             <div className="flex-1 min-w-0">
               <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2 flex-wrap">
-                <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-yellow flex-shrink-0" />
+                
                 <span className="break-words">Visual Jar System</span>
               </h1>
               <p className="text-neutral-600 mt-2 text-sm sm:text-base">
-                Drag money into jars to allocate your income! 💰
+                Drag money into jars to allocate your income!
               </p>
             </div>
 
@@ -832,7 +811,7 @@ const JarSystem = () => {
               variant="outline"
               className="w-full sm:w-auto text-sm sm:text-base"
             >
-              <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
+              
               Reset All
             </Button>
             <Button
@@ -1031,11 +1010,7 @@ const JarSystem = () => {
                 </button>
 
                 {/* Drag Handle */}
-                <div className="absolute top-1 left-1 text-ink opacity-50">
-                  <DragHandleDots2
-                    className={`${isMobile ? "w-3 h-3" : "w-4 h-4"}`}
-                  />
-                </div>
+                
 
                 {/* Full Jar Indicator */}
                 {progress >= 100 && (
@@ -1045,7 +1020,7 @@ const JarSystem = () => {
                         isMobile ? "text-lg" : "text-2xl"
                       } animate-bounce`}
                     >
-                      🎉
+                     
                     </div>
                   </div>
                 )}
@@ -1082,7 +1057,7 @@ const JarSystem = () => {
               onTouchEnd={(e) => handleTouchEnd(e, "money", money.id)}
             >
               <div
-                className={`${moneySize} rounded-full border-2 border-black/20 flex items-center justify-center bg-gradient-to-br from-[#ffba86] to-[#ea5a0c] shadow-lg shadow-[#ea5a0c]/40`}
+                className={`${moneySize} rounded-full border-2 border-black/20 flex items-center justify-center bg-gradient-to-br from-[#ffba86] to-[#ea5a0c]`}
               >
                 <div className="text-ink font-bold text-xs sm:text-sm text-center">
                   {currency.symbol}
@@ -1097,11 +1072,7 @@ const JarSystem = () => {
         {jars.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center text-neutral-500 px-4">
-              <PiggyBank
-                className={`${
-                  isMobile ? "w-12 h-12" : "w-16 h-16"
-                } mx-auto mb-4 opacity-50`}
-              />
+              
               <p className={`${isMobile ? "text-base" : "text-lg"}`}>
                 No jars yet!
               </p>
@@ -1208,7 +1179,7 @@ const JarSystem = () => {
                   variant="primary"
                   className="w-full sm:w-auto text-sm sm:text-base"
                 >
-                  <Save className="w-4 h-4 mr-2" />
+                  
                   Create Jar
                 </Button>
               </div>

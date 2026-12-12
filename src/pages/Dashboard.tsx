@@ -8,45 +8,7 @@ import { parseLocalDate, shiftCycleKey } from '../utils/dateUtils';
 import { ALL_BADGES, syncUserXPAndAchievements } from '../lib/achievements';
 
 
-import {
-  Camera,
-  Trophy,
-  Star,
-  Brain,
-  Heart,
-  ThumbsUp,
-  Target,
-  Plus,
-  Share2,
-  Crown,
-  Trash2,
-  X,
-  Smile,
-  Frown,
-  Coffee,
-  Meh,
-  RefreshCw,
-  TrendingUp,
-  TrendingDown,
-  Wallet,
-  PiggyBank,
-  Quote,
-  Zap,
-  ScanLine,
-  Receipt,
-  ChevronRight,
-  ChevronLeft,
-  Bell,
-  Calendar,
-  Lock,
-  CheckCircle2,
-  Flame,
-  ShieldCheck,
-  Sparkles,
-  BarChart3,
-  Award,
-  Gift,
-} from "lucide-react";
+import { Camera, Trophy, Star, Heart, Target, Plus, Share2, Crown, Trash2, X, Smile, Frown, Coffee, Meh, RefreshCw, TrendingUp, Wallet, Quote, Zap, ScanLine, Receipt, ChevronRight, ChevronLeft, Calendar, Flame, ShieldCheck, Sparkles, BarChart3, Award, Gift } from "lucide-react";
 import Button from '../components/common/Button';
 import { Pie, Bar } from 'react-chartjs-2';
 import {
@@ -1047,11 +1009,9 @@ useEffect(() => {
     <div className="container mx-auto px-4 py-8">
       {/* End-of-Period Notification Banner */}
       {isCycleEndingSoon && (
-        <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-orange-500/20 border border-yellow/40 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl shadow-yellow/5">
+        <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-orange-500/20 border border-yellow/40 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-yellow/20 text-yellow flex items-center justify-center flex-shrink-0 border border-yellow/30 shadow-inner">
-              <Bell className="w-5 h-5" />
-            </div>
+            
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-bold text-ink text-base sm:text-lg">Pay Cycle Ending Soon!</h3>
@@ -1069,7 +1029,7 @@ useEffect(() => {
             variant="primary"
             className="w-full sm:w-auto text-xs sm:text-sm whitespace-nowrap flex items-center justify-center gap-2 accent-gradient shadow-md px-5 py-2.5 font-semibold"
           >
-            <BarChart3 className="w-4 h-4" />
+            
             Create Spending Report
           </Button>
         </div>
@@ -1077,7 +1037,7 @@ useEffect(() => {
       {showBadgeNotification && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
           <div className="glass-modal p-6 max-w-sm w-full mx-4 text-center">
-            <Trophy className="w-16 h-16 text-yellow mx-auto mb-4" />
+            
             <h2 className="text-2xl font-bold mb-2">Achievement Unlocked!</h2>
             <p className="text-lg mb-4">{newBadge}</p>
             <div className="flex flex-col gap-2">
@@ -1134,7 +1094,7 @@ useEffect(() => {
 
               <button
                 onClick={() => setShowAvatarModal(true)}
-                className="absolute -bottom-1 -right-1 accent-gradient text-white rounded-full p-1.5 hover:brightness-110 transition-all shadow-md shadow-yellow/30"
+                className="absolute -bottom-1 -right-1 accent-gradient text-white rounded-full p-1.5 hover:brightness-110 transition-all"
               >
                 <Camera className="w-3 h-3" />
               </button>
@@ -1157,7 +1117,7 @@ useEffect(() => {
                 </span>
                 {equippedTitle && (
                   <span className="px-3 py-1 rounded-full text-xs font-bold bg-white text-ink flex items-center gap-1 shadow-sm">
-                    <Sparkles className="w-3.5 h-3.5" />
+                    
                     {equippedTitle}
                   </span>
                 )}
@@ -1192,9 +1152,6 @@ useEffect(() => {
       <div className="glass-card p-6 mb-8">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#d63d04] to-amber-500 flex items-center justify-center text-white text-2xl shadow-lg shadow-[#ea5a0c]/20">
-              💬
-            </div>
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-lg font-bold text-ink">Penny AI Finance Assistant</h3>
@@ -1209,7 +1166,7 @@ useEffect(() => {
           </div>
           <Link
             to="/assistant"
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d63d04] to-amber-500 text-white font-medium text-sm hover:opacity-90 shadow-lg shadow-[#ea5a0c]/20 transition-all whitespace-nowrap"
+            className="px-5 py-2.5 rounded-xl bg-ink hover:bg-neutral-800 text-white font-medium text-sm transition-all whitespace-nowrap"
           >
             Chat with Penny &rarr;
           </Link>
@@ -1334,15 +1291,11 @@ useEffect(() => {
                 key={badge.id}
                 className={`p-4 rounded-lg border text-center transition-all ${
                   achieved
-                    ? "bg-yellow/10 border-yellow/40 text-yellow shadow-md shadow-yellow/5"
+                    ? "bg-yellow/10 border-yellow/40 text-yellow"
                     : "bg-black/[0.04] border-black/[0.06] opacity-70"
                 }`}
               >
-                {achieved ? (
-                  <IconComponent className="w-8 h-8 mx-auto mb-2 text-yellow" />
-                ) : (
-                  <Lock className="w-8 h-8 mx-auto mb-2 text-neutral-400" />
-                )}
+                {achieved ? null : null}
                 <h3 className="font-semibold text-xs truncate text-ink">{badge.title}</h3>
                 <p className="text-[10px] text-neutral-500 mt-1 line-clamp-2 leading-tight">
                   {badge.description}
@@ -1435,9 +1388,7 @@ useEffect(() => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
         <div className="glass-card p-5">
           <div className="flex items-center gap-3 mb-3">
-            <span className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-emerald-600" />
-            </span>
+            
             <h2 className="text-sm font-medium text-neutral-600">Income</h2>
           </div>
           <p className="text-2xl md:text-3xl font-bold text-ink">
@@ -1450,9 +1401,7 @@ useEffect(() => {
 
         <div className="glass-card p-5">
           <div className="flex items-center gap-3 mb-3">
-            <span className="w-10 h-10 rounded-xl bg-red-500/15 flex items-center justify-center">
-              <TrendingDown className="w-5 h-5 text-red-600" />
-            </span>
+            
             <h2 className="text-sm font-medium text-neutral-600">Expenses</h2>
           </div>
           <p className="text-2xl md:text-3xl font-bold text-ink">
@@ -1467,9 +1416,7 @@ useEffect(() => {
 
         <div className="glass-card p-5">
           <div className="flex items-center gap-3 mb-3">
-            <span className="w-10 h-10 rounded-xl bg-sky-500/15 flex items-center justify-center">
-              <Wallet className="w-5 h-5 text-sky-600" />
-            </span>
+            
             <h2 className="text-sm font-medium text-neutral-600">Balance</h2>
           </div>
           <p
@@ -1484,9 +1431,7 @@ useEffect(() => {
 
         <div className="glass-card p-5">
           <div className="flex items-center gap-3 mb-3">
-            <span className="w-10 h-10 rounded-xl bg-yellow/15 flex items-center justify-center">
-              <PiggyBank className="w-5 h-5 text-yellow-600" />
-            </span>
+            
             <h2 className="text-sm font-medium text-neutral-600">Savings rate</h2>
           </div>
           <p
@@ -1522,9 +1467,7 @@ useEffect(() => {
             onClick={action.onClick}
             className="glass-inset p-4 flex items-center gap-3 hover:bg-black/[0.04] hover:border-yellow/40 transition-all group"
           >
-            <span className="w-9 h-9 rounded-xl accent-gradient flex items-center justify-center shadow-md shadow-yellow/25 group-hover:scale-110 transition-transform">
-              <action.icon className="w-4 h-4 text-ink" />
-            </span>
+            
             <span className="text-sm font-semibold text-ink">{action.label}</span>
           </button>
         ))}
@@ -1558,9 +1501,7 @@ useEffect(() => {
             <div className="space-y-3 flex-1">
               {recentExpenses.map((exp) => (
                 <div key={exp.id} className="flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-lg bg-red-500/15 flex items-center justify-center flex-shrink-0">
-                    <Receipt className="w-4 h-4 text-red-600" />
-                  </span>
+                  
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-ink truncate">
                       {exp.description || "Expense"}
@@ -1581,7 +1522,7 @@ useEffect(() => {
             </div>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-6">
-              <Receipt className="w-8 h-8 text-neutral-400 mb-2" />
+              
               <p className="text-sm text-neutral-500">No expenses yet</p>
               <p className="text-xs text-neutral-400">Add one to see it here</p>
             </div>
@@ -1904,7 +1845,7 @@ useEffect(() => {
       <div className="glass-card p-6">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-semibold">Leaderboard</h2>
-          <Crown className="w-6 h-6 text-yellow" />
+          
         </div>
 
         <div className="space-y-4">

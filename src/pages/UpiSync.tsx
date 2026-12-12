@@ -2,18 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useCurrency } from "../contexts/CurrencyContext";
-import {
-  Zap,
-  ClipboardPaste,
-  CheckCircle2,
-  ArrowDownLeft,
-  ArrowUpRight,
-  Trash2,
-  Loader2,
-  Smartphone,
-  Info,
-  ChevronDown,
-} from "lucide-react";
+import { Trash2, Loader2, ChevronDown } from "lucide-react";
 const upilogo = "/upi.png";
 import Button from "../components/common/Button";
 import { ParsedUpiMessage, parseUpiMessage, splitMessages } from "../utils/upiMessage";
@@ -289,7 +278,7 @@ const UpiSync = () => {
           className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-black/[0.035] transition-colors"
         >
           <span className="flex items-center gap-3 text-sm font-semibold text-ink">
-            <Info className="w-5 h-5 flex-shrink-0 text-sky-600" />
+            
             How UPI capture works
           </span>
           <ChevronDown
@@ -321,7 +310,7 @@ const UpiSync = () => {
             onClick={() => toggleSection("capture")}
             className="flex items-center gap-3 text-left flex-1 min-w-0"
           >
-            <Smartphone className="w-6 h-6 text-neutral-700 flex-shrink-0" />
+            
             <span className="text-base sm:text-lg font-semibold text-ink truncate">
               Auto-capture from clipboard
             </span>
@@ -337,7 +326,7 @@ const UpiSync = () => {
             aria-checked={autoCapture}
             className={`relative w-14 h-8 rounded-full transition-colors flex-shrink-0 border ${
               autoCapture
-                ? "bg-gradient-to-br from-yellow to-amber-400 border-amber-300 shadow-md shadow-amber-400/40"
+                ? "bg-ink text-white border-amber-300 shadow-md shadow-amber-400/40"
                 : "bg-black/[0.035] border-black/10"
             }`}
           >
@@ -359,7 +348,7 @@ const UpiSync = () => {
       {/* Paste area */}
       <div className="glass-card p-6 mb-6">
         <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-          <ClipboardPaste className="w-5 h-5" />
+          
           Paste UPI messages
         </h2>
         <textarea
@@ -375,7 +364,7 @@ const UpiSync = () => {
             variant="primary"
             disabled={!pasteText.trim()}
           >
-            <Zap className="w-4 h-4 mr-2" />
+            
             Detect transactions
           </Button>
         </div>
@@ -412,9 +401,7 @@ const UpiSync = () => {
               >
                 {importing ? (
                   <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                ) : (
-                  <CheckCircle2 className="w-4 h-4 mr-1.5" />
-                )}
+                ) : null}
                 Import selected
               </Button>
             </div>
@@ -452,11 +439,7 @@ const UpiSync = () => {
                       : "bg-emerald-500/15 text-emerald-600"
                   }`}
                 >
-                  {txn.direction === "debit" ? (
-                    <ArrowUpRight className="w-4 h-4" />
-                  ) : (
-                    <ArrowDownLeft className="w-4 h-4" />
-                  )}
+                  {txn.direction === "debit" ? null : null}
                 </div>
 
                 <div className="flex-1 min-w-0">
@@ -483,7 +466,7 @@ const UpiSync = () => {
                   </p>
                   {txn.status === "imported" && (
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 mt-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" />{" "}
+                      {" "}
                       {txn.direction === "debit"
                         ? "Added to expenses"
                         : "Added to income"}

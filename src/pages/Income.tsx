@@ -1,15 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
-import {
-  Calendar,
-  Plus,
-  Tag,
-  Trash2,
-  FileSpreadsheet,
-  File as FilePdf,
-  Share2,
-  Edit2,
-} from "lucide-react";
+import { Calendar, Plus, Trash2, Share2, Edit2 } from "lucide-react";
 import Button from "../components/common/Button";
 import { useCurrency } from "../contexts/CurrencyContext";
 import {
@@ -58,54 +49,54 @@ interface BudgetAlert {
 }
 
 const FESTIVALS = {
-  Christmas: "Merry Christmas! 🎄",
-  Diwali: "Happy Diwali! 🪔",
-  "Eid al-Fitr": "Eid Mubarak! 🌙",
-  "New Year": "Happy New Year! 🎉",
-  Easter: "Happy Easter! 🐰",
-  Hanukkah: "Happy Hanukkah! 🕎",
-  Holi: "Happy Holi! 🌈",
-  "Chinese New Year": "Happy Lunar New Year! 🧧",
-  Thanksgiving: "Happy Thanksgiving! 🦃",
-  Halloween: "Happy Halloween! 🎃",
-  Vesak: "Happy Vesak! 🪷",
-  Nowruz: "Happy Nowruz! 🌸",
-  Songkran: "Happy Songkran! 💦",
-  Carnival: "Enjoy Carnival! 🎭",
-  Oktoberfest: "Prost! 🍺",
-  Kwanzaa: "Joyous Kwanzaa! 🖤❤️💚",
-  "Rosh Hashanah": "Shanah Tovah! 🍎🍯",
-  "Yom Kippur": "G❜mar Chatimah Tovah! ✡️",
-  Ramadan: "Ramadan Kareem! 🌙",
-  "Lunar New Year": "Happy Lunar New Year! 🧧",
-  "Mid-Autumn Festival": "Happy Mid-Autumn Festival! 🌕",
-  Pongal: "Happy Pongal! 🌾",
-  Vaisakhi: "Happy Vaisakhi! 🏵️",
+  Christmas: "Merry Christmas!",
+  Diwali: "Happy Diwali!",
+  "Eid al-Fitr": "Eid Mubarak!",
+  "New Year": "Happy New Year!",
+  Easter: "Happy Easter!",
+  Hanukkah: "Happy Hanukkah!",
+  Holi: "Happy Holi!",
+  "Chinese New Year": "Happy Lunar New Year!",
+  Thanksgiving: "Happy Thanksgiving!",
+  Halloween: "Happy Halloween!",
+  Vesak: "Happy Vesak!",
+  Nowruz: "Happy Nowruz!",
+  Songkran: "Happy Songkran!",
+  Carnival: "Enjoy Carnival!",
+  Oktoberfest: "Prost!",
+  Kwanzaa: "Joyous Kwanzaa!",
+  "Rosh Hashanah": "Shanah Tovah!",
+  "Yom Kippur": "Gmar Chatimah Tovah!",
+  Ramadan: "Ramadan Kareem!",
+  "Lunar New Year": "Happy Lunar New Year!",
+  "Mid-Autumn Festival": "Happy Mid-Autumn Festival!",
+  Pongal: "Happy Pongal!",
+  Vaisakhi: "Happy Vaisakhi!",
   "Bastille Day": "Bonne Fête Nationale! 🇫🇷",
-  "St. Patrick❜s Day": "Happy St. Patrick❜s Day! ☘️",
-  "Mardi Gras": "Happy Mardi Gras! 🎭",
-  "La Tomatina": "Enjoy La Tomatina! 🍅",
-  "Gion Matsuri": "Happy Gion Matsuri! 🎐",
-  Obon: "Happy Obon! 🏮",
-  Chuseok: "Happy Chuseok! 🌕",
-  "Loi Krathong": "Happy Loi Krathong! 🪷",
-  Thaipusam: "Happy Thaipusam! 🪔",
-  "Day of the Dead": "Feliz Día de los Muertos! 💀",
-  "Boxing Day": "Happy Boxing Day! 🎁",
-  "International Women❜s Day": "Happy Women❜s Day! 👩‍🦰",
-  "World Environment Day": "Happy World Environment Day! 🌍",
-  "International Yoga Day": "Happy Yoga Day! 🧘‍♂️",
-  "World Music Day": "Happy Music Day! 🎶",
-  "International Workers❜ Day": "Happy Labour Day! 👷‍♀️",
-  "World Health Day": "Happy World Health Day! 🏥",
-  "Earth Day": "Happy Earth Day! 🌎",
-  "International Friendship Day": "Happy Friendship Day! 🤝",
-  "World Tourism Day": "Happy Tourism Day! ✈️",
-  "International Literacy Day": "Happy Literacy Day! 📚",
-  "World Food Day": "Happy World Food Day! 🍽️",
-  "International Day of Peace": "Happy Peace Day! ☮️",
-  "World AIDS Day": "World AIDS Day 🧬",
-  "Human Rights Day": "Human Rights Day ✊",
+  "St. Patricks Day": "Happy St. Patricks Day!",
+  "Mardi Gras": "Happy Mardi Gras!",
+  "La Tomatina": "Enjoy La Tomatina!",
+  "Gion Matsuri": "Happy Gion Matsuri!",
+  Obon: "Happy Obon!",
+  Chuseok: "Happy Chuseok!",
+  "Loi Krathong": "Happy Loi Krathong!",
+  Thaipusam: "Happy Thaipusam!",
+  "Day of the Dead": "Feliz Día de los Muertos!",
+  "Boxing Day": "Happy Boxing Day!",
+  "International Womens Day": "Happy Womens Day!‍",
+  "World Environment Day": "Happy World Environment Day!",
+  "International Yoga Day": "Happy Yoga Day!‍",
+  "World Music Day": "Happy Music Day!",
+  "International WorkersDay": "Happy Labour Day!‍",
+  "World Health Day": "Happy World Health Day!",
+  "Earth Day": "Happy Earth Day!",
+  "International Friendship Day": "Happy Friendship Day!",
+  "World Tourism Day": "Happy Tourism Day!",
+  "International Literacy Day": "Happy Literacy Day!",
+  "World Food Day": "Happy World Food Day!",
+  "International Day of Peace": "Happy Peace Day!",
+  "World AIDS Day": "World AIDS Day",
+  "Human Rights Day": "Human Rights Day",
 };
 
 const Income = () => {
@@ -527,11 +518,11 @@ const Income = () => {
               <Calendar className="w-5 h-5" />
             </Button>
             <Button onClick={exportToExcel} variant="outline">
-              <FileSpreadsheet className="w-5 h-5 mr-2" />
+              
               Export Excel
             </Button>
             <Button onClick={exportToPDF} variant="outline">
-              <FilePdf className="w-5 h-5 mr-2" />
+              
               Export PDF
             </Button>
             <Button onClick={() => setIsShareModalOpen(true)} variant="outline">
@@ -946,8 +937,8 @@ const Income = () => {
                   {income.is_holiday && (
                     <p className="text-sm text-neutral-500 mt-2">
                       {income.holiday_type === "leave"
-                        ? "🏖️ Leave"
-                        : "🎉 Festival"}
+                        ? "Leave"
+                        : "Festival"}
                       : {income.holiday_reason}
                       {income.holiday_type === "leave" && (
                         <span className="text-red-600 ml-2">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Camera, Upload, Loader } from 'lucide-react';
+import { Camera, Upload } from "lucide-react";
 
 
 interface ProfileUploadProps {
@@ -73,9 +73,7 @@ const ProfileUpload = ({ profileId, avatarUrl, onUploadComplete }: ProfileUpload
             </div>
           )}
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-            {uploading ? (
-              <Loader className="w-8 h-8 text-ink animate-spin" />
-            ) : (
+            {uploading ? null : (
               <div className="bg-black/70 backdrop-blur-sm rounded-full p-2">
                 <Upload className="w-6 h-6 text-ink" />
               </div>

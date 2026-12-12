@@ -1,18 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  FileUp,
-  Loader2,
-  ShieldCheck,
-  Info,
-  CheckCircle2,
-  AlertTriangle,
-  ArrowDownLeft,
-  ArrowUpRight,
-  RotateCcw,
-  X,
-  History,
-} from "lucide-react";
+import { FileUp, Loader2, X } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import Button from "../components/common/Button";
 import { useCurrency } from "../contexts/CurrencyContext";
@@ -192,9 +180,7 @@ const ImportStatement = () => {
   return (
     <div className="container mx-auto px-4 py-8 max-w-5xl">
       <div className="flex items-center gap-3 mb-2">
-        <div className="w-11 h-11 rounded-2xl accent-gradient flex items-center justify-center shadow-md shadow-yellow/25">
-          <FileUp className="w-5 h-5 text-ink" />
-        </div>
+        
         <div>
           <h1 className="text-3xl font-bold">Import transactions</h1>
           <p className="text-neutral-600 text-sm">Google Pay statements, Google Takeout and bank statements.</p>
@@ -203,7 +189,7 @@ const ImportStatement = () => {
 
       <div className="glass-inset my-6 p-4 text-sm text-neutral-600 space-y-2">
         <p className="flex items-start gap-2">
-          <Info className="w-4 h-4 mt-0.5 text-sky-600 flex-shrink-0" />
+          
           <span>
             Google Pay doesn't offer an API for your personal transaction history, so Expenso imports the exports Google
             and your bank give you:
@@ -221,7 +207,7 @@ const ImportStatement = () => {
           </li>
         </ul>
         <p className="flex items-start gap-2 pt-1">
-          <ShieldCheck className="w-4 h-4 mt-0.5 text-emerald-600 flex-shrink-0" />
+          
           <span>
             Your file is read on this device. Only the transactions you tick are saved — amount, date, description,
             merchant, reference ID and payment method. Expenso never asks for your Google Pay password, UPI PIN or OTP.
@@ -235,7 +221,7 @@ const ImportStatement = () => {
       {error && (
         <div className="glass-inset p-3 px-4 mb-4 text-sm text-red-600 flex items-start justify-between gap-3">
           <span className="flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" /> {error}
+             {error}
           </span>
           <button onClick={() => setError(null)} aria-label="Dismiss" className="text-neutral-500 hover:text-ink">
             <X className="w-4 h-4" />
@@ -245,7 +231,7 @@ const ImportStatement = () => {
       {notice && (
         <div className="glass-inset p-3 px-4 mb-4 text-sm text-emerald-600 flex items-start justify-between gap-3">
           <span className="flex items-start gap-2">
-            <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" /> {notice}
+             {notice}
           </span>
           <button onClick={() => setNotice(null)} aria-label="Dismiss" className="text-neutral-500 hover:text-ink">
             <X className="w-4 h-4" />
@@ -314,12 +300,12 @@ const ImportStatement = () => {
 
           {parsed.warnings.map((w) => (
             <p key={w} className="text-sm text-yellow-600 mb-2 flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" /> {w}
+               {w}
             </p>
           ))}
           {previousImport && (
             <p className="text-sm text-yellow-600 mb-2 flex items-start gap-2">
-              <History className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              
               You imported this exact file on {new Date(previousImport.created_at).toLocaleDateString()}. Transactions
               already in your account are skipped automatically.
             </p>
@@ -398,7 +384,7 @@ const ImportStatement = () => {
                     r.type === "expense" ? "bg-red-500/15 text-red-600" : "bg-emerald-500/15 text-emerald-600"
                   }`}
                 >
-                  {r.type === "expense" ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownLeft className="w-4 h-4" />}
+                  {r.type === "expense" ? null : null}
                 </button>
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -508,7 +494,7 @@ const ImportStatement = () => {
       {history.length > 0 && (
         <div className="glass-card p-4 sm:p-6">
           <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-            <History className="w-5 h-5" /> Import history
+             Import history
           </h2>
           <div className="space-y-2">
             {history.map((h) => (
@@ -535,7 +521,7 @@ const ImportStatement = () => {
                   </span>
                   {h.status !== "undone" && h.imported_count > 0 && (
                     <button onClick={() => handleUndo(h)} className="text-xs text-neutral-600 hover:text-red-600 flex items-center gap-1">
-                      <RotateCcw className="w-3.5 h-3.5" /> Undo
+                       Undo
                     </button>
                   )}
                 </div>

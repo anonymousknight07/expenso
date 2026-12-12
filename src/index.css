@@ -165,22 +165,25 @@
     @apply bg-yellow text-white hover:bg-yellow-600;
   }
 }
-@media (min-width: 900px) {
+@media (min-width: 880px) {
   .auth-card {
     max-width: 62rem;
-    min-height: 40rem;
-    padding: 3rem 3.5rem 3rem calc(44% + 3.5rem);
+    min-height: 38rem;
+    padding: 1.5rem;
     border-radius: 36px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 4.5rem);
+    align-content: center;
   }
-  /* Art panel */
+  .auth-card > * { grid-column: 2; max-width: 26rem; width: 100%; justify-self: start; padding-right: 1rem; }
+  /* Art panel (spans every row of column 1) */
   .auth-card::before {
     display: block;
-    position: absolute;
-    top: 1.5rem; bottom: 1.5rem; left: 1.5rem;
-    width: calc(44% - 1.5rem);
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    margin: -0rem;
+    min-height: 34rem;
     border-radius: 28px;
     background:
       radial-gradient(ellipse 15% 46% at 12% 100%, #f7e4d4 0%, rgba(247,228,212,0.7) 40%, transparent 100%),
@@ -188,17 +191,15 @@
       radial-gradient(ellipse 17% 48% at 62% 100%, #c8400a 0%, rgba(200,64,10,0.7) 45%, transparent 100%),
       radial-gradient(ellipse 14% 30% at 88% 100%, rgba(150,40,5,0.55) 0%, transparent 100%),
       #070707;
-    -webkit-mask-image: none;
-    filter: none;
   }
   .auth-card::after {
     display: block;
     position: absolute;
-    top: 3.25rem; left: 3.25rem;
-    width: calc(44% - 3.5rem);
+    top: 3rem; left: 3rem;
+    width: calc(0.82 / 1.82 * (100% - 3rem) - 3rem);
     content: "Spend smart. Save more. Let Penny do the math.";
     color: #fff;
-    font-size: 2.1rem;
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
     line-height: 1.12;
     font-weight: 500;
     letter-spacing: -0.02em;

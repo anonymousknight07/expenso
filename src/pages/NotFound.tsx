@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Home, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Button from "../components/common/Button";
 
 // Import your generated image
@@ -36,7 +36,7 @@ const NotFound = () => {
               href="/"
               className="inline-flex items-center w-full sm:w-auto justify-center"
             >
-              <Home size={16} className="mr-2" />
+              
               GO HOME
             </Button>
 

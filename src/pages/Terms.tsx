@@ -66,7 +66,7 @@ const Terms: React.FC = () => {
         <p>We may update these Terms. Continued use after changes implies acceptance.</p>
 
         <h2 className="text-xl font-semibold mt-6">12. Contact</h2>
-        <p>📧 For queries or support, email us at <strong>appquery.team@gmail.com</strong></p>
+        <p>For queries or support, email us at <strong>appquery.team@gmail.com</strong></p>
       </div>
     </div>
   );

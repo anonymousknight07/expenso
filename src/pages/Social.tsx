@@ -2,28 +2,7 @@ import { modelAdapter } from '../services/ai/modelAdapter';
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useCurrency } from "../contexts/CurrencyContext";
-import {
-  Users,
-  Trophy,
-  Plus,
-  Star,
-  Target,
-  Crown,
-  Lightbulb,
-  Clock,
-  CheckCircle,
-  Zap,
-  TrendingUp,
-  PiggyBank,
-  Gamepad2,
-  Copy,
-  UserPlus,
-  RefreshCw,
-  IndianRupee,
-  MessageSquare,
-  Award,
-  Settings,
-} from "lucide-react";
+import { Trophy, Plus, Target, Crown, Lightbulb, Zap, TrendingUp, PiggyBank, Gamepad2, Copy, RefreshCw, MessageSquare, Settings } from "lucide-react";
 import Button from "../components/common/Button";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -374,7 +353,7 @@ const formattedLeaderboard = data.map((profile) => ({
     });
     setIsCreatingChallenge(false);
     fetchChallenges();
-    toast.success("Challenge created successfully! 🎉");
+    toast.success("Challenge created successfully!");
   };
 
   const handleJoinChallenge = async (challengeId: string) => {
@@ -396,7 +375,7 @@ const formattedLeaderboard = data.map((profile) => ({
     }
 
     fetchChallenges();
-    toast.success("Successfully joined challenge! 💪");
+    toast.success("Successfully joined challenge!");
   };
 
   const handleSuggestGame = async (e: React.FormEvent) => {
@@ -423,7 +402,7 @@ const formattedLeaderboard = data.map((profile) => ({
     });
     setIsSuggestingGame(false);
     fetchGameSuggestions();
-    toast.success("Game suggestion submitted! 💡");
+    toast.success("Game suggestion submitted!");
   };
 
   const handleVoteSuggestion = async (
@@ -468,7 +447,7 @@ const formattedLeaderboard = data.map((profile) => ({
     }
 
     fetchGameSuggestions();
-    toast.success(voteType ? "Upvoted! 👍" : "Downvoted! 👎");
+    toast.success(voteType ? "Upvoted!" : "Downvoted!");
   };
 
   const handleInviteUser = async () => {
@@ -478,7 +457,7 @@ const formattedLeaderboard = data.map((profile) => ({
     const inviteLink = `${window.location.origin}/register?ref=${user?.id}`;
 
     navigator.clipboard.writeText(inviteLink);
-    toast.success("Invite link copied to clipboard! 📋");
+    toast.success("Invite link copied to clipboard!");
     setInviteEmail("");
     setInviteModalOpen(false);
   };
@@ -707,7 +686,7 @@ const formattedLeaderboard = data.map((profile) => ({
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold flex items-center gap-2">
-              <Users className="w-8 h-8 text-yellow-600" />
+              
               Social Hub
             </h1>
             <p className="text-neutral-600 mt-2">
@@ -720,7 +699,7 @@ const formattedLeaderboard = data.map((profile) => ({
               variant="outline"
               className="flex items-center gap-2"
             >
-              <UserPlus className="w-4 h-4" />
+              
               <span className="hidden sm:inline">Invite Friends</span>
             </Button>
             <Button
@@ -741,7 +720,7 @@ const formattedLeaderboard = data.map((profile) => ({
 
         {/* User Stats */}
         {userProfile && (
-          <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-4 md:p-6 rounded-lg">
+          <div className="bg-ink text-white text-white p-4 md:p-6 rounded-lg">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-center sm:text-left">
                 <h2 className="text-xl font-bold">
@@ -749,15 +728,15 @@ const formattedLeaderboard = data.map((profile) => ({
                 </h2>
                 <div className="flex flex-wrap items-center justify-center gap-4 mt-2">
                   <div className="flex items-center gap-1">
-                    <Star className="w-4 h-4" />
+                    
                     <span>Level {userProfile.level || 1}</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Zap className="w-4 h-4" />
+                    
                     <span>{userProfile.xp || 0} XP</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Trophy className="w-4 h-4" />
+                    
                     <span>
                       {
                         challenges.filter(
@@ -799,7 +778,7 @@ const formattedLeaderboard = data.map((profile) => ({
                   : "text-neutral-600 hover:text-neutral-700"
               }`}
             >
-              <Icon className="w-4 h-4" />
+              
               {label}
             </button>
           ))}
@@ -847,7 +826,7 @@ const formattedLeaderboard = data.map((profile) => ({
                   <div className="space-y-2 mb-4">
                     {challenge.target_amount && (
                       <div className="flex items-center gap-2 text-sm">
-                        <IndianRupee className="w-4 h-4 text-emerald-600" />
+                        
                         <span>
                           Target: {currency.symbol}
                           {challenge.target_amount.toFixed(2)}
@@ -855,15 +834,15 @@ const formattedLeaderboard = data.map((profile) => ({
                       </div>
                     )}
                     <div className="flex items-center gap-2 text-sm">
-                      <Clock className="w-4 h-4 text-sky-600" />
+                      
                       <span>{formatTimeRemaining(challenge.ends_at)}</span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
-                      <Users className="w-4 h-4 text-purple-500" />
+                      
                       <span>{challenge.participants_count} participants</span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
-                      <Star className="w-4 h-4 text-yellow-600" />
+                      
                       <span>{challenge.xp_reward} XP reward</span>
                     </div>
                   </div>
@@ -885,7 +864,7 @@ const formattedLeaderboard = data.map((profile) => ({
                       <div className="flex items-center gap-2">
                         {challenge.user_participation.completed ? (
                           <span className="flex items-center gap-1 text-emerald-600 text-sm">
-                            <CheckCircle className="w-4 h-4" />
+                            
                             Completed
                           </span>
                         ) : (
@@ -916,7 +895,7 @@ const formattedLeaderboard = data.map((profile) => ({
 
             {challenges.length === 0 && (
               <div className="text-center py-12">
-                <Trophy className="w-16 h-16 text-neutral-600 mx-auto mb-4" />
+                
                 <h3 className="text-xl font-semibold text-neutral-600 mb-2">
                   No challenges yet
                 </h3>
@@ -940,7 +919,7 @@ const formattedLeaderboard = data.map((profile) => ({
             <h2 className="text-2xl font-bold">Global Leaderboard</h2>
 
             <div className="glass-card overflow-hidden">
-              <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-4">
+              <div className="bg-ink text-white text-white p-4">
                 <h3 className="text-lg font-bold">Top Financial Champions</h3>
               </div>
 
@@ -964,7 +943,7 @@ const formattedLeaderboard = data.map((profile) => ({
                             : "bg-black/[0.07] text-neutral-600"
                         }`}
                       >
-                        {index < 3 ? <Crown className="w-4 h-4" /> : index + 1}
+                        {index < 3 ? null : index + 1}
                       </div>
                       <div className="w-10 h-10 bg-black/[0.07] rounded-full flex items-center justify-center">
                         <span className="font-bold">
@@ -1011,7 +990,7 @@ const formattedLeaderboard = data.map((profile) => ({
                 variant="primary"
                 className="flex items-center gap-2"
               >
-                <Lightbulb className="w-4 h-4" />
+                
                 Suggest Game
               </Button>
             </div>
@@ -1075,7 +1054,7 @@ const formattedLeaderboard = data.map((profile) => ({
 
             {gameSuggestions.length === 0 && (
               <div className="text-center py-12">
-                <Lightbulb className="w-16 h-16 text-neutral-600 mx-auto mb-4" />
+                
                 <h3 className="text-xl font-semibold text-neutral-600 mb-2">
                   No game suggestions yet
                 </h3>
@@ -1184,7 +1163,7 @@ const formattedLeaderboard = data.map((profile) => ({
                   </>
                 ) : (
                   <div className="text-center py-8">
-                    <Trophy className="w-16 h-16 text-yellow-600 mx-auto mb-4" />
+                    
                     <h3 className="text-xl font-bold mb-2">Quiz Completed!</h3>
                     <p className="text-lg mb-6">
                       Your score: <span className="font-bold">{quizScore}</span>
@@ -1356,7 +1335,7 @@ const formattedLeaderboard = data.map((profile) => ({
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="glass-card p-4 text-center">
                 <div className="flex items-center justify-center gap-1 mb-1">
-                  <MessageSquare className="w-4 h-4 text-sky-600" />
+                  
                   <span className="font-medium">Messages</span>
                 </div>
                 <div className="text-xl font-bold text-sky-600">
@@ -1366,7 +1345,7 @@ const formattedLeaderboard = data.map((profile) => ({
 
               <div className="glass-card p-4 text-center">
                 <div className="flex items-center justify-center gap-1 mb-1">
-                  <Users className="w-4 h-4 text-emerald-600" />
+                  
                   <span className="font-medium">Rooms</span>
                 </div>
                 <div className="text-xl font-bold text-emerald-600">
@@ -1376,7 +1355,7 @@ const formattedLeaderboard = data.map((profile) => ({
 
               <div className="glass-card p-4 text-center">
                 <div className="flex items-center justify-center gap-1 mb-1">
-                  <UserPlus className="w-4 h-4 text-purple-500" />
+                  
                   <span className="font-medium">Friends</span>
                 </div>
                 <div className="text-xl font-bold text-purple-600">
@@ -1386,7 +1365,7 @@ const formattedLeaderboard = data.map((profile) => ({
 
               <div className="glass-card p-4 text-center">
                 <div className="flex items-center justify-center gap-1 mb-1">
-                  <Award className="w-4 h-4 text-yellow-600" />
+                  
                   <span className="font-medium">Rank</span>
                 </div>
                 <div className="text-xl font-bold text-yellow-600">
@@ -1400,7 +1379,7 @@ const formattedLeaderboard = data.map((profile) => ({
               <ChatInterface />
             </div>
             <div className="flex items-center gap-2">
-              <MessageSquare className="w-4 h-4" />
+              
               <span>
                 Tap a room to start chatting • Swipe back to see room list
               </span>

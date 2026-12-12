@@ -1,11 +1,5 @@
 import { useState, useEffect } from "react";
-import {
-  Search,
-  Clock,
-  ExternalLink,
-  AlertTriangle,
-  RefreshCw,
-} from "lucide-react";
+import { Search, RefreshCw } from "lucide-react";
 import { toast } from "react-hot-toast";
 
 interface NewsItem {
@@ -130,7 +124,7 @@ const MarketNews = () => {
     <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8 max-w-full overflow-x-hidden">
       {error && (
         <div className="bg-red-500/10 text-red-600 p-3 rounded-lg mb-4 flex items-center">
-          <AlertTriangle className="w-5 h-5 mr-2 flex-shrink-0" />
+          
           <span>{error}</span>
         </div>
       )}
@@ -139,7 +133,7 @@ const MarketNews = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
             <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2">
-              <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
+              
               Market News
             </h2>
             <button
@@ -183,7 +177,7 @@ const MarketNews = () => {
           </div>
         ) : news.length === 0 ? (
           <div className="text-center py-10 text-neutral-500">
-            <Clock className="w-12 h-12 mx-auto mb-4 opacity-50" />
+            
             <p className="text-sm sm:text-base">
               No market news available at the moment
             </p>
@@ -226,7 +220,7 @@ const MarketNews = () => {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-yellow hover:text-yellow-700 text-xs sm:text-sm"
                   >
-                    Read more <ExternalLink className="w-3 h-3" />
+                    Read more 
                   </a>
                 </div>
               </div>

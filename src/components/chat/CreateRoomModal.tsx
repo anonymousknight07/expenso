@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useChatContext } from "../../contexts/ChatContext";
-import { X, Hash, Lock, Users } from "lucide-react";
+import { X } from "lucide-react";
 import Button from "../common/Button";
 
 interface CreateRoomModalProps {
@@ -100,7 +100,7 @@ const CreateRoomModal = ({ onClose }: CreateRoomModalProps) => {
                   className="text-yellow focus:ring-yellow"
                 />
                 <div className="flex items-center gap-2">
-                  <Hash className="w-5 h-5 text-neutral-500" />
+                  
                   <div>
                     <div className="font-medium">Public Room</div>
                     <div className="text-sm text-neutral-500">
@@ -119,7 +119,7 @@ const CreateRoomModal = ({ onClose }: CreateRoomModalProps) => {
                   className="text-yellow focus:ring-yellow"
                 />
                 <div className="flex items-center gap-2">
-                  <Lock className="w-5 h-5 text-neutral-500" />
+                  
                   <div>
                     <div className="font-medium">Private Room</div>
                     <div className="text-sm text-neutral-500">

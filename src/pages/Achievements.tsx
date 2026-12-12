@@ -1,28 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
-import {
-  Trophy,
-  Award,
-  Crown,
-  Flame,
-  ShieldCheck,
-  Sparkles,
-  Target,
-  BarChart3,
-  Wallet,
-  TrendingUp,
-  Gift,
-  Zap,
-  Receipt,
-  Lock,
-  CheckCircle2,
-  Filter,
-  RefreshCw,
-  HelpCircle,
-  X,
-  Star,
-  ChevronRight,
-} from "lucide-react";
+import { Trophy, Award, Crown, Flame, ShieldCheck, Sparkles, Target, BarChart3, Wallet, TrendingUp, Gift, Zap, Receipt, RefreshCw, X } from "lucide-react";
 import {
   ALL_BADGES,
   Badge,
@@ -146,11 +124,11 @@ const Achievements = () => {
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="space-y-3 flex-1">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="px-3.5 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-yellow to-amber-500 text-black shadow-lg shadow-yellow/20 tracking-wide uppercase">
+              <span className="px-3.5 py-1 rounded-full text-xs font-extrabold bg-ink text-white tracking-wide uppercase">
                 {rankTitle}
               </span>
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-black/[0.04] text-neutral-700 border border-black/[0.06] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-yellow" />
+                
                 {currentMonthName} Challenges Active
               </span>
             </div>
@@ -166,7 +144,7 @@ const Achievements = () => {
           <div className="flex items-center gap-4 w-full lg:w-auto">
             {/* Level Ring Card */}
             <div className="glass-card p-5 border-black/[0.06] flex-1 lg:flex-initial min-w-[200px] flex items-center gap-4">
-              <div className="relative flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-yellow to-amber-600 text-black font-extrabold text-2xl shadow-lg shadow-yellow/30">
+              <div className="relative flex items-center justify-center w-14 h-14 rounded-2xl bg-ink text-white font-extrabold text-2xl">
                 {level}
               </div>
               <div>
@@ -206,7 +184,7 @@ const Achievements = () => {
           </div>
           <div className="w-full bg-black/[0.04] rounded-full h-2.5 overflow-hidden p-0.5 border border-black/[0.06]">
             <div
-              className="bg-gradient-to-r from-yellow via-amber-400 to-amber-500 h-full rounded-full transition-all duration-500 shadow-md shadow-yellow/30"
+              className="bg-gradient-to-r from-yellow via-amber-400 to-amber-500 h-full rounded-full transition-all duration-500"
               style={{ width: `${levelPercent}%` }}
             />
           </div>
@@ -230,7 +208,7 @@ const Achievements = () => {
               onClick={() => setActiveCategory(tab.id)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
                 activeCategory === tab.id
-                  ? "bg-yellow/20 border-yellow text-ink shadow-md shadow-yellow/10"
+                  ? "bg-yellow/20 border-yellow text-ink"
                   : "bg-black/[0.035] border-black/[0.06] text-neutral-500 hover:text-ink"
               }`}
             >
@@ -288,7 +266,7 @@ const Achievements = () => {
                 </span>
 
                 <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/[0.035] border border-black/[0.06] text-xs font-bold text-yellow">
-                  <Star className="w-3 h-3 fill-yellow" />
+                  
                   <span>+{badge.xp} XP</span>
                 </div>
               </div>
@@ -302,11 +280,7 @@ const Achievements = () => {
                       : "bg-black/[0.04] text-neutral-400 border border-black/[0.06]"
                   }`}
                 >
-                  {progress.unlocked ? (
-                    <IconComponent className="w-6 h-6" />
-                  ) : (
-                    <Lock className="w-5 h-5 text-neutral-400" />
-                  )}
+                  {progress.unlocked ? null : null}
                 </div>
 
                 <div>
@@ -325,7 +299,7 @@ const Achievements = () => {
                   <span className="font-medium">
                     {progress.unlocked ? (
                       <span className="text-emerald-600 flex items-center gap-1 font-bold">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Unlocked
+                         Unlocked
                       </span>
                     ) : (
                       <span>Progress</span>
@@ -373,7 +347,7 @@ const Achievements = () => {
             </div>
 
             <div className="text-center my-4">
-              <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow/30 to-amber-500/20 border border-yellow/40 flex items-center justify-center mx-auto mb-4 text-yellow shadow-xl shadow-yellow/10">
+              <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow/30 to-amber-500/20 border border-yellow/40 flex items-center justify-center mx-auto mb-4 text-yellow">
                 {(() => {
                   const Icon = ICON_MAP[selectedBadge.iconName] || Trophy;
                   return <Icon className="w-10 h-10" />;
@@ -402,7 +376,7 @@ const Achievements = () => {
                 <span>Status:</span>
                 <span className="font-bold text-emerald-600">
                   {progressMap[selectedBadge.id]?.unlocked
-                    ? "Unlocked 🎉"
+                    ? "Unlocked"
                     : "In Progress ⏳"}
                 </span>
               </div>
@@ -410,7 +384,7 @@ const Achievements = () => {
 
             <button
               onClick={() => setSelectedBadge(null)}
-              className="w-full py-2.5 rounded-xl bg-yellow text-black font-extrabold text-sm hover:bg-yellow-600 transition-colors shadow-lg shadow-yellow/20"
+              className="w-full py-2.5 rounded-xl bg-yellow text-black font-extrabold text-sm hover:bg-yellow-600 transition-colors"
             >
               Close
             </button>

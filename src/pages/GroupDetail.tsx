@@ -1,20 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  Plus,
-  UserPlus,
-  Loader2,
-  Edit3,
-  Trash2,
-  X,
-  HandCoins,
-  AlertCircle,
-  Receipt,
-  History,
-  Users,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowLeft, Plus, Loader2, Trash2, X, HandCoins, Receipt, History, Users, ArrowRight } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import Button from "../components/common/Button";
 import { todayLocalStr } from "../utils/dateUtils";
@@ -273,7 +259,7 @@ const GroupDetail = () => {
     return (
       <div className="container mx-auto px-4 py-10 max-w-xl">
         <div className="glass-card p-6 text-center">
-          <AlertCircle className="w-8 h-8 mx-auto text-red-600 mb-2" />
+          
           <p className="text-ink font-semibold">This group isn't available</p>
           <p className="text-neutral-500 text-sm mt-1">
             {loadError || "It may not exist, or you haven't accepted an invitation to it."}
@@ -305,7 +291,7 @@ const GroupDetail = () => {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setTab("members")}>
-            <UserPlus className="w-4 h-4 mr-2" /> Invite
+             Invite
           </Button>
           <Button variant="primary" onClick={openNewExpense}>
             <Plus className="w-4 h-4 mr-2" /> Add expense
@@ -364,7 +350,7 @@ const GroupDetail = () => {
         {/* Who owes whom */}
         <div className="glass-card p-5">
           <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-            <HandCoins className="w-5 h-5 text-yellow" /> Pending settlements
+             Pending settlements
           </h2>
           {debts.length === 0 ? (
             <p className="text-sm text-neutral-500">Everyone is settled up.</p>
@@ -398,7 +384,7 @@ const GroupDetail = () => {
         {/* Member balances */}
         <div className="glass-card p-5 overflow-x-auto">
           <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-            <Users className="w-5 h-5 text-yellow" /> Balances
+             Balances
           </h2>
           <table className="w-full text-sm min-w-[420px]">
             <thead>
@@ -449,11 +435,11 @@ const GroupDetail = () => {
             onClick={() => setTab(key)}
             className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition-all ${
               tab === key
-                ? "bg-gradient-to-br from-[#d63d04] to-[#ee7a1a] text-white"
+                ? "bg-ink hover:bg-neutral-800 text-white"
                 : "text-neutral-600 hover:bg-black/[0.04]"
             }`}
           >
-            <Icon className="w-4 h-4" /> {label}
+             {label}
           </button>
         ))}
       </div>
@@ -497,7 +483,7 @@ const GroupDetail = () => {
                             onClick={() => openEditExpense(e)}
                             className="text-xs px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.07] flex items-center gap-1"
                           >
-                            <Edit3 className="w-3 h-3" /> Edit
+                             Edit
                           </button>
                           <button
                             onClick={() => setConfirmDelete({ kind: "expense", id: e.id, label: e.description })}
@@ -722,7 +708,7 @@ const GroupDetail = () => {
                   onClick={() => setExpenseForm({ ...expenseForm, splitType: t })}
                   className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                     expenseForm.splitType === t
-                      ? "bg-gradient-to-r from-[#d63d04] to-amber-500 text-white"
+                      ? "bg-ink hover:bg-neutral-800 text-white"
                       : "text-neutral-500 hover:text-ink"
                   }`}
                 >

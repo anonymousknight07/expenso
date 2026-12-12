@@ -164,7 +164,7 @@ const ChatRoom = () => {
     return (
       <div className="flex-1 flex items-center justify-center bg-black/[0.04]">
         <div className="text-center text-neutral-500 p-6">
-          <div className="text-4xl md:text-6xl mb-4">💬</div>
+          
           <h3 className="text-lg md:text-xl font-semibold mb-2">
             Select a chat room
           </h3>

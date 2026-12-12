@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Repeat, Plus, Loader2, Edit3, Trash2, Pause, Play, X, AlertCircle, CalendarClock } from "lucide-react";
+import { Repeat, Plus, Loader2, Trash2, Pause, Play, X } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import Button from "../components/common/Button";
 import { useCurrency } from "../contexts/CurrencyContext";
@@ -177,9 +177,7 @@ const RecurringExpenses = () => {
     <div className="container mx-auto px-4 py-8 max-w-5xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl accent-gradient flex items-center justify-center shadow-md shadow-yellow/25">
-            <Repeat className="w-5 h-5 text-ink" />
-          </div>
+          
           <div>
             <h1 className="text-3xl font-bold">Recurring expenses</h1>
             <p className="text-neutral-600 text-sm">Rent, subscriptions and bills that are added to your expenses on schedule.</p>
@@ -216,12 +214,12 @@ const RecurringExpenses = () => {
         </div>
       ) : loadError ? (
         <div className="glass-card p-6 text-red-600 flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2"><AlertCircle className="w-5 h-5" /> {loadError}</span>
+          <span className="flex items-center gap-2"> {loadError}</span>
           <Button size="sm" variant="outline" onClick={load}>Retry</Button>
         </div>
       ) : rules.length === 0 ? (
         <div className="glass-card p-10 text-center">
-          <CalendarClock className="w-10 h-10 mx-auto text-neutral-500 mb-3" />
+          
           <p className="text-ink font-semibold">No recurring expenses yet</p>
           <p className="text-neutral-500 text-sm mt-1 mb-4">Set one up once and it's recorded for you every time it's due.</p>
           <Button size="sm" variant="primary" onClick={() => setForm(emptyForm())}>
@@ -268,7 +266,7 @@ const RecurringExpenses = () => {
                       </button>
                     )}
                     <button onClick={() => openEdit(r)} className="text-xs px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.07] flex items-center gap-1">
-                      <Edit3 className="w-3 h-3" /> Edit
+                       Edit
                     </button>
                     <button
                       onClick={() => setConfirmDelete(r)}

@@ -1,26 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { supabase } from "../lib/supabase";
-import {
-  Camera,
-  Upload,
-  ScanLine,
-  Check,
-  X,
-  Trash2,
-  CreditCard as Edit3,
-  Plus,
-  Image as ImageIcon,
-  ChevronDown,
-  ChevronUp,
-  AlertCircle,
-  Receipt,
-  Store,
-  Calendar,
-  DollarSign,
-  ShoppingBag,
-  ZoomIn,
-  ArrowRight,
-} from "lucide-react";
+import { Camera, Upload, Check, X, Trash2, Plus, ChevronDown, ChevronUp, Receipt, Store, Calendar, ZoomIn, ArrowRight } from "lucide-react";
 import { useCurrency } from "../contexts/CurrencyContext";
 import toast from "react-hot-toast";
 
@@ -437,9 +417,7 @@ const ReceiptScanner = () => {
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-yellow rounded-xl flex items-center justify-center border-2 border-black/10 shadow-[3px_3px_0_0_#000]">
-              <ScanLine size={20} className="sm:w-6 sm:h-6" />
-            </div>
+            
             <div>
               <h1 className="font-serif text-2xl sm:text-3xl text-ink">
                 Smart Receipt Scanner
@@ -455,7 +433,7 @@ const ReceiptScanner = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
           <div className="glass-card p-3 sm:p-4">
             <div className="flex items-center gap-2 mb-1">
-              <Receipt size={14} className="text-neutral-500" />
+              
               <span className="text-xs text-neutral-500 font-medium">
                 Total Scans
               </span>
@@ -475,7 +453,7 @@ const ReceiptScanner = () => {
           </div>
           <div className="bg-yellow/20 border-2 border-black/10 rounded-xl p-3 sm:p-4 shadow-[3px_3px_0_0_#000]">
             <div className="flex items-center gap-2 mb-1">
-              <AlertCircle size={14} className="text-yellow-600" />
+              
               <span className="text-xs text-neutral-500 font-medium">
                 Needs Review
               </span>
@@ -486,7 +464,7 @@ const ReceiptScanner = () => {
           </div>
           <div className="glass-card p-3 sm:p-4">
             <div className="flex items-center gap-2 mb-1">
-              <DollarSign size={14} className="text-neutral-500" />
+              
               <span className="text-xs text-neutral-500 font-medium">
                 Total Tracked
               </span>
@@ -524,10 +502,7 @@ const ReceiptScanner = () => {
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="relative">
                       <div className="w-16 h-16 sm:w-20 sm:h-20 border-4 border-black/10 rounded-full border-t-yellow animate-spin" />
-                      <ScanLine
-                        size={24}
-                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-ink"
-                      />
+                      
                     </div>
                   </div>
                   {/* Scan line animation */}
@@ -612,7 +587,7 @@ const ReceiptScanner = () => {
           <div className="mb-8 border-2 border-black/10 rounded-2xl overflow-hidden shadow-[4px_4px_0_0_#000]">
             <div className="bg-yellow px-4 sm:px-6 py-3 flex items-center justify-between border-b-2 border-black/10">
               <div className="flex items-center gap-2">
-                <Edit3 size={18} />
+                
                 <h2 className="font-serif text-lg sm:text-xl">
                   Review Scanned Receipt
                 </h2>
@@ -656,7 +631,7 @@ const ReceiptScanner = () => {
                   {/* Store Name */}
                   <div>
                     <label className="flex items-center gap-1.5 text-sm font-medium text-neutral-600 mb-1">
-                      <Store size={14} />
+                      
                       Store Name
                     </label>
                     <input
@@ -685,7 +660,7 @@ const ReceiptScanner = () => {
                   {/* Items */}
                   <div>
                     <label className="flex items-center gap-1.5 text-sm font-medium text-neutral-600 mb-2">
-                      <ShoppingBag size={14} />
+                      
                       Items
                     </label>
                     <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -810,7 +785,7 @@ const ReceiptScanner = () => {
 
           {filteredReceipts.length === 0 ? (
             <div className="text-center py-12 border-2 border-dashed border-black/[0.06] rounded-2xl">
-              <ImageIcon size={48} className="mx-auto text-neutral-600 mb-3" />
+              
               <p className="text-neutral-500 font-medium">
                 No receipts scanned yet
               </p>
@@ -847,11 +822,7 @@ const ReceiptScanner = () => {
                             alt="Receipt thumb"
                             className="w-full h-full object-cover"
                           />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <Receipt size={20} className="text-neutral-500" />
-                          </div>
-                        )}
+                        ) : null}
                       </div>
 
                       {/* Info */}
@@ -1001,7 +972,7 @@ const ReceiptScanner = () => {
                                 }}
                                 className="w-full flex items-center justify-center gap-2 bg-yellow text-white font-medium px-4 py-2.5 rounded-xl border-2 border-black/10 shadow-[2px_2px_0_0_#000] hover:shadow-[1px_1px_0_0_#000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all text-sm"
                               >
-                                <Edit3 size={16} />
+                                
                                 Review & Confirm
                               </button>
                             )}

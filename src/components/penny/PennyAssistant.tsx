@@ -1,27 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import {
-  Send,
-  Mic,
-  MicOff,
-  Sparkles,
-  Plus,
-  Trash2,
-  Edit3,
-  Check,
-  X,
-  TrendingDown,
-  TrendingUp,
-  Wallet,
-  Calendar,
-  Tag,
-  AlertCircle,
-  HelpCircle,
-  ArrowRight,
-  ShieldCheck,
-  Cpu,
-  RefreshCw,
-} from "lucide-react";
+import { Send, Mic, MicOff, Plus, Trash2, Check, X, Calendar, RefreshCw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { supabase } from "../../lib/supabase";
@@ -412,9 +391,6 @@ export const PennyAssistant: React.FC = () => {
       <div className="glass-card p-4 rounded-2xl border border-black/[0.06] shadow-xl ">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#d63d04] to-amber-500 flex items-center justify-center text-white text-xl shadow-lg shadow-[#ea5a0c]/30">
-              🪙
-            </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold text-ink tracking-wide">Penny</h1>
@@ -442,7 +418,7 @@ export const PennyAssistant: React.FC = () => {
                   : "Running in deterministic offline rule-based mode"
               }
             >
-              <Cpu size={13} />
+              
               <span>
                 {modelHealth?.isAvailable
                   ? `AI routing: ${modelHealth.model}`
@@ -560,7 +536,7 @@ export const PennyAssistant: React.FC = () => {
               >
                 {!isUser && (
                   <div className="flex items-center gap-1.5 mb-1.5 text-yellow text-xs font-semibold">
-                    <span>🪙 Penny</span>
+                    <span>Penny</span>
                     {turn.statusBadge === "recorded" && (
                       <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-600 border border-emerald-500/30">
                         Saved to DB
@@ -615,7 +591,7 @@ export const PennyAssistant: React.FC = () => {
                       <div>
                         <p className="font-semibold text-sm">{turn.transaction.description}</p>
                         <p className="text-xs text-neutral-500 flex items-center gap-1 mt-0.5">
-                          <Tag size={11} />
+                          
                           {turn.transaction.category}
                         </p>
                       </div>
@@ -636,7 +612,7 @@ export const PennyAssistant: React.FC = () => {
                         onClick={() => openEditModal(turn.transaction!)}
                         className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.07] text-neutral-700 transition-colors"
                       >
-                        <Edit3 size={12} />
+                        
                         <span>Edit</span>
                       </button>
                       <button
@@ -680,7 +656,7 @@ export const PennyAssistant: React.FC = () => {
       {/* ── Suggested Prompt Chips ────────────────────────────────────── */}
       <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none text-xs">
         <span className="text-neutral-500 text-[11px] whitespace-nowrap flex items-center gap-1">
-          <Sparkles size={12} className="text-yellow" /> Suggestions:
+           Suggestions:
         </span>
         {SUGGESTED_PROMPTS.map((prompt, idx) => (
           <button
@@ -731,7 +707,7 @@ export const PennyAssistant: React.FC = () => {
           <button
             type="submit"
             disabled={!input.trim() || isProcessing}
-            className="p-2.5 rounded-xl bg-gradient-to-r from-[#d63d04] to-amber-500 text-white hover:opacity-90 disabled:opacity-40 transition-all shadow-md shadow-[#ea5a0c]/20"
+            className="p-2.5 rounded-xl bg-ink hover:bg-neutral-800 text-white hover:opacity-90 disabled:opacity-40 transition-all"
           >
             <Send size={18} />
           </button>
@@ -744,7 +720,7 @@ export const PennyAssistant: React.FC = () => {
           <div className="glass-card p-6 rounded-2xl w-full max-w-md border border-black/10 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-ink flex items-center gap-2">
-                <Edit3 size={18} className="text-yellow" />
+                
                 Edit Transaction
               </h3>
               <button
@@ -811,7 +787,7 @@ export const PennyAssistant: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#d63d04] to-amber-500 text-white text-xs font-semibold shadow-md"
+                  className="px-4 py-2 rounded-xl bg-ink hover:bg-neutral-800 text-white text-xs font-semibold shadow-md"
                 >
                   Save Changes
                 </button>
@@ -826,7 +802,7 @@ export const PennyAssistant: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="glass-card p-6 rounded-2xl w-full max-w-sm border border-red-500/30 shadow-2xl">
             <h3 className="text-base font-bold text-ink flex items-center gap-2 mb-2">
-              <AlertCircle size={18} className="text-red-600" />
+              
               Delete Transaction?
             </h3>
             <p className="text-xs text-neutral-600 mb-4">
@@ -874,7 +850,7 @@ export const PennyAssistant: React.FC = () => {
                   onClick={() => setManualForm({ ...manualForm, type: "expense" })}
                   className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                     manualForm.type === "expense"
-                      ? "bg-gradient-to-r from-[#d63d04] to-amber-500 text-white shadow"
+                      ? "bg-ink hover:bg-neutral-800 text-white shadow"
                       : "text-neutral-500 hover:text-ink"
                   }`}
                 >
@@ -951,7 +927,7 @@ export const PennyAssistant: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#d63d04] to-amber-500 text-white text-xs font-semibold shadow-md"
+                  className="px-4 py-2 rounded-xl bg-ink hover:bg-neutral-800 text-white text-xs font-semibold shadow-md"
                 >
                   Save Transaction
                 </button>

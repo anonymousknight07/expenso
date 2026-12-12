@@ -2,21 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useCurrency } from "../contexts/CurrencyContext";
 import { toLocalDateStr } from "../utils/dateUtils";
-import {
-  FileSpreadsheet,
-  File as FilePdf,
-  Sparkles,
-  TrendingUp,
-  TrendingDown,
-  Wallet,
-  PiggyBank,
-  CalendarDays,
-  Award,
-  AlertTriangle,
-  Ban,
-  Crown,
-  Receipt,
-} from "lucide-react";
+import { Sparkles, TrendingUp, PiggyBank, CalendarDays, Award, AlertTriangle, Ban, Crown, Receipt } from "lucide-react";
 import Button from "../components/common/Button";
 import {
   Chart as ChartJS,
@@ -646,7 +632,7 @@ const Reports = () => {
                   onClick={() => setDateRange(range)}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
                     dateRange === range
-                      ? "accent-gradient text-white shadow-md shadow-yellow/30"
+                      ? "accent-gradient text-white"
                       : "text-neutral-600 hover:text-ink"
                   }`}
                 >
@@ -655,11 +641,11 @@ const Reports = () => {
               ))}
             </div>
             <Button onClick={exportToExcel} variant="outline" size="sm">
-              <FileSpreadsheet className="w-4 h-4 mr-2" />
+              
               Excel
             </Button>
             <Button onClick={exportToPDF} variant="outline" size="sm">
-              <FilePdf className="w-4 h-4 mr-2" />
+              
               PDF
             </Button>
           </div>
@@ -670,7 +656,7 @@ const Reports = () => {
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="lg:w-64 flex-shrink-0">
               <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-5 h-5 text-yellow-600" />
+                
                 <h2 className="text-lg font-semibold">Smart Summary</h2>
               </div>
               <p className="text-xs text-neutral-500 mb-4">
@@ -693,11 +679,7 @@ const Reports = () => {
             <div className="flex-1 grid sm:grid-cols-2 gap-3">
               {insights.map((insight, i) => (
                 <div key={i} className="glass-inset p-3.5 flex items-start gap-3">
-                  <span
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${toneClasses[insight.tone]}`}
-                  >
-                    <insight.icon className="w-4 h-4" />
-                  </span>
+                  
                   <p className="text-sm text-neutral-700 leading-snug">{insight.text}</p>
                 </div>
               ))}
@@ -709,7 +691,7 @@ const Reports = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="glass-card p-5">
             <div className="flex items-center gap-2 mb-2">
-              <TrendingUp className="w-4 h-4 text-emerald-600" />
+              
               <h3 className="text-sm font-medium text-neutral-600">Total Income</h3>
             </div>
             <p className="text-2xl font-bold text-ink">
@@ -719,7 +701,7 @@ const Reports = () => {
           </div>
           <div className="glass-card p-5">
             <div className="flex items-center gap-2 mb-2">
-              <TrendingDown className="w-4 h-4 text-red-600" />
+              
               <h3 className="text-sm font-medium text-neutral-600">Total Expenses</h3>
             </div>
             <p className="text-2xl font-bold text-ink">
@@ -729,7 +711,7 @@ const Reports = () => {
           </div>
           <div className="glass-card p-5">
             <div className="flex items-center gap-2 mb-2">
-              <Wallet className="w-4 h-4 text-sky-600" />
+              
               <h3 className="text-sm font-medium text-neutral-600">Net Savings</h3>
             </div>
             <p className={`text-2xl font-bold ${netSavings >= 0 ? "text-ink" : "text-red-600"}`}>
@@ -739,7 +721,7 @@ const Reports = () => {
           </div>
           <div className="glass-card p-5">
             <div className="flex items-center gap-2 mb-2">
-              <PiggyBank className="w-4 h-4 text-yellow-600" />
+              
               <h3 className="text-sm font-medium text-neutral-600">Savings Rate</h3>
             </div>
             <p
@@ -773,7 +755,7 @@ const Reports = () => {
                       }
                       className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
                         active
-                          ? "accent-gradient text-white border-transparent shadow-md shadow-yellow/25"
+                          ? "accent-gradient text-white border-transparent"
                           : "glass-chip text-neutral-600 hover:text-ink border-black/[0.06]"
                       }`}
                     >
