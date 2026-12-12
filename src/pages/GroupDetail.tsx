@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Plus, Loader2, Trash2, X, HandCoins, Receipt, History, Users, ArrowRight } from "lucide-react";
+import SplitBurst, { type SplitShare } from "../components/groups/SplitBurst";
 import { supabase } from "../lib/supabase";
 import Button from "../components/common/Button";
 import { todayLocalStr } from "../utils/dateUtils";
@@ -75,6 +76,7 @@ const GroupDetail = () => {
   const [expenseForm, setExpenseForm] = useState<ExpenseForm | null>(null);
   const [settlementForm, setSettlementForm] = useState<SettlementForm | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<{ kind: "expense" | "settlement"; id: string; label: string } | null>(null);
+  const [burst, setBurst] = useState<{ description: string; total: number; shares: SplitShare[] } | null>(null);
 
   const load = async () => {
     setLoadError(null);
@@ -196,6 +198,13 @@ const GroupDetail = () => {
       participants: expenseForm.participants,
       customShares,
     };
+    const shares: SplitShare[] =
+      expenseForm.splitType === "equal"
+        ? expenseForm.participants.map((id) => ({ name: nameOf(id), amount: equalPreview[id] ?? 0 }))
+        : Object.entries(customShares ?? {})
+            .filter(([, amount]) => amount > 0)
+            .map(([id, amount]) => ({ name: nameOf(id), amount }));
+    const added = !expenseForm.id;
     const ok = await run(
       () =>
         expenseForm.id
@@ -203,7 +212,20 @@ const GroupDetail = () => {
           : addGroupExpense(groupId, input, expenseForm.requestId),
       expenseForm.id ? "Expense updated." : "Expense added."
     );
-    if (ok) setExpenseForm(null);
+    if (ok) {
+      setExpenseForm(null);
+      if (added && shares.length > 0) {
+        setBurst({ description: input.description, total: input.amount, shares });
+      }
+    }
+  };
+
+  const playSplit = (expense: GroupExpense) => {
+    setBurst({
+      description: expense.description,
+      total: expense.amount,
+      shares: expense.splits.map((split) => ({ name: nameOf(split.user_id), amount: split.share_amount })),
+    });
   };
 
   // ── Settlement form ───────────────────────────────────────────
@@ -471,6 +493,14 @@ const GroupDetail = () => {
                       <div className="text-right flex-shrink-0">
                         <p className="font-bold text-ink">{money(e.amount)}</p>
                         <p className="text-xs text-neutral-500">your share {money(myShare)}</p>
+                        <button
+                          type="button"
+                          onClick={() => playSplit(e)}
+                          className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-neutral-800"
+                        >
+                          <Plus className="h-3 w-3" strokeWidth={2.4} />
+                          Split
+                        </button>
                       </div>
                     </div>
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -882,6 +912,16 @@ const GroupDetail = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {burst && (
+        <SplitBurst
+          description={burst.description}
+          total={burst.total}
+          shares={burst.shares}
+          formatMoney={money}
+          onClose={() => setBurst(null)}
+        />
       )}
     </div>
   );

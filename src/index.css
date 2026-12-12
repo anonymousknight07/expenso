@@ -115,6 +115,42 @@
   /* Small decimal-grey amount style: <span class="amt">$1,842<i>.56</i></span> */
   .amt i { @apply not-italic text-neutral-400; }
 
+  .split-total {
+    animation: split-total 0.7s 0.15s ease forwards;
+  }
+  .split-chip {
+    opacity: 0;
+    animation: split-chip 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .split-pill {
+    animation: split-pill 0.4s 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .split-note {
+    animation: split-pill 0.4s 0.75s ease both;
+  }
+  .chart-stat {
+    animation: chart-stat-in 0.35s ease;
+  }
+}
+
+@keyframes split-total {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(0.82); opacity: 0.8; }
+}
+@keyframes split-chip {
+  from { opacity: 0; transform: translate(-50%, 16px) scale(0.45); }
+  to { opacity: 1; transform: translate(calc(-50% + var(--x)), 0) scale(1); }
+}
+@keyframes split-pill {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes chart-stat-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@layer components {
   .stat-label { @apply text-sm font-medium text-neutral-500; }
 }
 

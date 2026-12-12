@@ -28,6 +28,7 @@ import RecurringExpenses from "./pages/RecurringExpenses";
 import PaidForMe from "./pages/PaidForMe";
 import RecurringExpenseSync from "./components/RecurringExpenseSync";
 import NotFound from "./pages/NotFound";
+import PreviewLab from "./pages/PreviewLab";
 
 // Helper to reduce repetition
 const PrivatePage = ({ children }: { children: React.ReactNode }) => (
@@ -42,6 +43,7 @@ function App() {
       <Router>
         <Routes>
           {/* ── Public routes ───────────────────────── */}
+          <Route path="/__preview" element={<PreviewLab />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgotPassword" element={<ForgotPassword />} />

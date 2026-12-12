@@ -156,6 +156,68 @@ describe("expenses, splits and balances", () => {
     await expect(addExpense(D, { amount: 50, paidBy: D, participants: [D] })).rejects.toThrow(/not a member/);
   });
 
+  it("notifies everyone in the split except the person who added it", async () => {
+    const requestId = randomUUID();
+    const id = await addExpense(B, {
+      amount: 90,
+      paidBy: B,
+      participants: [A, B, C],
+      description: "Coffee",
+      requestId,
+    });
+    await addExpense(B, {
+      amount: 90,
+      paidBy: B,
+      participants: [A, B, C],
+      description: "Coffee",
+      requestId,
+    });
+
+    const mine = await asUser<any>(
+      db,
+      B,
+      "select id from public.user_notifications where source_id = $1",
+      [id]
+    );
+    const asha = await asUser<any>(
+      db,
+      A,
+      "select id, kind, title, body, href, read_at from public.user_notifications where source_id = $1",
+      [id]
+    );
+    const chen = await asUser<any>(
+      db,
+      C,
+      "select body from public.user_notifications where source_id = $1",
+      [id]
+    );
+    expect(mine).toHaveLength(0);
+    expect(asha).toHaveLength(1);
+    expect(chen).toHaveLength(1);
+    expect(asha[0]).toMatchObject({
+      kind: "split_added",
+      title: "A split was added",
+      href: `/groups/${groupId}`,
+      read_at: null,
+    });
+    expect(asha[0].body).toContain('Bala added "Coffee" in Goa trip');
+    expect(asha[0].body).toContain("INR 30.00");
+    expect(await asUser(db, D, "select * from public.user_notifications")).toHaveLength(0);
+
+    await expect(
+      asUser(db, A, "insert into public.user_notifications (user_id, kind, title, body) values ($1, 'x', 't', 'b')", [A])
+    ).rejects.toThrow(/permission denied/);
+
+    await rpc(db, B, "mark_notification_read", [asha[0].id]);
+    const stillUnread = await asUser<any>(db, A, "select read_at from public.user_notifications where id = $1", [asha[0].id]);
+    expect(stillUnread[0].read_at).toBeNull();
+    await rpc(db, A, "mark_notification_read", [asha[0].id]);
+    const read = await asUser<any>(db, A, "select read_at is not null as read from public.user_notifications where id = $1", [asha[0].id]);
+    expect(read[0].read).toBe(true);
+
+    await rpc(db, B, "delete_group_expense", [id]);
+  });
+
   it("duplicate submissions with the same request id create one expense", async () => {
     const requestId = randomUUID();
     const first = await addExpense(B, { amount: 60, paidBy: B, participants: [B, C], requestId, description: "Taxi" });

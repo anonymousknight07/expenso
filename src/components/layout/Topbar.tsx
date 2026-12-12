@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, ChevronDown, CalendarDays } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { Menu, ChevronDown, CalendarDays, Bell } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { User } from "@supabase/supabase-js";
 import { useCurrency } from "../../contexts/CurrencyContext";
 import { SalarySettingsModal } from "../common/SalarySettingsModal";
 import { ALL_ITEMS } from "./navItems";
+import {
+  AppNotification,
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "../../services/notificationService";
 
 interface Props {
   user: User;
@@ -15,16 +21,51 @@ const Topbar = ({ user, onMenu }: Props) => {
   const { currency, setCurrency, availableCurrencies, payCycleType, salaryDay } = useCurrency();
   const [currencyOpen, setCurrencyOpen] = useState(false);
   const [salaryOpen, setSalaryOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [notes, setNotes] = useState<AppNotification[]>([]);
   const ref = useRef<HTMLDivElement>(null);
+  const notesRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const unread = notes.filter((note) => !note.read_at).length;
+
+  const refreshNotes = () => {
+    listNotifications()
+      .then(setNotes)
+      .catch(() => setNotes([]));
+  };
+
+  useEffect(() => {
+    refreshNotes();
+    const timer = window.setInterval(refreshNotes, 20000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refreshNotes();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [user, location.pathname]);
 
   useEffect(() => {
     const h = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setCurrencyOpen(false);
+      if (notesRef.current && !notesRef.current.contains(e.target as Node)) setNotesOpen(false);
     };
     document.addEventListener("mousedown", h);
     return () => document.removeEventListener("mousedown", h);
   }, []);
+
+  const openNote = async (note: AppNotification) => {
+    setNotesOpen(false);
+    if (!note.read_at) {
+      setNotes((current) => current.map((item) => (item.id === note.id ? { ...item, read_at: new Date().toISOString() } : item)));
+      markNotificationRead(note.id).catch(() => refreshNotes());
+    }
+    if (note.href) navigate(note.href);
+  };
 
   const current = ALL_ITEMS.find(
     (i) => location.pathname === i.path || location.pathname.startsWith(`${i.path}/`)
@@ -53,6 +94,59 @@ const Topbar = ({ user, onMenu }: Props) => {
           <CalendarDays className="h-4 w-4 text-yellow" />
           {payCycleType === "salary" ? `Payday · ${salaryDay}th` : "Calendar month"}
         </button>
+
+        <div className="relative" ref={notesRef}>
+          <button
+            type="button"
+            onClick={() => setNotesOpen((open) => !open)}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-card transition hover:bg-neutral-50"
+            aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+          >
+            <Bell className="h-4 w-4" />
+            {unread > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-yellow px-1 text-[10px] font-bold text-white">
+                {unread > 9 ? "9+" : unread}
+              </span>
+            )}
+          </button>
+          {notesOpen && (
+            <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl bg-white shadow-pop ring-1 ring-black/5">
+              <div className="flex items-center justify-between px-4 py-3">
+                <p className="text-sm font-semibold text-ink">Notifications</p>
+                {unread > 0 && (
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-yellow-600 hover:text-yellow-700"
+                    onClick={() => {
+                      setNotes((current) => current.map((item) => ({ ...item, read_at: item.read_at ?? new Date().toISOString() })));
+                      markAllNotificationsRead().catch(() => refreshNotes());
+                    }}
+                  >
+                    Mark all read
+                  </button>
+                )}
+              </div>
+              <div className="max-h-80 overflow-y-auto border-t border-black/5">
+                {notes.length === 0 ? (
+                  <p className="px-4 py-6 text-sm text-neutral-500">No notifications yet.</p>
+                ) : (
+                  notes.map((note) => (
+                    <button
+                      key={note.id}
+                      type="button"
+                      onClick={() => openNote(note)}
+                      className={`block w-full px-4 py-3 text-left transition hover:bg-black/[0.03] ${note.read_at ? "" : "bg-yellow-50/60"}`}
+                    >
+                      <p className="text-sm font-semibold text-ink">{note.title}</p>
+                      <p className="mt-0.5 text-xs leading-snug text-neutral-600">{note.body}</p>
+                      <p className="mt-1 text-[11px] text-neutral-400">{new Date(note.created_at).toLocaleString()}</p>
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
 
         <div className="relative" ref={ref}>
           <button

@@ -18,6 +18,7 @@ import {
   Filler,
 } from "chart.js";
 import { Line, Bar, Doughnut } from "react-chartjs-2";
+import ChartFocus from "../components/charts/ChartFocus";
 import { format, parseISO, subMonths, differenceInCalendarDays } from "date-fns";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
@@ -72,6 +73,7 @@ const Reports = () => {
   const [maxAmount, setMaxAmount] = useState<string>("");
   const { currency, payCycleType, salaryDay } = useCurrency();
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [chartFocus, setChartFocus] = useState<null | "cash" | "where" | "rhythm" | "top">(null);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -795,15 +797,16 @@ const Reports = () => {
           <div className="glass-card p-4 sm:p-6">
             <h2 className="text-lg font-semibold mb-1">Cash Flow</h2>
             <p className="text-xs text-neutral-500 mb-4">Income vs expenses vs savings, month by month</p>
-            <div className="h-[300px] sm:h-[340px]">
+            <button type="button" onClick={() => setChartFocus("cash")} className="h-[300px] w-full cursor-pointer text-left sm:h-[340px]" aria-label="Explore cash flow">
               <Line data={lineChartData} options={baseOptions} />
-            </div>
+            </button>
+            <p className="mt-2 text-xs text-neutral-400">Click to explore</p>
           </div>
 
           <div className="glass-card p-4 sm:p-6">
             <h2 className="text-lg font-semibold mb-1">Where It Goes</h2>
             <p className="text-xs text-neutral-500 mb-4">Share of spending by category</p>
-            <div className="h-[300px] sm:h-[340px]">
+            <button type="button" onClick={() => setChartFocus("where")} className="h-[300px] w-full cursor-pointer text-left sm:h-[340px]" aria-label="Explore spending categories">
               <Doughnut
                 data={doughnutData}
                 options={{
@@ -819,7 +822,8 @@ const Reports = () => {
                   },
                 }}
               />
-            </div>
+            </button>
+            <p className="mt-2 text-xs text-neutral-400">Click to explore</p>
           </div>
 
           <div className="glass-card p-4 sm:p-6">
@@ -827,20 +831,61 @@ const Reports = () => {
             <p className="text-xs text-neutral-500 mb-4">
               Which day of the week costs you the most (highlighted)
             </p>
-            <div className="h-[260px] sm:h-[300px]">
+            <button type="button" onClick={() => setChartFocus("rhythm")} className="h-[260px] w-full cursor-pointer text-left sm:h-[300px]" aria-label="Explore spending rhythm">
               <Bar data={weekdayChartData} options={noLegend} />
-            </div>
+            </button>
+            <p className="mt-2 text-xs text-neutral-400">Click to explore</p>
           </div>
 
           <div className="glass-card p-4 sm:p-6">
             <h2 className="text-lg font-semibold mb-1">Top 5 Categories</h2>
             <p className="text-xs text-neutral-500 mb-4">Your biggest budget lines, ranked</p>
-            <div className="h-[260px] sm:h-[300px]">
+            <button type="button" onClick={() => setChartFocus("top")} className="h-[260px] w-full cursor-pointer text-left sm:h-[300px]" aria-label="Explore top categories">
               <Bar data={topCategoriesData} options={horizontalBarOptions} />
-            </div>
+            </button>
+            <p className="mt-2 text-xs text-neutral-400">Click to explore</p>
           </div>
         </div>
       </div>
+      {chartFocus && (
+        <ChartFocus
+          title={
+            chartFocus === "cash"
+              ? "Cash Flow"
+              : chartFocus === "where"
+              ? "Where It Goes"
+              : chartFocus === "rhythm"
+              ? "Spending Rhythm"
+              : "Top 5 Categories"
+          }
+          caption={
+            chartFocus === "cash"
+              ? "From your months"
+              : chartFocus === "rhythm"
+              ? "From the week"
+              : "From your spending"
+          }
+          points={
+            chartFocus === "cash"
+              ? monthlyData.labels.map((label, i) => ({
+                  label,
+                  value: monthlyData.expenses[i],
+                  detail: `Income ${currency.symbol}${monthlyData.income[i].toFixed(0)} · Expenses ${currency.symbol}${monthlyData.expenses[i].toFixed(0)} · Savings ${currency.symbol}${monthlyData.savings[i].toFixed(0)}`,
+                }))
+              : chartFocus === "where"
+              ? categoryData.labels.map((label, i) => ({ label, value: categoryData.data[i] }))
+              : chartFocus === "rhythm"
+              ? WEEKDAYS.map((label, i) => ({
+                  label,
+                  value: weekdayData.totals[i],
+                  detail: `${weekdayData.counts[i]} transaction${weekdayData.counts[i] === 1 ? "" : "s"}`,
+                }))
+              : categoryData.labels.slice(0, 5).map((label, i) => ({ label, value: categoryData.data[i] }))
+          }
+          formatValue={(n) => `${currency.symbol}${n.toFixed(2)}`}
+          onClose={() => setChartFocus(null)}
+        />
+      )}
     </div>
   );
 };

@@ -11,6 +11,7 @@ import { ALL_BADGES, syncUserXPAndAchievements } from '../lib/achievements';
 import { Camera, Trophy, Star, Heart, Target, Plus, Share2, Crown, Trash2, X, Smile, Frown, Coffee, Meh, RefreshCw, TrendingUp, Wallet, Quote, Zap, ScanLine, Receipt, ChevronRight, ChevronLeft, Calendar, Flame, ShieldCheck, Sparkles, BarChart3, Award, Gift } from "lucide-react";
 import Button from '../components/common/Button';
 import { Pie, Bar } from 'react-chartjs-2';
+import ChartFocus from '../components/charts/ChartFocus';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -230,6 +231,7 @@ const Dashboard = () => {
   // Period key: 'YYYY-MM' of the selected cycle (salary cycles are keyed by the month they end in) or 'all'
   const [selectedMonth, setSelectedMonth] = useState<string>(() => getCurrentCycleKey());
   const [isLoadingPeriod, setIsLoadingPeriod] = useState(true);
+  const [chartFocus, setChartFocus] = useState<null | "categories" | "daily">(null);
   const [periodError, setPeriodError] = useState<string | null>(null);
   // Only the latest request may update the period figures (prevents stale responses
   // from a previously selected month overwriting the current one).
@@ -1477,15 +1479,27 @@ useEffect(() => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold mb-4">Expense Categories</h2>
-          <div className="h-64">
+          <button
+            type="button"
+            onClick={() => setChartFocus("categories")}
+            className="h-64 w-full cursor-pointer text-left"
+            aria-label="Explore expense categories"
+          >
             <Pie data={pieChartData} options={chartOptions} />
-          </div>
+          </button>
+          <p className="mt-2 text-xs text-neutral-400">Click to explore</p>
         </div>
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold mb-4">Daily Expenses</h2>
-          <div className="h-64">
+          <button
+            type="button"
+            onClick={() => setChartFocus("daily")}
+            className="h-64 w-full cursor-pointer text-left"
+            aria-label="Explore daily expenses"
+          >
             <Bar data={barChartData} options={chartOptions} />
-          </div>
+          </button>
+          <p className="mt-2 text-xs text-neutral-400">Click to explore</p>
         </div>
         <div className="glass-card p-6 flex flex-col">
           <div className="flex items-center justify-between mb-4">
@@ -2119,6 +2133,19 @@ useEffect(() => {
             </div>
           </div>
         </div>
+      )}
+      {chartFocus && (
+        <ChartFocus
+          title={chartFocus === "categories" ? "Expense Categories" : "Daily Expenses"}
+          caption={chartFocus === "categories" ? "From your spending" : "From this period"}
+          points={
+            chartFocus === "categories"
+              ? categoryExpenses.map((item) => ({ label: item.category, value: Number(item.amount) || 0 }))
+              : dailyExpenses.map((item) => ({ label: String(item.date), value: Number(item.amount) || 0 }))
+          }
+          formatValue={(n) => `${currency.symbol}${n.toFixed(2)}`}
+          onClose={() => setChartFocus(null)}
+        />
       )}
     </div>
   );
