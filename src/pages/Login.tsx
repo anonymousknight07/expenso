@@ -34,26 +34,24 @@ const Login = () => {
     }
   };
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="glass-card p-8 w-full max-w-md">
-        <div className="text-center mb-8">
+    <div className="auth-stage">
+      <div className="auth-card">
+        <div className="auth-head">
           <Link to="/" className="inline-block">
-            <span className="font-serif text-2xl text-white">
-              EX<span className="text-yellow">PENSO</span>
-            </span>
+            <img src="/logo-mark.png" alt="Expenso" className="h-11 w-11 object-contain" />
           </Link>
-          <h1 className="text-2xl font-serif mt-6">Login to your account</h1>
+          <h1 className="text-2xl mt-5">Login to your account</h1>
         </div>
         
         {error && (
-          <div className="bg-red-500/10 text-red-400 p-3 rounded mb-4">
+          <div className="bg-red-500/10 text-red-600 p-3 rounded mb-4">
             {error}
           </div>
         )}
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-200 mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-neutral-700 mb-1">
               Email
             </label>
             <input
@@ -61,14 +59,14 @@ const Login = () => {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border border-white/15 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow focus:border-transparent"
+              className="w-full px-3 py-2 border border-black/10 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow focus:border-transparent"
               placeholder="your@email.com"
               required
             />
           </div>
           
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-200 mb-1">
+            <label htmlFor="password" className="block text-sm font-medium text-neutral-700 mb-1">
               Password
             </label>
             <input
@@ -76,7 +74,7 @@ const Login = () => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-white/15 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow focus:border-transparent"
+              className="w-full px-3 py-2 border border-black/10 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow focus:border-transparent"
               placeholder="••••••••"
               required
             />
@@ -87,15 +85,15 @@ const Login = () => {
               <input
                 id="remember_me"
                 type="checkbox"
-                className="h-4 w-4 text-yellow focus:ring-yellow border-white/15 rounded"
+                className="h-4 w-4 text-yellow focus:ring-yellow border-black/10 rounded"
               />
-              <label htmlFor="remember_me" className="ml-2 block text-sm text-gray-200">
+              <label htmlFor="remember_me" className="ml-2 block text-sm text-neutral-700">
                 Remember me
               </label>
             </div>
             
             <div className="text-sm">
-              <Link to="/forgotPassword" className="font-medium text-yellow hover:text-yellow-600">
+              <Link to="/forgotPassword" className="font-medium text-yellow hover:text-yellow-700">
                 Forgot password?
               </Link>
             </div>
@@ -107,9 +105,9 @@ const Login = () => {
         </form>
         
         <div className="mt-6 text-center">
-          <p className="text-sm text-gray-300">
+          <p className="text-sm text-neutral-600">
             Don't have an account?{' '}
-            <Link to="/register" className="font-medium text-yellow hover:text-yellow-600">
+            <Link to="/register" className="font-medium text-yellow hover:text-yellow-700">
               Sign up
             </Link>
           </p>

@@ -263,7 +263,7 @@ const GroupDetail = () => {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-16 flex justify-center text-slate-300 gap-2">
+      <div className="container mx-auto px-4 py-16 flex justify-center text-neutral-600 gap-2">
         <Loader2 className="w-5 h-5 animate-spin" /> Loading group…
       </div>
     );
@@ -273,9 +273,9 @@ const GroupDetail = () => {
     return (
       <div className="container mx-auto px-4 py-10 max-w-xl">
         <div className="glass-card p-6 text-center">
-          <AlertCircle className="w-8 h-8 mx-auto text-red-400 mb-2" />
-          <p className="text-white font-semibold">This group isn't available</p>
-          <p className="text-slate-400 text-sm mt-1">
+          <AlertCircle className="w-8 h-8 mx-auto text-red-600 mb-2" />
+          <p className="text-ink font-semibold">This group isn't available</p>
+          <p className="text-neutral-500 text-sm mt-1">
             {loadError || "It may not exist, or you haven't accepted an invitation to it."}
           </p>
           <Button href="/groups" variant="outline" size="sm" className="mt-4">
@@ -291,14 +291,14 @@ const GroupDetail = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
-      <Link to="/groups" className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-white mb-4">
+      <Link to="/groups" className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-ink mb-4">
         <ArrowLeft className="w-4 h-4" /> All groups
       </Link>
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div className="min-w-0">
           <h1 className="text-3xl font-bold truncate">{data.group.name}</h1>
-          <p className="text-slate-400 text-sm">
+          <p className="text-neutral-500 text-sm">
             {data.members.length} member{data.members.length === 1 ? "" : "s"}
             {data.group.description ? ` · ${data.group.description}` : ""}
           </p>
@@ -316,11 +316,11 @@ const GroupDetail = () => {
       {message && (
         <div
           className={`glass-inset p-3 px-4 mb-6 text-sm flex items-start justify-between gap-3 ${
-            message.kind === "ok" ? "text-emerald-300" : "text-red-300"
+            message.kind === "ok" ? "text-emerald-600" : "text-red-600"
           }`}
         >
           <span>{message.text}</span>
-          <button onClick={() => setMessage(null)} className="text-slate-400 hover:text-white" aria-label="Dismiss">
+          <button onClick={() => setMessage(null)} className="text-neutral-500 hover:text-ink" aria-label="Dismiss">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -329,26 +329,26 @@ const GroupDetail = () => {
       {/* Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="glass-card p-4">
-          <p className="text-xs text-slate-400">Total group spend</p>
-          <p className="text-xl font-bold text-white mt-1">{money(totalSpent)}</p>
+          <p className="text-xs text-neutral-500">Total group spend</p>
+          <p className="text-xl font-bold text-ink mt-1">{money(totalSpent)}</p>
         </div>
         <div className="glass-card p-4">
-          <p className="text-xs text-slate-400">You paid</p>
-          <p className="text-xl font-bold text-white mt-1">{money(myBalance?.total_paid ?? 0)}</p>
+          <p className="text-xs text-neutral-500">You paid</p>
+          <p className="text-xl font-bold text-ink mt-1">{money(myBalance?.total_paid ?? 0)}</p>
         </div>
         <div className="glass-card p-4">
-          <p className="text-xs text-slate-400">Your share</p>
-          <p className="text-xl font-bold text-white mt-1">{money(myBalance?.total_share ?? 0)}</p>
+          <p className="text-xs text-neutral-500">Your share</p>
+          <p className="text-xl font-bold text-ink mt-1">{money(myBalance?.total_share ?? 0)}</p>
         </div>
         <div className="glass-card p-4">
-          <p className="text-xs text-slate-400">Your balance</p>
+          <p className="text-xs text-neutral-500">Your balance</p>
           <p
             className={`text-xl font-bold mt-1 ${
               (myBalance?.net_balance ?? 0) > 0
-                ? "text-emerald-400"
+                ? "text-emerald-600"
                 : (myBalance?.net_balance ?? 0) < 0
-                ? "text-red-400"
-                : "text-white"
+                ? "text-red-600"
+                : "text-ink"
             }`}
           >
             {(myBalance?.net_balance ?? 0) > 0
@@ -367,16 +367,16 @@ const GroupDetail = () => {
             <HandCoins className="w-5 h-5 text-yellow" /> Pending settlements
           </h2>
           {debts.length === 0 ? (
-            <p className="text-sm text-slate-400">Everyone is settled up.</p>
+            <p className="text-sm text-neutral-500">Everyone is settled up.</p>
           ) : (
             <div className="space-y-2">
               {debts.map((d) => {
                 const involvesMe = d.from === me || d.to === me;
                 return (
                   <div key={`${d.from}-${d.to}`} className="glass-inset p-3 flex items-center justify-between gap-3">
-                    <p className="text-sm text-slate-200 min-w-0">
+                    <p className="text-sm text-neutral-700 min-w-0">
                       <span className="font-semibold">{nameOf(d.from)}</span>
-                      <ArrowRight className="inline w-3.5 h-3.5 mx-1.5 text-slate-500" />
+                      <ArrowRight className="inline w-3.5 h-3.5 mx-1.5 text-neutral-400" />
                       <span className="font-semibold">{nameOf(d.to)}</span>
                       <span className="block sm:inline sm:ml-2 text-yellow font-bold">{money(d.amount)}</span>
                     </p>
@@ -390,7 +390,7 @@ const GroupDetail = () => {
               })}
             </div>
           )}
-          <p className="text-[11px] text-slate-500 mt-3">
+          <p className="text-[11px] text-neutral-400 mt-3">
             Suggested payments are simplified to the fewest transfers that settle everyone.
           </p>
         </div>
@@ -402,7 +402,7 @@ const GroupDetail = () => {
           </h2>
           <table className="w-full text-sm min-w-[420px]">
             <thead>
-              <tr className="text-xs text-slate-400 text-left">
+              <tr className="text-xs text-neutral-500 text-left">
                 <th className="py-1.5 font-medium">Member</th>
                 <th className="py-1.5 font-medium text-right">Paid</th>
                 <th className="py-1.5 font-medium text-right">Share</th>
@@ -410,18 +410,18 @@ const GroupDetail = () => {
                 <th className="py-1.5 font-medium text-right">Balance</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-black/[0.06]">
               {data.balances.map((b) => (
                 <tr key={b.user_id}>
-                  <td className="py-2 text-white">{nameOf(b.user_id)}</td>
-                  <td className="py-2 text-right text-slate-300">{money(b.total_paid)}</td>
-                  <td className="py-2 text-right text-slate-300">{money(b.total_share)}</td>
-                  <td className="py-2 text-right text-slate-300">
+                  <td className="py-2 text-ink">{nameOf(b.user_id)}</td>
+                  <td className="py-2 text-right text-neutral-600">{money(b.total_paid)}</td>
+                  <td className="py-2 text-right text-neutral-600">{money(b.total_share)}</td>
+                  <td className="py-2 text-right text-neutral-600">
                     {money(b.settlements_paid - b.settlements_received)}
                   </td>
                   <td
                     className={`py-2 text-right font-semibold ${
-                      b.net_balance > 0 ? "text-emerald-400" : b.net_balance < 0 ? "text-red-400" : "text-slate-300"
+                      b.net_balance > 0 ? "text-emerald-600" : b.net_balance < 0 ? "text-red-600" : "text-neutral-600"
                     }`}
                   >
                     {b.net_balance > 0 ? "+" : b.net_balance < 0 ? "-" : ""}
@@ -449,8 +449,8 @@ const GroupDetail = () => {
             onClick={() => setTab(key)}
             className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap flex items-center gap-1.5 transition-all ${
               tab === key
-                ? "bg-gradient-to-br from-[#ff3c02] to-[#fa7041] text-white"
-                : "text-slate-300 hover:bg-white/10"
+                ? "bg-gradient-to-br from-[#d63d04] to-[#ee7a1a] text-white"
+                : "text-neutral-600 hover:bg-black/[0.04]"
             }`}
           >
             <Icon className="w-4 h-4" /> {label}
@@ -462,7 +462,7 @@ const GroupDetail = () => {
         <div className="glass-card p-4 sm:p-5">
           {data.expenses.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-slate-300">No shared expenses yet.</p>
+              <p className="text-neutral-600">No shared expenses yet.</p>
               <Button size="sm" variant="primary" className="mt-3" onClick={openNewExpense}>
                 <Plus className="w-4 h-4 mr-1" /> Add the first one
               </Button>
@@ -475,33 +475,33 @@ const GroupDetail = () => {
                   <div key={e.id} className="glass-inset p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-semibold text-white truncate">{e.description}</p>
-                        <p className="text-xs text-slate-400">
+                        <p className="font-semibold text-ink truncate">{e.description}</p>
+                        <p className="text-xs text-neutral-500">
                           {new Date(`${e.expense_date}T00:00:00`).toLocaleDateString()} · {nameOf(e.paid_by)} paid ·{" "}
                           {e.split_type === "equal" ? "split equally" : "custom split"}
                           {e.updated_by && ` · edited by ${nameOf(e.updated_by)}`}
                         </p>
                       </div>
                       <div className="text-right flex-shrink-0">
-                        <p className="font-bold text-white">{money(e.amount)}</p>
-                        <p className="text-xs text-slate-400">your share {money(myShare)}</p>
+                        <p className="font-bold text-ink">{money(e.amount)}</p>
+                        <p className="text-xs text-neutral-500">your share {money(myShare)}</p>
                       </div>
                     </div>
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-neutral-500">
                         {e.splits.map((s) => `${nameOf(s.user_id)} ${money(s.share_amount)}`).join(" · ")}
                       </p>
                       {canModify(e.created_by, e.paid_by) && (
                         <div className="flex gap-2">
                           <button
                             onClick={() => openEditExpense(e)}
-                            className="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 flex items-center gap-1"
+                            className="text-xs px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.07] flex items-center gap-1"
                           >
                             <Edit3 className="w-3 h-3" /> Edit
                           </button>
                           <button
                             onClick={() => setConfirmDelete({ kind: "expense", id: e.id, label: e.description })}
-                            className="text-xs px-2.5 py-1 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 flex items-center gap-1"
+                            className="text-xs px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 hover:bg-red-500/20 flex items-center gap-1"
                           >
                             <Trash2 className="w-3 h-3" /> Delete
                           </button>
@@ -519,18 +519,18 @@ const GroupDetail = () => {
       {tab === "settlements" && (
         <div className="glass-card p-4 sm:p-5">
           {data.settlements.length === 0 ? (
-            <p className="text-slate-400 text-sm text-center py-6">No payments recorded yet.</p>
+            <p className="text-neutral-500 text-sm text-center py-6">No payments recorded yet.</p>
           ) : (
             <div className="space-y-2">
               {data.settlements.map((s) => (
                 <div key={s.id} className="glass-inset p-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm text-white">
+                    <p className="text-sm text-ink">
                       <span className="font-semibold">{nameOf(s.from_user)}</span> paid{" "}
                       <span className="font-semibold">{nameOf(s.to_user)}</span>{" "}
-                      <span className="text-emerald-400 font-bold">{money(s.amount)}</span>
+                      <span className="text-emerald-600 font-bold">{money(s.amount)}</span>
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-neutral-500">
                       {new Date(`${s.settled_on}T00:00:00`).toLocaleDateString()} · recorded by {nameOf(s.created_by)}
                       {s.note ? ` · ${s.note}` : ""}
                     </p>
@@ -540,7 +540,7 @@ const GroupDetail = () => {
                       onClick={() =>
                         setConfirmDelete({ kind: "settlement", id: s.id, label: `${money(s.amount)} payment` })
                       }
-                      className="text-xs px-2.5 py-1 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20"
+                      className="text-xs px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 hover:bg-red-500/20"
                     >
                       Remove
                     </button>
@@ -559,8 +559,8 @@ const GroupDetail = () => {
             <ul className="space-y-2">
               {data.members.map((m) => (
                 <li key={m.user_id} className="glass-inset p-3 flex items-center justify-between">
-                  <span className="text-white">{nameOf(m.user_id)}</span>
-                  <span className="text-xs text-slate-400 capitalize">{m.role}</span>
+                  <span className="text-ink">{nameOf(m.user_id)}</span>
+                  <span className="text-xs text-neutral-500 capitalize">{m.role}</span>
                 </li>
               ))}
             </ul>
@@ -580,19 +580,19 @@ const GroupDetail = () => {
                 Send invite
               </Button>
             </form>
-            <p className="text-xs text-slate-400 mb-4">
+            <p className="text-xs text-neutral-500 mb-4">
               They join only after accepting the invitation from their Groups page.
             </p>
             <h4 className="text-sm font-semibold mb-2">Invitations</h4>
             {data.invitations.length === 0 ? (
-              <p className="text-sm text-slate-400">No invitations sent yet.</p>
+              <p className="text-sm text-neutral-500">No invitations sent yet.</p>
             ) : (
               <ul className="space-y-2">
                 {data.invitations.map((inv) => (
                   <li key={inv.id} className="glass-inset p-3 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm text-white truncate">{inv.invitee_email}</p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-sm text-ink truncate">{inv.invitee_email}</p>
+                      <p className="text-xs text-neutral-500">
                         by {nameOf(inv.inviter_id)} · {new Date(inv.created_at).toLocaleDateString()}
                       </p>
                     </div>
@@ -600,10 +600,10 @@ const GroupDetail = () => {
                       <span
                         className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border capitalize ${
                           inv.status === "pending"
-                            ? "bg-amber-500/10 text-amber-300 border-amber-500/30"
+                            ? "bg-amber-500/10 text-yellow-600 border-amber-500/30"
                             : inv.status === "accepted"
-                            ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
-                            : "bg-red-500/10 text-red-300 border-red-500/30"
+                            ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                            : "bg-red-500/10 text-red-600 border-red-500/30"
                         }`}
                       >
                         {inv.status}
@@ -611,7 +611,7 @@ const GroupDetail = () => {
                       {inv.status === "pending" && (inv.inviter_id === me || myRole === "owner") && (
                         <button
                           onClick={() => run(() => cancelInvitation(inv.id), "Invitation cancelled.")}
-                          className="text-xs text-slate-400 hover:text-red-400"
+                          className="text-xs text-neutral-500 hover:text-red-600"
                           disabled={busy}
                         >
                           Cancel
@@ -629,21 +629,21 @@ const GroupDetail = () => {
       {tab === "activity" && (
         <div className="glass-card p-4 sm:p-5">
           {data.activity.length === 0 ? (
-            <p className="text-slate-400 text-sm">No activity yet.</p>
+            <p className="text-neutral-500 text-sm">No activity yet.</p>
           ) : (
             <ul className="space-y-2">
               {data.activity.map((a) => (
-                <li key={a.id} className="text-sm text-slate-300 flex flex-wrap gap-x-2">
-                  <span className="font-semibold text-white">{nameOf(a.actor_id)}</span>
+                <li key={a.id} className="text-sm text-neutral-600 flex flex-wrap gap-x-2">
+                  <span className="font-semibold text-ink">{nameOf(a.actor_id)}</span>
                   <span>{ACTIVITY_LABELS[a.action] ?? a.action}</span>
-                  {a.details?.description && <span className="text-slate-400">“{a.details.description}”</span>}
-                  {a.details?.amount !== undefined && <span className="text-slate-400">{money(Number(a.details.amount))}</span>}
+                  {a.details?.description && <span className="text-neutral-500">“{a.details.description}”</span>}
+                  {a.details?.amount !== undefined && <span className="text-neutral-500">{money(Number(a.details.amount))}</span>}
                   {a.action === "expense_updated" && a.details?.before && (
-                    <span className="text-slate-400">
+                    <span className="text-neutral-500">
                       ({money(Number(a.details.before.amount))} → {money(Number(a.details.after.amount))})
                     </span>
                   )}
-                  <span className="text-xs text-slate-500">{new Date(a.created_at).toLocaleString()}</span>
+                  <span className="text-xs text-neutral-400">{new Date(a.created_at).toLocaleString()}</span>
                 </li>
               ))}
             </ul>
@@ -656,11 +656,11 @@ const GroupDetail = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <form
             onSubmit={submitExpense}
-            className="glass-card p-6 rounded-2xl w-full max-w-lg border border-white/20 space-y-4 my-8"
+            className="glass-card p-6 rounded-2xl w-full max-w-lg border border-black/10 space-y-4 my-8"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">{expenseForm.id ? "Edit expense" : "Add expense"}</h3>
-              <button type="button" onClick={() => setExpenseForm(null)} className="text-slate-400 hover:text-white">
+              <h3 className="text-lg font-bold text-ink">{expenseForm.id ? "Edit expense" : "Add expense"}</h3>
+              <button type="button" onClick={() => setExpenseForm(null)} className="text-neutral-500 hover:text-ink">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -714,7 +714,7 @@ const GroupDetail = () => {
               </div>
             </div>
 
-            <div className="flex rounded-xl bg-black/30 p-1 border border-white/10">
+            <div className="flex rounded-xl bg-black/[0.05] p-1 border border-black/[0.06]">
               {(["equal", "custom"] as const).map((t) => (
                 <button
                   key={t}
@@ -722,8 +722,8 @@ const GroupDetail = () => {
                   onClick={() => setExpenseForm({ ...expenseForm, splitType: t })}
                   className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                     expenseForm.splitType === t
-                      ? "bg-gradient-to-r from-[#ff3c02] to-amber-500 text-white"
-                      : "text-gray-400 hover:text-white"
+                      ? "bg-gradient-to-r from-[#d63d04] to-amber-500 text-white"
+                      : "text-neutral-500 hover:text-ink"
                   }`}
                 >
                   {t === "equal" ? "Split equally" : "Custom amounts"}
@@ -757,7 +757,7 @@ const GroupDetail = () => {
                       <span className="text-sm flex-1">{nameOf(m.user_id)}</span>
                     )}
                     {expenseForm.splitType === "equal" ? (
-                      <span className="text-sm text-slate-300">
+                      <span className="text-sm text-neutral-600">
                         {included ? money(equalPreview[m.user_id] ?? 0) : "—"}
                       </span>
                     ) : (
@@ -780,9 +780,9 @@ const GroupDetail = () => {
             </div>
 
             {expenseFormError ? (
-              <p className="text-xs text-amber-300">{expenseFormError}</p>
+              <p className="text-xs text-yellow-600">{expenseFormError}</p>
             ) : (
-              <p className="text-xs text-emerald-300">Shares add up to {money(formAmountCents / 100)}.</p>
+              <p className="text-xs text-emerald-600">Shares add up to {money(formAmountCents / 100)}.</p>
             )}
 
             <div className="flex justify-end gap-2">
@@ -800,16 +800,16 @@ const GroupDetail = () => {
       {/* Settlement modal */}
       {settlementForm && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <form onSubmit={submitSettlement} className="glass-card p-6 rounded-2xl w-full max-w-md border border-white/20 space-y-4">
+          <form onSubmit={submitSettlement} className="glass-card p-6 rounded-2xl w-full max-w-md border border-black/10 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">Record a payment</h3>
-              <button type="button" onClick={() => setSettlementForm(null)} className="text-slate-400 hover:text-white">
+              <h3 className="text-lg font-bold text-ink">Record a payment</h3>
+              <button type="button" onClick={() => setSettlementForm(null)} className="text-neutral-500 hover:text-ink">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-sm text-slate-300">
-              <span className="font-semibold text-white">{nameOf(settlementForm.from)}</span> paid{" "}
-              <span className="font-semibold text-white">{nameOf(settlementForm.to)}</span>
+            <p className="text-sm text-neutral-600">
+              <span className="font-semibold text-ink">{nameOf(settlementForm.from)}</span> paid{" "}
+              <span className="font-semibold text-ink">{nameOf(settlementForm.to)}</span>
             </p>
             <div>
               <label className="block text-sm font-medium mb-1">Amount ({cur})</label>
@@ -820,7 +820,7 @@ const GroupDetail = () => {
                 className="w-full px-3 py-2"
                 required
               />
-              <p className="text-xs text-slate-400 mt-1">Outstanding: {money(settlementForm.max)}</p>
+              <p className="text-xs text-neutral-500 mt-1">Outstanding: {money(settlementForm.max)}</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -868,10 +868,10 @@ const GroupDetail = () => {
       {confirmDelete && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="glass-card p-6 rounded-2xl w-full max-w-sm border border-red-500/30">
-            <h3 className="text-base font-bold text-white mb-2">
+            <h3 className="text-base font-bold text-ink mb-2">
               {confirmDelete.kind === "expense" ? "Delete expense?" : "Remove payment?"}
             </h3>
-            <p className="text-sm text-slate-300 mb-4">
+            <p className="text-sm text-neutral-600 mb-4">
               “{confirmDelete.label}” will be removed and everyone's balances recalculated. The change is kept in the
               activity log.
             </p>

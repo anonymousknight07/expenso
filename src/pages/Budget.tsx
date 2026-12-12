@@ -760,20 +760,20 @@ const Budget = () => {
     if (month < currentSystemMonth) {
       return {
         label: "Past Month",
-        color: "bg-amber-500/10 text-amber-300 border-amber-500/30",
+        color: "bg-amber-500/10 text-yellow-600 border-amber-500/30",
         isCurrent: false,
       };
     }
     if (month > currentSystemMonth) {
       return {
         label: "Coming Month",
-        color: "bg-purple-500/10 text-purple-300 border-purple-500/30",
+        color: "bg-purple-500/10 text-violet-600 border-purple-500/30",
         isCurrent: false,
       };
     }
     return {
       label: "Current Month",
-      color: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30",
+      color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30",
       isCurrent: true,
     };
   };
@@ -783,14 +783,14 @@ const Budget = () => {
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       {/* Month Navigation Control Bar */}
-      <div className="mb-6 glass-card p-4 flex flex-col sm:flex-row justify-between items-center gap-4 border border-white/10 shadow-lg">
+      <div className="mb-6 glass-card p-4 flex flex-col sm:flex-row justify-between items-center gap-4 border border-black/[0.06] shadow-lg">
         <div className="flex items-center gap-2">
           <div className="p-2 rounded-xl bg-yellow/10 text-yellow">
             <CalendarIcon className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white">Active Budget Period</h2>
-            <p className="text-xs text-gray-400">View and manage budgets for any selected month</p>
+            <h2 className="text-base font-bold text-ink">Active Budget Period</h2>
+            <p className="text-xs text-neutral-500">View and manage budgets for any selected month</p>
           </div>
         </div>
 
@@ -798,7 +798,7 @@ const Budget = () => {
           <div className="flex items-center gap-1">
             <button
               onClick={() => changeMonth(-1)}
-              className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-gray-300 transition-colors"
+              className="p-2 rounded-xl bg-black/[0.035] hover:bg-black/[0.04] border border-black/[0.06] text-neutral-600 transition-colors"
               title="Previous Month"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -810,12 +810,12 @@ const Budget = () => {
               onChange={(e) => {
                 if (e.target.value) setSelectedMonth(e.target.value);
               }}
-              className="px-3 py-1.5 rounded-xl border border-white/10 bg-[#1c1d23] text-white text-sm font-semibold focus:border-yellow"
+              className="px-3 py-1.5 rounded-xl border border-black/[0.06] bg-white text-ink text-sm font-semibold focus:border-yellow"
             />
 
             <button
               onClick={() => changeMonth(1)}
-              className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-gray-300 transition-colors"
+              className="p-2 rounded-xl bg-black/[0.035] hover:bg-black/[0.04] border border-black/[0.06] text-neutral-600 transition-colors"
               title="Next Month"
             >
               <ChevronRight className="w-4 h-4" />
@@ -829,7 +829,7 @@ const Budget = () => {
           {!monthStatus.isCurrent && (
             <button
               onClick={() => setSelectedMonth(currentSystemMonth)}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/10 text-gray-200 border border-white/10 transition-all flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-black/[0.035] hover:bg-black/[0.04] text-neutral-700 border border-black/[0.06] transition-all flex items-center gap-1.5"
               title="Switch to current system month"
             >
               <RotateCcw className="w-3.5 h-3.5 text-yellow" />
@@ -844,7 +844,7 @@ const Budget = () => {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-gray-400">
+              <h1 className="text-3xl font-bold tracking-tight text-ink">
                 Budget Management
               </h1>
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-yellow/10 text-yellow border border-yellow/20 flex items-center gap-1.5 shadow-sm">
@@ -855,7 +855,7 @@ const Budget = () => {
                 {monthStatus.label}
               </span>
             </div>
-            <p className="text-gray-400 text-sm mt-1">
+            <p className="text-neutral-500 text-sm mt-1">
               Plan, monitor, and optimize limits for {formattedSelectedMonthName}
             </p>
           </div>
@@ -866,14 +866,14 @@ const Budget = () => {
                 onClick={() => setShowAlerts(!showAlerts)}
                 className={`relative px-4 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 flex items-center gap-2 border ${
                   alerts.length > 0
-                    ? "bg-red-500/10 border-red-500/30 text-red-400 hover:bg-red-500/20"
-                    : "bg-white/[0.05] border-white/10 text-gray-300 hover:bg-white/10"
+                    ? "bg-red-500/10 border-red-500/30 text-red-600 hover:bg-red-500/20"
+                    : "bg-black/[0.035] border-black/[0.06] text-neutral-600 hover:bg-black/[0.04]"
                 }`}
               >
                 {alerts.length > 0 ? (
-                  <Bell className="w-4 h-4 text-red-400 animate-pulse" />
+                  <Bell className="w-4 h-4 text-red-600 animate-pulse" />
                 ) : (
-                  <BellOff className="w-4 h-4 text-gray-400" />
+                  <BellOff className="w-4 h-4 text-neutral-500" />
                 )}
                 <span>Alerts</span>
                 {alerts.length > 0 && (
@@ -884,10 +884,10 @@ const Budget = () => {
               </button>
 
               {showAlerts && alerts.length > 0 && (
-                <div className="absolute right-0 mt-2 w-72 md:w-96 glass-modal z-50 overflow-hidden shadow-2xl rounded-2xl border border-white/10 animate-fade-in-out">
-                  <div className="p-3.5 bg-white/[0.04] border-b border-white/10 flex justify-between items-center">
+                <div className="absolute right-0 mt-2 w-72 md:w-96 glass-modal z-50 overflow-hidden shadow-2xl rounded-2xl border border-black/[0.06] animate-fade-in-out">
+                  <div className="p-3.5 bg-black/[0.035] border-b border-black/[0.06] flex justify-between items-center">
                     <div className="flex items-center gap-2">
-                      <ShieldAlert className="w-4 h-4 text-red-400" />
+                      <ShieldAlert className="w-4 h-4 text-red-600" />
                       <h3 className="font-semibold text-sm">Budget Alerts</h3>
                     </div>
                     <button
@@ -905,20 +905,20 @@ const Budget = () => {
                       return (
                         <div
                           key={alert.id}
-                          className="p-3 hover:bg-white/[0.03] transition-colors flex justify-between items-start gap-3"
+                          className="p-3 hover:bg-black/[0.035] transition-colors flex justify-between items-start gap-3"
                         >
                           <div>
-                            <p className="font-semibold text-sm text-white flex items-center gap-2">
+                            <p className="font-semibold text-sm text-ink flex items-center gap-2">
                               <span
                                 className="w-2.5 h-2.5 rounded-full inline-block"
                                 style={{
                                   backgroundColor:
-                                    budget.category?.color || "#ff3c02",
+                                    budget.category?.color || "#ea5a0c",
                                 }}
                               />
                               {budget.category?.name || "Category"}
                             </p>
-                            <p className="text-xs text-red-400 font-medium mt-0.5">
+                            <p className="text-xs text-red-600 font-medium mt-0.5">
                               {alert.type === "exceeded"
                                 ? "Budget Exceeded!"
                                 : alert.type === "approaching"
@@ -927,7 +927,7 @@ const Budget = () => {
                                 ? "Total Budgets exceed Monthly Budget!"
                                 : "Budget Alert"}
                             </p>
-                            <p className="text-xs text-gray-400 mt-1">
+                            <p className="text-xs text-neutral-500 mt-1">
                               {currency.symbol}
                               {budget.spent.toFixed(2)} of {currency.symbol}
                               {budget.amount.toFixed(2)}
@@ -935,7 +935,7 @@ const Budget = () => {
                           </div>
                           <button
                             onClick={() => handleAcknowledgeAlert(alert.id)}
-                            className="text-xs px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-gray-300 transition-colors"
+                            className="text-xs px-2 py-1 rounded bg-black/[0.04] hover:bg-black/[0.07] text-neutral-600 transition-colors"
                           >
                             Dismiss
                           </button>
@@ -950,7 +950,7 @@ const Budget = () => {
             <button
               onClick={handleManualRefresh}
               disabled={isRefreshing}
-              className="px-4 py-2.5 rounded-xl font-medium text-sm bg-white/[0.05] border border-white/10 text-gray-300 hover:bg-white/10 transition-all duration-200 flex items-center gap-2 disabled:opacity-50"
+              className="px-4 py-2.5 rounded-xl font-medium text-sm bg-black/[0.035] border border-black/[0.06] text-neutral-600 hover:bg-black/[0.04] transition-all duration-200 flex items-center gap-2 disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-4 h-4 ${isRefreshing ? "animate-spin text-yellow" : ""}`}
@@ -960,17 +960,17 @@ const Budget = () => {
 
             <button
               onClick={exportToExcel}
-              className="px-4 py-2.5 rounded-xl font-medium text-sm bg-white/[0.05] border border-white/10 text-gray-300 hover:bg-white/10 transition-all duration-200 flex items-center gap-2"
+              className="px-4 py-2.5 rounded-xl font-medium text-sm bg-black/[0.035] border border-black/[0.06] text-neutral-600 hover:bg-black/[0.04] transition-all duration-200 flex items-center gap-2"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
               <span className="hidden sm:inline">Export Excel</span>
             </button>
 
             <button
               onClick={exportToPDF}
-              className="px-4 py-2.5 rounded-xl font-medium text-sm bg-white/[0.05] border border-white/10 text-gray-300 hover:bg-white/10 transition-all duration-200 flex items-center gap-2"
+              className="px-4 py-2.5 rounded-xl font-medium text-sm bg-black/[0.035] border border-black/[0.06] text-neutral-600 hover:bg-black/[0.04] transition-all duration-200 flex items-center gap-2"
             >
-              <FilePdf className="w-4 h-4 text-rose-400" />
+              <FilePdf className="w-4 h-4 text-red-600" />
               <span className="hidden sm:inline">Export PDF</span>
             </button>
 
@@ -989,15 +989,15 @@ const Budget = () => {
         </div>
 
         {/* High-Tech Monthly Budget Banner */}
-        <div className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-gradient-to-r from-purple-950/40 via-indigo-950/30 to-slate-900/50 p-6 backdrop-blur-xl shadow-2xl">
-          <div className="absolute -right-12 -top-12 w-56 h-56 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative overflow-hidden rounded-3xl bg-white p-6 shadow-card">
+          <div className="absolute -right-12 -top-12 w-56 h-56 bg-yellow/10 rounded-full blur-3xl pointer-events-none" />
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative z-10">
             <div className="flex-1 space-y-3">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-purple-500/20 text-purple-300">
+                <div className="p-2 rounded-lg bg-purple-500/20 text-violet-600">
                   <Target className="w-5 h-5" />
                 </div>
-                <h2 className="text-lg font-semibold text-purple-200">
+                <h2 className="text-lg font-semibold text-violet-600">
                   Overall Target Cap ({formattedSelectedMonthName})
                 </h2>
               </div>
@@ -1005,30 +1005,30 @@ const Budget = () => {
               {monthlyBudget ? (
                 <div className="space-y-3">
                   <div className="flex items-baseline gap-3">
-                    <span className="text-3xl font-extrabold text-white tracking-tight">
+                    <span className="text-3xl font-extrabold text-ink tracking-tight">
                       {currency.symbol}
                       {monthlyBudget.amount.toFixed(2)}
                     </span>
-                    <span className="text-xs px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-medium">
+                    <span className="text-xs px-2.5 py-1 rounded-full bg-purple-500/20 text-violet-600 border border-purple-500/30 font-medium">
                       Target Limit
                     </span>
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-4 pt-1">
-                    <div className="glass-inset p-3 border-white/5">
-                      <p className="text-xs text-gray-400">Total Allocated Categories</p>
-                      <p className="text-base font-bold text-sky-300 mt-0.5">
+                    <div className="glass-inset p-3 border-black/[0.06]">
+                      <p className="text-xs text-neutral-500">Total Allocated Categories</p>
+                      <p className="text-base font-bold text-sky-600 mt-0.5">
                         {currency.symbol}
                         {calculateTotalBudget().toFixed(2)}
                       </p>
                     </div>
-                    <div className="glass-inset p-3 border-white/5">
-                      <p className="text-xs text-gray-400">Budget Status</p>
+                    <div className="glass-inset p-3 border-black/[0.06]">
+                      <p className="text-xs text-neutral-500">Budget Status</p>
                       <p
                         className={`text-base font-bold mt-0.5 flex items-center gap-1.5 ${
                           calculateTotalBudget() > monthlyBudget.amount
-                            ? "text-rose-400"
-                            : "text-emerald-400"
+                            ? "text-red-600"
+                            : "text-emerald-600"
                         }`}
                       >
                         {calculateTotalBudget() > monthlyBudget.amount ? (
@@ -1053,7 +1053,7 @@ const Budget = () => {
                   </div>
                 </div>
               ) : (
-                <p className="text-gray-400 text-sm">
+                <p className="text-neutral-500 text-sm">
                   No overall monthly budget set for {formattedSelectedMonthName}.
                 </p>
               )}
@@ -1067,16 +1067,16 @@ const Budget = () => {
                       setMonthlyBudgetAmount(monthlyBudget.amount.toString());
                       setIsEditingMonthlyBudget(true);
                     }}
-                    className="px-4 py-2.5 rounded-xl font-medium text-sm bg-white/10 hover:bg-white/20 border border-white/10 text-white transition-all duration-200 flex items-center gap-2"
+                    className="px-4 py-2.5 rounded-xl font-medium text-sm bg-black/[0.04] hover:bg-black/[0.07] border border-black/[0.06] text-ink transition-all duration-200 flex items-center gap-2"
                   >
-                    <Edit2 className="w-4 h-4 text-purple-300" />
+                    <Edit2 className="w-4 h-4 text-violet-600" />
                     Edit Cap
                   </button>
                   <button
                     onClick={handleDeleteMonthlyBudget}
-                    className="px-4 py-2.5 rounded-xl font-medium text-sm bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 transition-all duration-200 flex items-center gap-2"
+                    className="px-4 py-2.5 rounded-xl font-medium text-sm bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-red-600 transition-all duration-200 flex items-center gap-2"
                   >
-                    <Trash2 className="w-4 h-4 text-rose-400" />
+                    <Trash2 className="w-4 h-4 text-red-600" />
                     Remove
                   </button>
                 </>
@@ -1098,39 +1098,39 @@ const Budget = () => {
         <div className="grid md:grid-cols-3 gap-6">
           <div className="glass-card p-6 relative overflow-hidden group hover:border-emerald-500/30 transition-all duration-300">
             <div className="flex justify-between items-start mb-3">
-              <span className="text-sm font-medium text-gray-400">
+              <span className="text-sm font-medium text-neutral-500">
                 Monthly Income
               </span>
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 group-hover:scale-110 transition-transform">
+              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 group-hover:scale-110 transition-transform">
                 <Wallet className="w-5 h-5" />
               </div>
             </div>
-            <div className="text-3xl font-extrabold text-emerald-400 tracking-tight">
+            <div className="text-3xl font-extrabold text-emerald-600 tracking-tight">
               {currency.symbol}
               {effectiveIncome.toFixed(2)}
             </div>
-            <p className="text-xs text-gray-400 mt-2 flex items-center gap-1">
-              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
+            <p className="text-xs text-neutral-500 mt-2 flex items-center gap-1">
+              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-600" />
               In-hand earnings available
             </p>
           </div>
 
           <div className="glass-card p-6 relative overflow-hidden group hover:border-sky-500/30 transition-all duration-300">
             <div className="flex justify-between items-start mb-3">
-              <span className="text-sm font-medium text-gray-400">
+              <span className="text-sm font-medium text-neutral-500">
                 Allocated Budgets ({selectedMonth})
               </span>
-              <div className="p-2.5 rounded-xl bg-sky-500/10 text-sky-400 group-hover:scale-110 transition-transform">
+              <div className="p-2.5 rounded-xl bg-sky-500/10 text-sky-600 group-hover:scale-110 transition-transform">
                 <PieChart className="w-5 h-5" />
               </div>
             </div>
-            <div className="text-3xl font-extrabold text-sky-400 tracking-tight">
+            <div className="text-3xl font-extrabold text-sky-600 tracking-tight">
               {currency.symbol}
               {calculateTotalBudget().toFixed(2)}
             </div>
-            <p className="text-xs text-gray-400 mt-2 flex items-center justify-between">
+            <p className="text-xs text-neutral-500 mt-2 flex items-center justify-between">
               <span>Spent so far:</span>
-              <span className="font-semibold text-gray-200">
+              <span className="font-semibold text-neutral-700">
                 {currency.symbol}
                 {calculateTotalSpent().toFixed(2)}
               </span>
@@ -1139,14 +1139,14 @@ const Budget = () => {
 
           <div className="glass-card p-6 relative overflow-hidden group hover:border-purple-500/30 transition-all duration-300">
             <div className="flex justify-between items-start mb-3">
-              <span className="text-sm font-medium text-gray-400">
+              <span className="text-sm font-medium text-neutral-500">
                 Unallocated Savings
               </span>
               <div
                 className={`p-2.5 rounded-xl ${
                   calculateSavings() >= 0
-                    ? "bg-purple-500/10 text-purple-400"
-                    : "bg-rose-500/10 text-rose-400"
+                    ? "bg-purple-500/10 text-violet-600"
+                    : "bg-rose-500/10 text-red-600"
                 } group-hover:scale-110 transition-transform`}
               >
                 <PiggyBank className="w-5 h-5" />
@@ -1154,13 +1154,13 @@ const Budget = () => {
             </div>
             <div
               className={`text-3xl font-extrabold tracking-tight ${
-                calculateSavings() >= 0 ? "text-purple-300" : "text-rose-400"
+                calculateSavings() >= 0 ? "text-violet-600" : "text-red-600"
               }`}
             >
               {currency.symbol}
               {calculateSavings().toFixed(2)}
             </div>
-            <p className="text-xs text-gray-400 mt-2">
+            <p className="text-xs text-neutral-500 mt-2">
               {calculateSavings() >= 0
                 ? "Remaining after budget allocation"
                 : "Category budgets exceed income"}
@@ -1172,10 +1172,10 @@ const Budget = () => {
       {/* Modals */}
       {(isSettingMonthlyBudget || isEditingMonthlyBudget) && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-fade-in-out">
-          <div className="glass-modal p-6 w-full max-w-md border border-white/10 shadow-2xl">
+          <div className="glass-modal p-6 w-full max-w-md border border-black/[0.06] shadow-2xl">
             <div className="flex justify-between items-center mb-5">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <Target className="w-5 h-5 text-purple-400" />
+              <h2 className="text-xl font-bold text-ink flex items-center gap-2">
+                <Target className="w-5 h-5 text-violet-600" />
                 {isEditingMonthlyBudget
                   ? `Edit Monthly Cap (${selectedMonth})`
                   : `Set Monthly Cap (${selectedMonth})`}
@@ -1186,7 +1186,7 @@ const Budget = () => {
                   setIsEditingMonthlyBudget(false);
                   setMonthlyBudgetAmount("");
                 }}
-                className="text-gray-400 hover:text-white transition-colors"
+                className="text-neutral-500 hover:text-ink transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1201,7 +1201,7 @@ const Budget = () => {
               className="space-y-4"
             >
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-gray-300">
+                <label className="block text-sm font-medium mb-1.5 text-neutral-600">
                   Monthly Target Cap ({currency.symbol})
                 </label>
                 <input
@@ -1209,11 +1209,11 @@ const Budget = () => {
                   step="0.01"
                   value={monthlyBudgetAmount}
                   onChange={(e) => setMonthlyBudgetAmount(e.target.value)}
-                  className="w-full px-4 py-2.5 border rounded-xl bg-white/[0.06] border-white/10 focus:border-purple-400 text-white text-base"
+                  className="w-full px-4 py-2.5 border rounded-xl bg-black/[0.035] border-black/[0.06] focus:border-purple-400 text-ink text-base"
                   placeholder="e.g. 50000"
                   required
                 />
-                <p className="text-xs text-gray-400 mt-1.5">
+                <p className="text-xs text-neutral-500 mt-1.5">
                   Applies to {formattedSelectedMonthName} across all categories.
                 </p>
               </div>
@@ -1240,15 +1240,15 @@ const Budget = () => {
 
       {isAddingBudget && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-fade-in-out">
-          <div className="glass-modal p-6 w-full max-w-md border border-white/10 shadow-2xl">
+          <div className="glass-modal p-6 w-full max-w-md border border-black/[0.06] shadow-2xl">
             <div className="flex justify-between items-center mb-5">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+              <h2 className="text-xl font-bold text-ink flex items-center gap-2">
                 <Plus className="w-5 h-5 text-yellow" />
                 Add Category Budget
               </h2>
               <button
                 onClick={() => setIsAddingBudget(false)}
-                className="text-gray-400 hover:text-white transition-colors"
+                className="text-neutral-500 hover:text-ink transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1256,7 +1256,7 @@ const Budget = () => {
 
             <form onSubmit={handleAddBudget} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-gray-300">
+                <label className="block text-sm font-medium mb-1.5 text-neutral-600">
                   Category
                 </label>
                 <select
@@ -1264,7 +1264,7 @@ const Budget = () => {
                   onChange={(e) =>
                     setNewBudget({ ...newBudget, category_id: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[#1c1d23] text-white focus:border-yellow"
+                  className="w-full px-4 py-2.5 rounded-xl border border-black/[0.06] bg-white text-ink focus:border-yellow"
                   required
                 >
                   <option value="">Select a category</option>
@@ -1277,7 +1277,7 @@ const Budget = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-gray-300">
+                <label className="block text-sm font-medium mb-1.5 text-neutral-600">
                   Budget Amount ({currency.symbol})
                 </label>
                 <input
@@ -1288,13 +1288,13 @@ const Budget = () => {
                     setNewBudget({ ...newBudget, amount: e.target.value })
                   }
                   placeholder="0.00"
-                  className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.06] text-white"
+                  className="w-full px-4 py-2.5 rounded-xl border border-black/[0.06] bg-black/[0.035] text-ink"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-gray-300">
+                <label className="block text-sm font-medium mb-1.5 text-neutral-600">
                   Target Month
                 </label>
                 <input
@@ -1303,13 +1303,13 @@ const Budget = () => {
                   onChange={(e) =>
                     setNewBudget({ ...newBudget, month: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.06] text-white"
+                  className="w-full px-4 py-2.5 rounded-xl border border-black/[0.06] bg-black/[0.035] text-ink"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-gray-300">
+                <label className="block text-sm font-medium mb-1.5 text-neutral-600">
                   Alert Warning Threshold ({Math.round(newBudget.notification_threshold * 100)}%)
                 </label>
                 <input
@@ -1324,9 +1324,9 @@ const Budget = () => {
                       notification_threshold: parseInt(e.target.value) / 100,
                     })
                   }
-                  className="w-full h-2 bg-white/20 rounded-lg appearance-none cursor-pointer accent-yellow"
+                  className="w-full h-2 bg-black/[0.07] rounded-lg appearance-none cursor-pointer accent-yellow"
                 />
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-neutral-500 mt-1">
                   Trigger warning alert when spent reaches {Math.round(newBudget.notification_threshold * 100)}% of limit.
                 </p>
               </div>
@@ -1350,7 +1350,7 @@ const Budget = () => {
       {/* Category Budgets Cards Section */}
       <div className="mt-8 space-y-4">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+          <h2 className="text-xl font-bold text-ink flex items-center gap-2">
             <PieChart className="w-5 h-5 text-yellow" />
             Category Budgets for {formattedSelectedMonthName} ({budgets.length})
           </h2>
@@ -1365,12 +1365,12 @@ const Budget = () => {
               percentSpent >= budget.notification_threshold * 100 && !isExceeded;
             const remaining = Math.max(budget.amount - budget.spent, 0);
 
-            const categoryColor = budget.category?.color || "#ff3c02";
+            const categoryColor = budget.category?.color || "#ea5a0c";
 
             return (
               <div
                 key={budget.id}
-                className="glass-card p-5 relative group overflow-hidden border border-white/10 hover:border-white/20 transition-all duration-300 hover:shadow-2xl"
+                className="glass-card p-5 relative group overflow-hidden border border-black/[0.06] hover:border-black/10 transition-all duration-300 hover:shadow-2xl"
               >
                 <div
                   className="absolute -right-8 -bottom-8 w-32 h-32 rounded-full blur-3xl opacity-20 pointer-events-none transition-opacity group-hover:opacity-40"
@@ -1381,36 +1381,36 @@ const Budget = () => {
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <span
-                        className="w-4 h-4 rounded-full border border-white/30 shadow-md"
+                        className="w-4 h-4 rounded-full border border-black/10 shadow-md"
                         style={{ backgroundColor: categoryColor }}
                       />
-                      <h3 className="text-lg font-bold text-white tracking-tight">
+                      <h3 className="text-lg font-bold text-ink tracking-tight">
                         {budget.category?.name || "Category"}
                       </h3>
                     </div>
 
                     <div className="flex items-center gap-2">
                       {isExceeded && (
-                        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-red-600 border border-rose-500/40 flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3" />
                           Exceeded
                         </span>
                       )}
                       {isApproaching && (
-                        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-yellow-600 border border-amber-500/40 flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3" />
                           Near Limit
                         </span>
                       )}
                       {!isExceeded && !isApproaching && (
-                        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-600 border border-emerald-500/30">
                           On Track
                         </span>
                       )}
 
                       <button
                         onClick={() => handleDeleteBudget(budget.id)}
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors ml-1"
+                        className="p-1.5 rounded-lg text-neutral-500 hover:text-red-600 hover:bg-rose-500/10 transition-colors ml-1"
                         title="Delete Budget"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1420,10 +1420,10 @@ const Budget = () => {
 
                   <div className="flex justify-between items-baseline mb-2">
                     <div>
-                      <span className="text-xs text-gray-400">Spent: </span>
+                      <span className="text-xs text-neutral-500">Spent: </span>
                       <span
                         className={`text-lg font-extrabold ${
-                          isExceeded ? "text-rose-400" : "text-white"
+                          isExceeded ? "text-red-600" : "text-ink"
                         }`}
                       >
                         {currency.symbol}
@@ -1431,15 +1431,15 @@ const Budget = () => {
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="text-xs text-gray-400">Budget: </span>
-                      <span className="text-lg font-bold text-gray-200">
+                      <span className="text-xs text-neutral-500">Budget: </span>
+                      <span className="text-lg font-bold text-neutral-700">
                         {currency.symbol}
                         {budget.amount.toFixed(2)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="w-full bg-white/10 rounded-full h-3 mb-3 overflow-hidden p-0.5 border border-white/5">
+                  <div className="w-full bg-black/[0.04] rounded-full h-3 mb-3 overflow-hidden p-0.5 border border-black/[0.06]">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
                         isExceeded
@@ -1454,24 +1454,24 @@ const Budget = () => {
                     />
                   </div>
 
-                  <div className="flex justify-between items-center text-xs text-gray-400">
+                  <div className="flex justify-between items-center text-xs text-neutral-500">
                     <span>
                       {isExceeded ? (
-                        <strong className="text-rose-400">
+                        <strong className="text-red-600">
                           Over budget by {currency.symbol}
                           {(budget.spent - budget.amount).toFixed(2)}
                         </strong>
                       ) : (
                         <span>
                           Remaining:{" "}
-                          <strong className="text-emerald-400">
+                          <strong className="text-emerald-600">
                             {currency.symbol}
                             {remaining.toFixed(2)}
                           </strong>
                         </span>
                       )}
                     </span>
-                    <span className="font-semibold text-gray-300 bg-white/[0.06] px-2 py-0.5 rounded-md border border-white/5">
+                    <span className="font-semibold text-neutral-600 bg-black/[0.035] px-2 py-0.5 rounded-md border border-black/[0.06]">
                       {percentSpent.toFixed(1)}% Used
                     </span>
                   </div>
@@ -1482,14 +1482,14 @@ const Budget = () => {
         </div>
 
         {budgets.length === 0 && (
-          <div className="glass-card p-12 text-center border border-dashed border-white/20 rounded-2xl">
+          <div className="glass-card p-12 text-center border border-dashed border-black/10 rounded-2xl">
             <div className="w-16 h-16 rounded-2xl bg-yellow/10 text-yellow flex items-center justify-center mx-auto mb-4 border border-yellow/20">
               <PieChart className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-1">
+            <h3 className="text-xl font-bold text-ink mb-1">
               No Budgets Set for {formattedSelectedMonthName}
             </h3>
-            <p className="text-gray-400 text-sm max-w-md mx-auto mb-6">
+            <p className="text-neutral-500 text-sm max-w-md mx-auto mb-6">
               Establish category spending limits to track progress for {formattedSelectedMonthName}.
             </p>
             <Button

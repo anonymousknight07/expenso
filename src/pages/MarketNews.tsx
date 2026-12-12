@@ -129,7 +129,7 @@ const MarketNews = () => {
   return (
     <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8 max-w-full overflow-x-hidden">
       {error && (
-        <div className="bg-red-500/10 text-red-300 p-3 rounded-lg mb-4 flex items-center">
+        <div className="bg-red-500/10 text-red-600 p-3 rounded-lg mb-4 flex items-center">
           <AlertTriangle className="w-5 h-5 mr-2 flex-shrink-0" />
           <span>{error}</span>
         </div>
@@ -145,7 +145,7 @@ const MarketNews = () => {
             <button
               onClick={fetchNews}
               disabled={loading}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/15 transition-colors disabled:opacity-50"
+              className="p-1.5 rounded-lg bg-black/[0.04] hover:bg-black/[0.07] transition-colors disabled:opacity-50"
               title="Refresh news"
             >
               <RefreshCw
@@ -154,7 +154,7 @@ const MarketNews = () => {
             </button>
           </div>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-3 h-3 sm:w-4 sm:h-4" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 w-3 h-3 sm:w-4 sm:h-4" />
             <input
               type="text"
               placeholder="Search news..."
@@ -172,17 +172,17 @@ const MarketNews = () => {
                 key={i}
                 className="animate-pulse border rounded-lg overflow-hidden"
               >
-                <div className="h-32 sm:h-48 bg-white/15" />
+                <div className="h-32 sm:h-48 bg-black/[0.07]" />
                 <div className="p-3 sm:p-4 space-y-2">
-                  <div className="h-4 bg-white/15 rounded w-3/4" />
-                  <div className="h-3 bg-white/15 rounded" />
-                  <div className="h-3 bg-white/15 rounded w-5/6" />
+                  <div className="h-4 bg-black/[0.07] rounded w-3/4" />
+                  <div className="h-3 bg-black/[0.07] rounded" />
+                  <div className="h-3 bg-black/[0.07] rounded w-5/6" />
                 </div>
               </div>
             ))}
           </div>
         ) : news.length === 0 ? (
-          <div className="text-center py-10 text-gray-400">
+          <div className="text-center py-10 text-neutral-500">
             <Clock className="w-12 h-12 mx-auto mb-4 opacity-50" />
             <p className="text-sm sm:text-base">
               No market news available at the moment
@@ -209,10 +209,10 @@ const MarketNews = () => {
                   <h3 className="font-semibold mb-2 line-clamp-2 text-sm sm:text-base">
                     {article.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-gray-300 mb-3 line-clamp-3">
+                  <p className="text-xs sm:text-sm text-neutral-600 mb-3 line-clamp-3">
                     {article.description}
                   </p>
-                  <div className="flex items-center justify-between text-xs text-gray-400 mb-3">
+                  <div className="flex items-center justify-between text-xs text-neutral-500 mb-3">
                     <span className="truncate flex-1 mr-2">
                       {article.source}
                     </span>
@@ -224,7 +224,7 @@ const MarketNews = () => {
                     href={article.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-yellow hover:text-yellow-600 text-xs sm:text-sm"
+                    className="inline-flex items-center gap-1 text-yellow hover:text-yellow-700 text-xs sm:text-sm"
                   >
                     Read more <ExternalLink className="w-3 h-3" />
                   </a>

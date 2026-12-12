@@ -70,9 +70,9 @@ ChartJS.register(
   ArcElement
 );
 
-// Dark-theme chart defaults
-ChartJS.defaults.color = "#b3b3b3";
-ChartJS.defaults.borderColor = "rgba(255, 255, 255, 0.08)";
+// Light-theme chart defaults
+ChartJS.defaults.color = "#737373";
+ChartJS.defaults.borderColor = "rgba(17, 17, 17, 0.06)";
 
 // One quote per day — indexed by day of year so it rotates daily
 const SAVING_QUOTES: { text: string; author: string }[] = [
@@ -243,7 +243,7 @@ const Dashboard = () => {
   const [userMood, setUserMood] = useState<string | null>(null);
   const [showMoodModal, setShowMoodModal] = useState(false);
   const [moodStats, setMoodStats] = useState<any[]>([]);
-  const [equippedFrameClass, setEquippedFrameClass] = useState("border-2 border-white/20");
+  const [equippedFrameClass, setEquippedFrameClass] = useState("border-2 border-black/10");
   const [equippedTitle, setEquippedTitle] = useState<string | null>(null);
 
 
@@ -349,7 +349,7 @@ const Dashboard = () => {
       label: "Happy",
       emoji: "😊",
       icon: Smile,
-      color: "bg-emerald-500/15 text-emerald-300",
+      color: "bg-emerald-500/15 text-emerald-600",
     },
     {
       id: "neutral",
@@ -363,46 +363,46 @@ const Dashboard = () => {
       label: "Sad",
       emoji: "😢",
       icon: Frown,
-      color: "bg-sky-500/15 text-sky-300",
+      color: "bg-sky-500/15 text-sky-600",
     },
     {
       id: "stressed",
       label: "Stressed",
       emoji: "😰",
-      color: "bg-red-500/15 text-red-300",
+      color: "bg-red-500/15 text-red-600",
     },
     {
       id: "excited",
       label: "Excited",
       emoji: "🤩",
-      color: "bg-purple-500/15 text-purple-300",
+      color: "bg-purple-500/15 text-violet-600",
     },
     {
       id: "tired",
       label: "Tired",
       emoji: "😴",
-      color: "bg-white/10 text-gray-100",
+      color: "bg-black/[0.04] text-neutral-700",
     },
     {
       id: "Motivated",
       label: "Motivated",
       emoji: "💪",
       icon: Star,
-      color: "bg-red-500/15 text-red-300",
+      color: "bg-red-500/15 text-red-600",
     },
     {
       id: "Grateful",
       label: "Grateful",
       emoji: "🙏",
       icon: Heart,
-      color: "bg-pink-500/15 text-pink-300",
+      color: "bg-pink-500/15 text-violet-600",
     },
     {
       id: "Energetic",
       label: "Energetic",
       emoji: "⚡",
       icon: Coffee,
-      color: "bg-black-100 text-white-800",
+      color: "bg-black-100 text-ink-800",
     },
   ];
 
@@ -1054,13 +1054,13 @@ useEffect(() => {
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-bold text-white text-base sm:text-lg">Pay Cycle Ending Soon!</h3>
+                <h3 className="font-bold text-ink text-base sm:text-lg">Pay Cycle Ending Soon!</h3>
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-yellow/20 text-yellow font-bold border border-yellow/30">
                   {daysRemainingInCycle === 0 ? "Ends Today" : `${daysRemainingInCycle} day${daysRemainingInCycle === 1 ? "" : "s"} left`}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-gray-300 mt-1">
-                Your active pay cycle (<span className="font-semibold text-yellow-300">{currentActiveRange.label}</span>) is ending. Create your monthly spending report to view detailed financial insights!
+              <p className="text-xs sm:text-sm text-neutral-600 mt-1">
+                Your active pay cycle (<span className="font-semibold text-yellow-600">{currentActiveRange.label}</span>) is ending. Create your monthly spending report to view detailed financial insights!
               </p>
             </div>
           </div>
@@ -1110,9 +1110,9 @@ useEffect(() => {
 
       {/* Hero: greeting + daily savings quote */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <div className="glass-card p-6 lg:col-span-2">
+        <div className="hero-gradient p-6 sm:p-8 lg:col-span-2">
           <div className="flex flex-col sm:flex-row items-center gap-6">
-            <div className="relative flex-shrink-0">
+            <div className="relative flex-shrink-0 relative z-10">
               {profile?.avatar_url ? (
                 <img
                   src={profile.avatar_url}
@@ -1128,7 +1128,7 @@ useEffect(() => {
                   className={`w-24 h-24 rounded-full flex items-center justify-center cursor-pointer transition-all ${equippedFrameClass}`}
                   onClick={() => setShowAvatarModal(true)}
                 >
-                  <Camera className="w-8 h-8 text-gray-400" />
+                  <Camera className="w-8 h-8 text-white/70" />
                 </div>
               )}
 
@@ -1140,83 +1140,83 @@ useEffect(() => {
               </button>
             </div>
 
-            <div className="flex-1 text-center sm:text-left">
-              <p className="text-sm text-gray-400">
+            <div className="flex-1 text-center sm:text-left relative z-10">
+              <p className="text-sm text-white/75">
                 {new Date().toLocaleDateString(undefined, {
                   weekday: "long",
                   day: "numeric",
                   month: "long",
                 })}
               </p>
-              <h1 className="text-2xl md:text-3xl font-bold mt-0.5">
+              <h1 className="text-3xl md:text-4xl font-semibold mt-1 text-white">
                 {greeting}, {profile?.first_name || "there"}!
               </h1>
               <div className="mt-3 flex flex-wrap items-center gap-3 justify-center sm:justify-start">
-                <span className="glass-chip px-3 py-1 text-xs font-semibold text-yellow-300">
+                <span className="rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs font-semibold text-white">
                   Level {profile?.level || 1}
                 </span>
                 {equippedTitle && (
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-yellow/20 text-yellow border border-yellow/40 flex items-center gap-1 shadow-sm">
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-white text-ink flex items-center gap-1 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5" />
                     {equippedTitle}
                   </span>
                 )}
-                <div className="w-40 h-2 bg-white/15 rounded-full overflow-hidden">
+                <div className="w-40 h-2 bg-white/25 rounded-full overflow-hidden">
                   <div
-                    className="h-full accent-gradient rounded-full transition-all"
+                    className="h-full bg-white rounded-full transition-all"
                     style={{ width: `${((profile?.xp || 0) % 150) / 150 * 100}%` }}
                   ></div>
                 </div>
-                <span className="text-xs text-gray-400">{profile?.xp || 0} XP</span>
+                <span className="text-xs text-white/75">{profile?.xp || 0} XP</span>
               </div>
               {profile?.occupation && (
-                <p className="text-sm text-gray-300 mt-2">{profile.occupation}</p>
+                <p className="text-sm text-white/80 mt-2">{profile.occupation}</p>
               )}
             </div>
           </div>
         </div>
 
         {/* Daily Savings Quote */}
-        <div className="glass-card p-6 border-yellow/20 flex flex-col justify-between">
-          <p className="text-xs font-semibold uppercase tracking-wider text-yellow-300 mb-2">
+        <div className="glass-card p-6 flex flex-col justify-between">
+          <p className="text-xs font-semibold uppercase tracking-wider text-yellow-600 mb-2">
             Thought for today
           </p>
-          <p className="text-lg font-medium leading-snug text-white">
+          <p className="text-lg font-medium leading-snug text-ink">
             “{quoteOfTheDay.text}”
           </p>
-          <p className="text-sm text-gray-400 mt-3">— {quoteOfTheDay.author}</p>
+          <p className="text-sm text-neutral-500 mt-3">— {quoteOfTheDay.author}</p>
         </div>
       </div>
 
       {/* Penny AI Assistant Spotlight */}
-      <div className="glass-card p-6 mb-8 border border-white/10 hover:border-yellow/30 transition-all bg-gradient-to-r from-white/[0.04] to-yellow/[0.02]">
+      <div className="glass-card p-6 mb-8">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#ff3c02] to-amber-500 flex items-center justify-center text-white text-2xl shadow-lg shadow-[#ff3c02]/20">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#d63d04] to-amber-500 flex items-center justify-center text-white text-2xl shadow-lg shadow-[#ea5a0c]/20">
               💬
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-bold text-white">Penny AI Finance Assistant</h3>
-                <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                <h3 className="text-lg font-bold text-ink">Penny AI Finance Assistant</h3>
+                <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 border border-emerald-500/30">
                   Active
                 </span>
               </div>
-              <p className="text-xs text-gray-300 mt-0.5">
+              <p className="text-xs text-neutral-600 mt-0.5">
                 Record expenses, income, and get instant financial insights through natural conversation.
               </p>
             </div>
           </div>
           <Link
             to="/assistant"
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#ff3c02] to-amber-500 text-white font-medium text-sm hover:opacity-90 shadow-lg shadow-[#ff3c02]/20 transition-all whitespace-nowrap"
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d63d04] to-amber-500 text-white font-medium text-sm hover:opacity-90 shadow-lg shadow-[#ea5a0c]/20 transition-all whitespace-nowrap"
           >
             Chat with Penny &rarr;
           </Link>
         </div>
 
-        <div className="mt-4 pt-4 border-t border-white/5 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-gray-400 font-medium mr-1">Try saying:</span>
+        <div className="mt-4 pt-4 border-t border-black/[0.06] flex flex-wrap items-center gap-2">
+          <span className="text-xs text-neutral-500 font-medium mr-1">Try saying:</span>
           {[
             "I spent ₹450 on dinner yesterday",
             "I got my salary today",
@@ -1226,7 +1226,7 @@ useEffect(() => {
             <Link
               key={idx}
               to={`/assistant?q=${encodeURIComponent(prompt)}`}
-              className="text-xs px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 hover:border-yellow/40 transition-colors"
+              className="text-xs px-3 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.04] text-neutral-600 border border-black/[0.06] hover:border-yellow/40 transition-colors"
             >
               "{prompt}"
             </Link>
@@ -1259,7 +1259,7 @@ useEffect(() => {
                 <div
                   className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl ${
                     moodOptions.find((m) => m.id === userMood)?.color ||
-                    "bg-white/15"
+                    "bg-black/[0.07]"
                   }`}
                 >
                   {moodOptions.find((m) => m.id === userMood)?.emoji}
@@ -1268,12 +1268,12 @@ useEffect(() => {
                   <p className="font-medium">
                     {moodOptions.find((m) => m.id === userMood)?.label}
                   </p>
-                  <p className="text-sm text-gray-400">Logged today</p>
+                  <p className="text-sm text-neutral-500">Logged today</p>
                 </div>
               </div>
             ) : (
               <div className="text-center py-4">
-                <p className="text-gray-400 mb-2">No mood logged today</p>
+                <p className="text-neutral-500 mb-2">No mood logged today</p>
                 <Button
                   onClick={() => setShowMoodModal(true)}
                   variant="primary"
@@ -1300,21 +1300,21 @@ useEffect(() => {
                       </span>
                     </div>
                     <div className="flex-1 ml-2">
-                      <div className="w-full bg-white/15 rounded-full h-2">
+                      <div className="w-full bg-black/[0.07] rounded-full h-2">
                         <div
                           className="h-2 rounded-full bg-blue-500"
                           style={{ width: `${stat.percentage}%` }}
                         ></div>
                       </div>
                     </div>
-                    <div className="w-10 text-right text-sm text-gray-400">
+                    <div className="w-10 text-right text-sm text-neutral-500">
                       {stat.count}
                     </div>
                   </div>
                 ))}
 
               {moodStats.filter((s) => s.count > 0).length === 0 && (
-                <p className="text-gray-400 text-center py-2">
+                <p className="text-neutral-500 text-center py-2">
                   No mood data available
                 </p>
               )}
@@ -1335,16 +1335,16 @@ useEffect(() => {
                 className={`p-4 rounded-lg border text-center transition-all ${
                   achieved
                     ? "bg-yellow/10 border-yellow/40 text-yellow shadow-md shadow-yellow/5"
-                    : "bg-white/5 border-white/10 opacity-70"
+                    : "bg-black/[0.04] border-black/[0.06] opacity-70"
                 }`}
               >
                 {achieved ? (
                   <IconComponent className="w-8 h-8 mx-auto mb-2 text-yellow" />
                 ) : (
-                  <Lock className="w-8 h-8 mx-auto mb-2 text-gray-500" />
+                  <Lock className="w-8 h-8 mx-auto mb-2 text-neutral-400" />
                 )}
-                <h3 className="font-semibold text-xs truncate text-white">{badge.title}</h3>
-                <p className="text-[10px] text-gray-400 mt-1 line-clamp-2 leading-tight">
+                <h3 className="font-semibold text-xs truncate text-ink">{badge.title}</h3>
+                <p className="text-[10px] text-neutral-500 mt-1 line-clamp-2 leading-tight">
                   {badge.description}
                 </p>
                 {achieved && (
@@ -1354,7 +1354,7 @@ useEffect(() => {
                         achievements.find((a) => a.badge_id === badge.id)!
                       )
                     }
-                    className="mt-2 mx-auto text-[10px] text-yellow hover:text-yellow-600 flex items-center justify-center gap-1 font-semibold"
+                    className="mt-2 mx-auto text-[10px] text-yellow hover:text-yellow-700 flex items-center justify-center gap-1 font-semibold"
                   >
                     <Share2 className="w-2.5 h-2.5" />
                     Share
@@ -1369,37 +1369,37 @@ useEffect(() => {
       {/* Cycle Preference & Range Selector Bar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 glass-card p-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-blue-500/15 text-sky-600 flex items-center justify-center">
             <Calendar className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-white">Period Overview</h2>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/10 text-gray-300 border border-white/10 uppercase tracking-wider">
+              <h2 className="text-lg font-bold text-ink">Period Overview</h2>
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-black/[0.04] text-neutral-600 border border-black/[0.06] uppercase tracking-wider">
                 {payCycleType === 'salary' ? `Payday (${salaryDay}th)` : 'Calendar Month'}
               </span>
             </div>
-            <p className="text-xs text-gray-400">
-              Showing stats for: <span className="text-yellow-300 font-medium">{selectedMonth === 'all' ? 'All Time' : getPayCycleRange(selectedMonth).label}</span>
+            <p className="text-xs text-neutral-500">
+              Showing stats for: <span className="text-yellow-600 font-medium">{selectedMonth === 'all' ? 'All Time' : getPayCycleRange(selectedMonth).label}</span>
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-          <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10">
+          <div className="flex items-center gap-1 bg-black/[0.04] p-1 rounded-xl border border-black/[0.06]">
             <button
               onClick={() => changeMonth(-1)}
-              className="p-1.5 rounded-lg hover:bg-white/10 text-gray-300 hover:text-white transition-colors"
+              className="p-1.5 rounded-lg hover:bg-black/[0.04] text-neutral-600 hover:text-ink transition-colors"
               title="Previous cycle"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="px-3 text-xs font-semibold text-white min-w-[100px] text-center truncate">
+            <span className="px-3 text-xs font-semibold text-ink min-w-[100px] text-center truncate">
               {selectedMonth === 'all' ? 'All Time' : getPayCycleRange(selectedMonth).shortLabel}
             </span>
             <button
               onClick={() => changeMonth(1)}
-              className="p-1.5 rounded-lg hover:bg-white/10 text-gray-300 hover:text-white transition-colors"
+              className="p-1.5 rounded-lg hover:bg-black/[0.04] text-neutral-600 hover:text-ink transition-colors"
               title="Next cycle"
             >
               <ChevronRight className="w-4 h-4" />
@@ -1411,7 +1411,7 @@ useEffect(() => {
             className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
               selectedMonth === 'all'
                 ? 'bg-yellow/20 text-yellow border-yellow/40'
-                : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
+                : 'bg-black/[0.04] text-neutral-600 border-black/[0.06] hover:bg-black/[0.04]'
             }`}
           >
             {selectedMonth === 'all' ? 'Current Cycle' : 'All Time'}
@@ -1420,11 +1420,11 @@ useEffect(() => {
       </div>
 
       {periodError && (
-        <div className="mb-4 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-sm text-red-300 flex items-center justify-between gap-3">
+        <div className="mb-4 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-sm text-red-600 flex items-center justify-between gap-3">
           <span>{periodError}</span>
           <button
             onClick={() => fetchFinancialData(selectedMonth)}
-            className="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white"
+            className="px-3 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.07] text-xs font-semibold text-ink"
           >
             Retry
           </button>
@@ -1436,14 +1436,14 @@ useEffect(() => {
         <div className="glass-card p-5">
           <div className="flex items-center gap-3 mb-3">
             <span className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-emerald-400" />
+              <TrendingUp className="w-5 h-5 text-emerald-600" />
             </span>
-            <h2 className="text-sm font-medium text-gray-300">Income</h2>
+            <h2 className="text-sm font-medium text-neutral-600">Income</h2>
           </div>
-          <p className="text-2xl md:text-3xl font-bold text-white">
+          <p className="text-2xl md:text-3xl font-bold text-ink">
             {isLoadingPeriod ? '…' : `${currency.symbol}${totalIncome.toFixed(2)}`}
           </p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-neutral-500 mt-1">
             {selectedMonth === 'all' ? 'all time' : getPayCycleRange(selectedMonth).label}
           </p>
         </div>
@@ -1451,14 +1451,14 @@ useEffect(() => {
         <div className="glass-card p-5">
           <div className="flex items-center gap-3 mb-3">
             <span className="w-10 h-10 rounded-xl bg-red-500/15 flex items-center justify-center">
-              <TrendingDown className="w-5 h-5 text-red-400" />
+              <TrendingDown className="w-5 h-5 text-red-600" />
             </span>
-            <h2 className="text-sm font-medium text-gray-300">Expenses</h2>
+            <h2 className="text-sm font-medium text-neutral-600">Expenses</h2>
           </div>
-          <p className="text-2xl md:text-3xl font-bold text-white">
+          <p className="text-2xl md:text-3xl font-bold text-ink">
             {isLoadingPeriod ? '…' : `${currency.symbol}${totalExpenses.toFixed(2)}`}
           </p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-neutral-500 mt-1">
             {totalIncome > 0
               ? `${Math.min(999, Math.round((totalExpenses / totalIncome) * 100))}% of income`
               : selectedMonth === 'all' ? 'all time' : 'selected period'}
@@ -1468,39 +1468,39 @@ useEffect(() => {
         <div className="glass-card p-5">
           <div className="flex items-center gap-3 mb-3">
             <span className="w-10 h-10 rounded-xl bg-sky-500/15 flex items-center justify-center">
-              <Wallet className="w-5 h-5 text-sky-400" />
+              <Wallet className="w-5 h-5 text-sky-600" />
             </span>
-            <h2 className="text-sm font-medium text-gray-300">Balance</h2>
+            <h2 className="text-sm font-medium text-neutral-600">Balance</h2>
           </div>
           <p
             className={`text-2xl md:text-3xl font-bold ${
-              balance >= 0 ? "text-white" : "text-red-400"
+              balance >= 0 ? "text-ink" : "text-red-600"
             }`}
           >
             {isLoadingPeriod ? '…' : `${currency.symbol}${balance.toFixed(2)}`}
           </p>
-          <p className="text-xs text-gray-400 mt-1">left to spend or save</p>
+          <p className="text-xs text-neutral-500 mt-1">left to spend or save</p>
         </div>
 
         <div className="glass-card p-5">
           <div className="flex items-center gap-3 mb-3">
             <span className="w-10 h-10 rounded-xl bg-yellow/15 flex items-center justify-center">
-              <PiggyBank className="w-5 h-5 text-yellow-300" />
+              <PiggyBank className="w-5 h-5 text-yellow-600" />
             </span>
-            <h2 className="text-sm font-medium text-gray-300">Savings rate</h2>
+            <h2 className="text-sm font-medium text-neutral-600">Savings rate</h2>
           </div>
           <p
             className={`text-2xl md:text-3xl font-bold ${
               savingsRate >= 20
-                ? "text-emerald-400"
+                ? "text-emerald-600"
                 : savingsRate >= 0
-                ? "text-yellow-300"
-                : "text-red-400"
+                ? "text-yellow-600"
+                : "text-red-600"
             }`}
           >
             {savingsRate}%
           </p>
-          <div className="w-full h-1.5 bg-white/15 rounded-full mt-2 overflow-hidden">
+          <div className="w-full h-1.5 bg-black/[0.07] rounded-full mt-2 overflow-hidden">
             <div
               className="h-full accent-gradient rounded-full"
               style={{ width: `${Math.min(100, Math.max(0, savingsRate))}%` }}
@@ -1520,12 +1520,12 @@ useEffect(() => {
           <button
             key={action.label}
             onClick={action.onClick}
-            className="glass-inset p-4 flex items-center gap-3 hover:bg-white/10 hover:border-yellow/40 transition-all group"
+            className="glass-inset p-4 flex items-center gap-3 hover:bg-black/[0.04] hover:border-yellow/40 transition-all group"
           >
             <span className="w-9 h-9 rounded-xl accent-gradient flex items-center justify-center shadow-md shadow-yellow/25 group-hover:scale-110 transition-transform">
-              <action.icon className="w-4 h-4 text-white" />
+              <action.icon className="w-4 h-4 text-ink" />
             </span>
-            <span className="text-sm font-semibold text-white">{action.label}</span>
+            <span className="text-sm font-semibold text-ink">{action.label}</span>
           </button>
         ))}
       </div>
@@ -1549,7 +1549,7 @@ useEffect(() => {
             <h2 className="text-lg font-semibold">Recent Activity</h2>
             <button
               onClick={() => navigate("/expenses")}
-              className="text-xs font-medium text-yellow-300 hover:text-yellow-200 flex items-center gap-0.5 transition-colors"
+              className="text-xs font-medium text-yellow-600 hover:text-yellow-700 flex items-center gap-0.5 transition-colors"
             >
               View all <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -1559,20 +1559,20 @@ useEffect(() => {
               {recentExpenses.map((exp) => (
                 <div key={exp.id} className="flex items-center gap-3">
                   <span className="w-8 h-8 rounded-lg bg-red-500/15 flex items-center justify-center flex-shrink-0">
-                    <Receipt className="w-4 h-4 text-red-400" />
+                    <Receipt className="w-4 h-4 text-red-600" />
                   </span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white truncate">
+                    <p className="text-sm font-medium text-ink truncate">
                       {exp.description || "Expense"}
                     </p>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-neutral-500">
                       {new Date(exp.date).toLocaleDateString(undefined, {
                         day: "numeric",
                         month: "short",
                       })}
                     </p>
                   </div>
-                  <p className="text-sm font-semibold text-red-400 whitespace-nowrap">
+                  <p className="text-sm font-semibold text-red-600 whitespace-nowrap">
                     −{currency.symbol}
                     {exp.amount.toFixed(2)}
                   </p>
@@ -1581,9 +1581,9 @@ useEffect(() => {
             </div>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-6">
-              <Receipt className="w-8 h-8 text-gray-500 mb-2" />
-              <p className="text-sm text-gray-400">No expenses yet</p>
-              <p className="text-xs text-gray-500">Add one to see it here</p>
+              <Receipt className="w-8 h-8 text-neutral-400 mb-2" />
+              <p className="text-sm text-neutral-500">No expenses yet</p>
+              <p className="text-xs text-neutral-400">Add one to see it here</p>
             </div>
           )}
         </div>
@@ -1617,19 +1617,19 @@ useEffect(() => {
                     />
                     <div>
                       <h3 className="font-medium">{goal.title}</h3>
-                      <span className="text-sm text-gray-400">
+                      <span className="text-sm text-neutral-500">
                         Due: {new Date(goal.deadline).toLocaleDateString()}
                       </span>
                     </div>
                   </div>
                   <button
                     onClick={() => handleDeleteGoal(goal.id)}
-                    className="text-red-400 hover:text-red-400"
+                    className="text-red-600 hover:text-red-600"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
-                <div className="w-full h-2 bg-white/15 rounded-full mb-2">
+                <div className="w-full h-2 bg-black/[0.07] rounded-full mb-2">
                   <div
                     className={`h-full rounded-full ${
                       goal.completed ? "bg-green-500" : "bg-blue-500"
@@ -1648,7 +1648,7 @@ useEffect(() => {
                     {currency.symbol}
                     {goal.current_amount}
                   </span>
-                  <span className="text-gray-400">
+                  <span className="text-neutral-500">
                     of {currency.symbol}
                     {goal.target_amount}
                   </span>
@@ -1664,7 +1664,7 @@ useEffect(() => {
               <h2 className="text-lg font-semibold">
                 "Before You Buy" Wishlist
               </h2>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-neutral-500">
                 Wait 48 hours before making a purchase decision
               </p>
             </div>
@@ -1695,14 +1695,14 @@ useEffect(() => {
                       {canBuyNow && (
                         <button
                           onClick={() => handleDeleteWishlistItem(item.id)}
-                          className="text-red-400 hover:text-red-400"
+                          className="text-red-600 hover:text-red-600"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       )}
                     </div>
                   </div>
-                  <div className="text-sm text-gray-400 mb-2">
+                  <div className="text-sm text-neutral-500 mb-2">
                     Added: {addedDate.toLocaleDateString()}
                   </div>
                   {!canBuyNow && (
@@ -1715,7 +1715,7 @@ useEffect(() => {
                     </div>
                   )}
                   {item.reflection && (
-                    <p className="text-sm text-gray-300 mt-2">
+                    <p className="text-sm text-neutral-600 mt-2">
                       Reflection: {item.reflection}
                     </p>
                   )}
@@ -1755,8 +1755,8 @@ useEffect(() => {
             alt="Coming Soon"
             className="w-32 h-32 object-cover rounded-lg mb-4 opacity-50"
           />
-          <p className="text-gray-400 font-medium">Coming Soon!</p>
-          <p className="text-sm text-gray-400">
+          <p className="text-neutral-500 font-medium">Coming Soon!</p>
+          <p className="text-sm text-neutral-500">
             Compete with friends and earn rewards
           </p>
         </div>
@@ -1829,7 +1829,7 @@ useEffect(() => {
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
           <div className="glass-modal p-6 max-w-md w-full mx-4">
             <h2 className="text-xl font-semibold mb-4">Add to Wishlist</h2>
-            <p className="text-sm text-gray-400 mb-4">
+            <p className="text-sm text-neutral-500 mb-4">
               Items added to the wishlist have a 48-hour cooling period before
               purchase. Use this time to reflect on whether you really need this
               item.
@@ -1925,7 +1925,7 @@ useEffect(() => {
                     ? "bg-gray-400"
                     : index === 2
                     ? "bg-yellow-700"
-                    : "bg-white/20"
+                    : "bg-black/[0.07]"
                 }`}
               >
                 {index + 1}
@@ -1953,21 +1953,21 @@ useEffect(() => {
                     </span>
                   )}
                 </h3>
-                <p className="text-xs text-gray-400">@{user.username}</p>
+                <p className="text-xs text-neutral-500">@{user.username}</p>
               </div>
 
               <div className="text-right">
                 <p className="font-semibold">Lvl {user.level}</p>
-                <p className="text-sm text-gray-400">{user.xp} XP</p>
+                <p className="text-sm text-neutral-500">{user.xp} XP</p>
               </div>
             </div>
           ))}
         </div>
 
         {currentUserRank && currentUserRank > 10 && (
-          <div className="mt-4 pt-4 border-t border-white/10">
+          <div className="mt-4 pt-4 border-t border-black/[0.06]">
             <div className="flex items-center gap-4 p-3">
-              <span className="w-8 h-8 flex items-center justify-center rounded-full bg-white/15 font-bold">
+              <span className="w-8 h-8 flex items-center justify-center rounded-full bg-black/[0.07] font-bold">
                 {currentUserRank}
               </span>
 
@@ -1987,12 +1987,12 @@ useEffect(() => {
                     Your rank
                   </span>
                 </h3>
-                <p className="text-xs text-gray-400">@{profile?.username}</p>
+                <p className="text-xs text-neutral-500">@{profile?.username}</p>
               </div>
 
               <div className="text-right">
                 <p className="font-semibold">Lvl {profile?.level || 1}</p>
-                <p className="text-sm text-gray-400">{profile?.xp || 0} XP</p>
+                <p className="text-sm text-neutral-500">{profile?.xp || 0} XP</p>
               </div>
             </div>
           </div>
@@ -2018,13 +2018,13 @@ useEffect(() => {
               <h2 className="text-xl font-semibold">How are you feeling?</h2>
               <button
                 onClick={() => setShowMoodModal(false)}
-                className="text-gray-400 hover:text-gray-200"
+                className="text-neutral-500 hover:text-neutral-700"
               >
                 <X className="w-6 h-6" />
               </button>
             </div>
 
-            <p className="text-gray-300 mb-6">
+            <p className="text-neutral-600 mb-6">
               Tracking your mood helps understand emotional spending patterns
             </p>
 
@@ -2036,7 +2036,7 @@ useEffect(() => {
                   className={`flex flex-col items-center justify-center p-4 rounded-lg border-2 transition-all ${
                     userMood === mood.id
                       ? "border-yellow-500 bg-yellow-50"
-                      : "border-white/10 hover:border-white/15 hover:bg-white/5"
+                      : "border-black/[0.06] hover:border-black/10 hover:bg-black/[0.04]"
                   }`}
                 >
                   <span className="text-3xl mb-2">{mood.emoji}</span>
@@ -2060,7 +2060,7 @@ useEffect(() => {
               <h2 className="text-xl font-bold">Choose Your Avatar</h2>
               <button
                 onClick={() => setShowAvatarModal(false)}
-                className="text-gray-400 hover:text-gray-200"
+                className="text-neutral-500 hover:text-neutral-700"
               >
                 <X className="w-6 h-6" />
               </button>
@@ -2075,7 +2075,7 @@ useEffect(() => {
                   className={`px-4 py-2 rounded-t-lg font-medium transition-colors ${
                     selectedAvatarCategory === key
                       ? "bg-yellow text-white border-b-2 border-yellow"
-                      : "bg-white/10 text-gray-200 hover:bg-white/15"
+                      : "bg-black/[0.04] text-neutral-700 hover:bg-black/[0.07]"
                   }`}
                 >
                   {category.name}
@@ -2094,7 +2094,7 @@ useEffect(() => {
                   />
                   <div>
                     <p className="font-medium">Preview</p>
-                    <p className="text-sm text-gray-400">
+                    <p className="text-sm text-neutral-500">
                       {avatarCategories[selectedAvatarCategory].name} Style
                     </p>
                   </div>
@@ -2115,7 +2115,7 @@ useEffect(() => {
                       className={`w-20 h-20 rounded-full object-cover cursor-pointer border-2 transition-all hover:scale-105 ${
                         selectedAvatar === avatar
                           ? "border-yellow-500 ring-2 ring-yellow-200"
-                          : "border-white/10 hover:border-white/15"
+                          : "border-black/[0.06] hover:border-black/10"
                       }`}
                       onClick={() => setSelectedAvatar(avatar)}
                       onError={(e) => {
@@ -2124,7 +2124,7 @@ useEffect(() => {
                           "https://via.placeholder.com/150x150/cccccc/666666?text=Avatar";
                       }}
                     />
-                    <span className="text-xs text-gray-400 mt-1">
+                    <span className="text-xs text-neutral-500 mt-1">
                       {avatarCategories[selectedAvatarCategory].name}{" "}
                       {index + 1}
                     </span>
@@ -2135,7 +2135,7 @@ useEffect(() => {
 
             {/* Action Buttons */}
             <div className="flex justify-between items-center">
-              <div className="text-sm text-gray-400">
+              <div className="text-sm text-neutral-500">
                 Selected:{" "}
                 {selectedAvatar ? "Avatar chosen" : "No avatar selected"}
               </div>

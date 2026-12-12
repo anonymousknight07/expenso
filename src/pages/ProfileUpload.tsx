@@ -68,16 +68,16 @@ const ProfileUpload = ({ profileId, avatarUrl, onUploadComplete }: ProfileUpload
               className="w-24 h-24 rounded-full object-cover group-hover:opacity-75 transition-opacity"
             />
           ) : (
-            <div className="w-24 h-24 rounded-full bg-white/15 flex items-center justify-center group-hover:bg-white/20 transition-colors">
-              <Camera className="w-8 h-8 text-gray-400" />
+            <div className="w-24 h-24 rounded-full bg-black/[0.07] flex items-center justify-center group-hover:bg-black/[0.07] transition-colors">
+              <Camera className="w-8 h-8 text-neutral-500" />
             </div>
           )}
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
             {uploading ? (
-              <Loader className="w-8 h-8 text-white animate-spin" />
+              <Loader className="w-8 h-8 text-ink animate-spin" />
             ) : (
               <div className="bg-black/70 backdrop-blur-sm rounded-full p-2">
-                <Upload className="w-6 h-6 text-white" />
+                <Upload className="w-6 h-6 text-ink" />
               </div>
             )}
           </div>
@@ -91,8 +91,8 @@ const ProfileUpload = ({ profileId, avatarUrl, onUploadComplete }: ProfileUpload
         disabled={uploading}
         style={{ display: 'none' }}
       />
-      {error && <p className="text-red-400 text-xs mt-2">{error}</p>}
-      <p className="text-sm text-gray-400 mt-2">Click to change avatar</p>
+      {error && <p className="text-red-600 text-xs mt-2">{error}</p>}
+      <p className="text-sm text-neutral-500 mt-2">Click to change avatar</p>
     </div>
   );
 };

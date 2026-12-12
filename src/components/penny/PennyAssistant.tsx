@@ -409,20 +409,20 @@ export const PennyAssistant: React.FC = () => {
   return (
     <div className="flex flex-col h-[calc(100vh-5rem)] max-w-6xl mx-auto px-4 py-4 gap-4">
       {/* ── Top Header & Live Financial Summary ────────────────────────── */}
-      <div className="glass-card p-4 rounded-2xl border border-white/10 shadow-xl bg-gradient-to-r from-white/[0.03] to-yellow/[0.02]">
+      <div className="glass-card p-4 rounded-2xl border border-black/[0.06] shadow-xl ">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#ff3c02] to-amber-500 flex items-center justify-center text-white text-xl shadow-lg shadow-[#ff3c02]/30">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#d63d04] to-amber-500 flex items-center justify-center text-white text-xl shadow-lg shadow-[#ea5a0c]/30">
               🪙
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold text-white tracking-wide">Penny</h1>
+                <h1 className="text-lg font-bold text-ink tracking-wide">Penny</h1>
                 <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-yellow/20 text-yellow border border-yellow/30">
                   AI Personal Finance
                 </span>
               </div>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-neutral-500">
                 Natural-language expense & income tracking
               </p>
             </div>
@@ -433,8 +433,8 @@ export const PennyAssistant: React.FC = () => {
             <div
               className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border ${
                 modelHealth?.isAvailable
-                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                  : "bg-amber-500/10 text-amber-300 border-amber-500/30"
+                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                  : "bg-amber-500/10 text-yellow-600 border-amber-500/30"
               }`}
               title={
                 modelHealth?.isAvailable
@@ -453,7 +453,7 @@ export const PennyAssistant: React.FC = () => {
             {/* Quick manual entry button */}
             <button
               onClick={() => setIsManualModalOpen(true)}
-              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/10 transition-colors"
+              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-black/[0.04] hover:bg-black/[0.07] text-ink border border-black/[0.06] transition-colors"
             >
               <Plus size={14} />
               <span>Manual Entry</span>
@@ -462,28 +462,28 @@ export const PennyAssistant: React.FC = () => {
         </div>
 
         {/* Live Month Stats Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-white/5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-black/[0.06]">
           <div className="glass-inset p-2.5 rounded-xl">
-            <p className="text-[10px] uppercase font-semibold text-gray-400" title={statsPeriod.label}>
+            <p className="text-[10px] uppercase font-semibold text-neutral-500" title={statsPeriod.label}>
               {statsPeriod.kind === "pay_cycle" ? "This Cycle's Spend" : "This Month's Spend"}
             </p>
-            <p className="text-base font-bold text-white mt-0.5">
+            <p className="text-base font-bold text-ink mt-0.5">
               {statValue(`${currSym}${(stats?.totalExpenses ?? 0).toLocaleString()}`)}
             </p>
           </div>
           <div className="glass-inset p-2.5 rounded-xl">
-            <p className="text-[10px] uppercase font-semibold text-gray-400" title={statsPeriod.label}>
+            <p className="text-[10px] uppercase font-semibold text-neutral-500" title={statsPeriod.label}>
               {statsPeriod.kind === "pay_cycle" ? "This Cycle's Income" : "This Month's Income"}
             </p>
-            <p className="text-base font-bold text-emerald-400 mt-0.5">
+            <p className="text-base font-bold text-emerald-600 mt-0.5">
               {statValue(`${currSym}${(stats?.totalIncome ?? 0).toLocaleString()}`)}
             </p>
           </div>
           <div className="glass-inset p-2.5 rounded-xl">
-            <p className="text-[10px] uppercase font-semibold text-gray-400">Net Cash Flow</p>
+            <p className="text-[10px] uppercase font-semibold text-neutral-500">Net Cash Flow</p>
             <p
               className={`text-base font-bold mt-0.5 ${
-                (stats?.netCashFlow || 0) >= 0 ? "text-emerald-400" : "text-red-400"
+                (stats?.netCashFlow || 0) >= 0 ? "text-emerald-600" : "text-red-600"
               }`}
             >
               {statValue(
@@ -492,7 +492,7 @@ export const PennyAssistant: React.FC = () => {
             </p>
           </div>
           <div className="glass-inset p-2.5 rounded-xl">
-            <p className="text-[10px] uppercase font-semibold text-gray-400">Top Spend Category</p>
+            <p className="text-[10px] uppercase font-semibold text-neutral-500">Top Spend Category</p>
             <p className="text-base font-bold text-yellow truncate mt-0.5">
               {statValue(
                 stats?.biggestCategory
@@ -505,36 +505,36 @@ export const PennyAssistant: React.FC = () => {
       </div>
 
       {/* ── Secondary Nav Shortcut Bar ───────────────────────────────── */}
-      <div className="flex items-center justify-between text-xs text-gray-400 px-1 overflow-x-auto gap-2">
+      <div className="flex items-center justify-between text-xs text-neutral-500 px-1 overflow-x-auto gap-2">
         <span className="font-medium whitespace-nowrap">Quick Navigation:</span>
         <div className="flex items-center gap-1.5 whitespace-nowrap">
           <Link
             to="/dashboard"
-            className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.04] hover:text-ink transition-colors"
           >
             Dashboard
           </Link>
           <Link
             to="/expenses"
-            className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.04] hover:text-ink transition-colors"
           >
             Expenses
           </Link>
           <Link
             to="/income"
-            className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.04] hover:text-ink transition-colors"
           >
             Income
           </Link>
           <Link
             to="/budget"
-            className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.04] hover:text-ink transition-colors"
           >
             Budget
           </Link>
           <Link
             to="/reports"
-            className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.04] hover:text-ink transition-colors"
           >
             Reports
           </Link>
@@ -542,7 +542,7 @@ export const PennyAssistant: React.FC = () => {
       </div>
 
       {/* ── Main Conversation Stream ─────────────────────────────────── */}
-      <div className="flex-1 glass-card p-4 rounded-2xl overflow-y-auto space-y-4 border border-white/10 shadow-inner">
+      <div className="flex-1 glass-card p-4 rounded-2xl overflow-y-auto space-y-4 border border-black/[0.06] shadow-inner">
         {messages.map((turn) => {
           const isUser = turn.sender === "user";
 
@@ -554,30 +554,30 @@ export const PennyAssistant: React.FC = () => {
               <div
                 className={`max-w-[85%] md:max-w-[70%] p-3.5 rounded-2xl text-sm leading-relaxed shadow-md ${
                   isUser
-                    ? "bg-gradient-to-r from-[#ff3c02] to-amber-600 text-white rounded-br-none"
-                    : "glass-card border border-white/10 text-gray-100 rounded-bl-none bg-white/[0.04]"
+                    ? "bg-ink text-white rounded-br-md"
+                    : "bg-white text-neutral-800 rounded-bl-md shadow-card"
                 }`}
               >
                 {!isUser && (
                   <div className="flex items-center gap-1.5 mb-1.5 text-yellow text-xs font-semibold">
                     <span>🪙 Penny</span>
                     {turn.statusBadge === "recorded" && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-600 border border-emerald-500/30">
                         Saved to DB
                       </span>
                     )}
                     {turn.statusBadge === "updated" && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-blue-500/20 text-sky-600 border border-blue-500/30">
                         Updated
                       </span>
                     )}
                     {turn.statusBadge === "error" && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/20 text-red-400 border border-red-500/30">
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/20 text-red-600 border border-red-500/30">
                         Not saved
                       </span>
                     )}
                     {turn.statusBadge === "deleted" && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/20 text-red-400 border border-red-500/30">
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/20 text-red-600 border border-red-500/30">
                         Deleted
                       </span>
                     )}
@@ -587,25 +587,25 @@ export const PennyAssistant: React.FC = () => {
                 {isUser ? (
                   <div className="whitespace-pre-wrap">{turn.text}</div>
                 ) : (
-                  <div className="prose prose-invert prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0">
+                  <div className="prose  prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.text}</ReactMarkdown>
                   </div>
                 )}
 
                 {/* ── Render Interactive Transaction Card ───────────── */}
                 {turn.transaction && (
-                  <div className="mt-3 p-3 rounded-xl bg-black/40 border border-white/10 text-white space-y-2">
+                  <div className="mt-3 p-3 rounded-xl bg-black/[0.05] border border-black/[0.06] text-ink space-y-2">
                     <div className="flex items-center justify-between">
                       <span
                         className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
                           turn.transaction.type === "income"
-                            ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                            : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                            ? "bg-emerald-500/20 text-emerald-600 border border-emerald-500/30"
+                            : "bg-amber-500/20 text-yellow-600 border border-amber-500/30"
                         }`}
                       >
                         {turn.transaction.type}
                       </span>
-                      <span className="text-xs text-gray-400 flex items-center gap-1">
+                      <span className="text-xs text-neutral-500 flex items-center gap-1">
                         <Calendar size={11} />
                         {turn.transaction.date}
                       </span>
@@ -614,14 +614,14 @@ export const PennyAssistant: React.FC = () => {
                     <div className="flex items-baseline justify-between">
                       <div>
                         <p className="font-semibold text-sm">{turn.transaction.description}</p>
-                        <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
+                        <p className="text-xs text-neutral-500 flex items-center gap-1 mt-0.5">
                           <Tag size={11} />
                           {turn.transaction.category}
                         </p>
                       </div>
                       <p
                         className={`text-lg font-extrabold ${
-                          turn.transaction.type === "income" ? "text-emerald-400" : "text-white"
+                          turn.transaction.type === "income" ? "text-emerald-600" : "text-ink"
                         }`}
                       >
                         {turn.transaction.type === "income" ? "+" : "-"}
@@ -631,10 +631,10 @@ export const PennyAssistant: React.FC = () => {
                     </div>
 
                     {/* Quick action buttons */}
-                    <div className="pt-2 border-t border-white/10 flex items-center justify-end gap-2 text-xs">
+                    <div className="pt-2 border-t border-black/[0.06] flex items-center justify-end gap-2 text-xs">
                       <button
                         onClick={() => openEditModal(turn.transaction!)}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-gray-200 transition-colors"
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.07] text-neutral-700 transition-colors"
                       >
                         <Edit3 size={12} />
                         <span>Edit</span>
@@ -646,7 +646,7 @@ export const PennyAssistant: React.FC = () => {
                             type: turn.transaction!.type,
                           })
                         }
-                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 transition-colors"
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 border border-red-500/20 transition-colors"
                       >
                         <Trash2 size={12} />
                         <span>Delete</span>
@@ -655,7 +655,7 @@ export const PennyAssistant: React.FC = () => {
                   </div>
                 )}
               </div>
-              <span className="text-[10px] text-gray-500 mt-1 px-1">
+              <span className="text-[10px] text-neutral-400 mt-1 px-1">
                 {new Date(turn.timestamp).toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
@@ -667,7 +667,7 @@ export const PennyAssistant: React.FC = () => {
 
         {isProcessing && (
           <div className="flex items-start gap-2">
-            <div className="glass-card border border-white/10 p-3 rounded-2xl rounded-bl-none text-xs text-yellow flex items-center gap-2">
+            <div className="glass-card border border-black/[0.06] p-3 rounded-2xl rounded-bl-none text-xs text-yellow flex items-center gap-2">
               <RefreshCw className="animate-spin" size={14} />
               <span>Penny is processing your request...</span>
             </div>
@@ -679,7 +679,7 @@ export const PennyAssistant: React.FC = () => {
 
       {/* ── Suggested Prompt Chips ────────────────────────────────────── */}
       <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none text-xs">
-        <span className="text-gray-400 text-[11px] whitespace-nowrap flex items-center gap-1">
+        <span className="text-neutral-500 text-[11px] whitespace-nowrap flex items-center gap-1">
           <Sparkles size={12} className="text-yellow" /> Suggestions:
         </span>
         {SUGGESTED_PROMPTS.map((prompt, idx) => (
@@ -687,7 +687,7 @@ export const PennyAssistant: React.FC = () => {
             key={idx}
             onClick={() => handleSend(prompt)}
             disabled={isProcessing}
-            className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 hover:border-yellow/30 transition-colors whitespace-nowrap disabled:opacity-50"
+            className="px-3 py-1 rounded-full bg-black/[0.04] hover:bg-black/[0.04] text-neutral-600 border border-black/[0.06] hover:border-yellow/30 transition-colors whitespace-nowrap disabled:opacity-50"
           >
             {prompt}
           </button>
@@ -695,7 +695,7 @@ export const PennyAssistant: React.FC = () => {
       </div>
 
       {/* ── Prominent Conversational Input Field ──────────────────────── */}
-      <div className="glass-card p-2 rounded-2xl border border-white/15 shadow-2xl bg-black/40">
+      <div className="glass-card p-2 rounded-2xl border border-black/10 shadow-2xl bg-black/[0.05]">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -711,7 +711,7 @@ export const PennyAssistant: React.FC = () => {
               className={`p-2.5 rounded-xl transition-all ${
                 isListening
                   ? "bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/50"
-                  : "bg-white/10 text-gray-300 hover:text-white hover:bg-white/15"
+                  : "bg-black/[0.04] text-neutral-600 hover:text-ink hover:bg-black/[0.07]"
               }`}
               title={isListening ? "Listening... click to stop" : "Click to speak"}
             >
@@ -724,14 +724,14 @@ export const PennyAssistant: React.FC = () => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Tell Penny what you spent or earned (e.g. 'I spent ₹450 on dinner yesterday')..."
-            className="flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder-gray-400 focus:outline-none"
+            className="flex-1 bg-transparent px-3 py-2 text-sm text-ink placeholder-neutral-400 focus:outline-none"
             disabled={isProcessing}
           />
 
           <button
             type="submit"
             disabled={!input.trim() || isProcessing}
-            className="p-2.5 rounded-xl bg-gradient-to-r from-[#ff3c02] to-amber-500 text-white hover:opacity-90 disabled:opacity-40 transition-all shadow-md shadow-[#ff3c02]/20"
+            className="p-2.5 rounded-xl bg-gradient-to-r from-[#d63d04] to-amber-500 text-white hover:opacity-90 disabled:opacity-40 transition-all shadow-md shadow-[#ea5a0c]/20"
           >
             <Send size={18} />
           </button>
@@ -741,15 +741,15 @@ export const PennyAssistant: React.FC = () => {
       {/* ── Edit Modal ─────────────────────────────────────────────────── */}
       {editingTransaction && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="glass-card p-6 rounded-2xl w-full max-w-md border border-white/20 shadow-2xl">
+          <div className="glass-card p-6 rounded-2xl w-full max-w-md border border-black/10 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <h3 className="text-lg font-bold text-ink flex items-center gap-2">
                 <Edit3 size={18} className="text-yellow" />
                 Edit Transaction
               </h3>
               <button
                 onClick={() => setEditingTransaction(null)}
-                className="text-gray-400 hover:text-white"
+                className="text-neutral-500 hover:text-ink"
               >
                 <X size={18} />
               </button>
@@ -757,47 +757,47 @@ export const PennyAssistant: React.FC = () => {
 
             <form onSubmit={saveEditModal} className="space-y-4 text-sm">
               <div>
-                <label className="block text-gray-300 text-xs mb-1 font-semibold">Amount ({currSym})</label>
+                <label className="block text-neutral-600 text-xs mb-1 font-semibold">Amount ({currSym})</label>
                 <input
                   type="number"
                   step="any"
                   value={editForm.amount}
                   onChange={(e) => setEditForm({ ...editForm, amount: e.target.value })}
                   required
-                  className="w-full glass-inset px-3 py-2 rounded-xl text-white focus:outline-none border border-white/10"
+                  className="w-full glass-inset px-3 py-2 rounded-xl text-ink focus:outline-none border border-black/[0.06]"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-300 text-xs mb-1 font-semibold">Description</label>
+                <label className="block text-neutral-600 text-xs mb-1 font-semibold">Description</label>
                 <input
                   type="text"
                   value={editForm.description}
                   onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
                   required
-                  className="w-full glass-inset px-3 py-2 rounded-xl text-white focus:outline-none border border-white/10"
+                  className="w-full glass-inset px-3 py-2 rounded-xl text-ink focus:outline-none border border-black/[0.06]"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-300 text-xs mb-1 font-semibold">Category</label>
+                <label className="block text-neutral-600 text-xs mb-1 font-semibold">Category</label>
                 <input
                   type="text"
                   value={editForm.category}
                   onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
                   required
-                  className="w-full glass-inset px-3 py-2 rounded-xl text-white focus:outline-none border border-white/10"
+                  className="w-full glass-inset px-3 py-2 rounded-xl text-ink focus:outline-none border border-black/[0.06]"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-300 text-xs mb-1 font-semibold">Date</label>
+                <label className="block text-neutral-600 text-xs mb-1 font-semibold">Date</label>
                 <input
                   type="date"
                   value={editForm.date}
                   onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
                   required
-                  className="w-full glass-inset px-3 py-2 rounded-xl text-white focus:outline-none border border-white/10"
+                  className="w-full glass-inset px-3 py-2 rounded-xl text-ink focus:outline-none border border-black/[0.06]"
                 />
               </div>
 
@@ -805,13 +805,13 @@ export const PennyAssistant: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEditingTransaction(null)}
-                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-gray-300 text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-black/[0.04] hover:bg-black/[0.07] text-neutral-600 text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#ff3c02] to-amber-500 text-white text-xs font-semibold shadow-md"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#d63d04] to-amber-500 text-white text-xs font-semibold shadow-md"
                 >
                   Save Changes
                 </button>
@@ -825,17 +825,17 @@ export const PennyAssistant: React.FC = () => {
       {deletingId && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="glass-card p-6 rounded-2xl w-full max-w-sm border border-red-500/30 shadow-2xl">
-            <h3 className="text-base font-bold text-white flex items-center gap-2 mb-2">
-              <AlertCircle size={18} className="text-red-400" />
+            <h3 className="text-base font-bold text-ink flex items-center gap-2 mb-2">
+              <AlertCircle size={18} className="text-red-600" />
               Delete Transaction?
             </h3>
-            <p className="text-xs text-gray-300 mb-4">
+            <p className="text-xs text-neutral-600 mb-4">
               Are you sure you want to delete this recorded transaction? This action cannot be undone.
             </p>
             <div className="flex items-center justify-end gap-2">
               <button
                 onClick={() => setDeletingId(null)}
-                className="px-3 py-1.5 rounded-xl bg-white/10 text-gray-300 text-xs font-semibold"
+                className="px-3 py-1.5 rounded-xl bg-black/[0.04] text-neutral-600 text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -853,29 +853,29 @@ export const PennyAssistant: React.FC = () => {
       {/* ── Manual Entry Modal ─────────────────────────────────────────── */}
       {isManualModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="glass-card p-6 rounded-2xl w-full max-w-md border border-white/20 shadow-2xl">
+          <div className="glass-card p-6 rounded-2xl w-full max-w-md border border-black/10 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <h3 className="text-lg font-bold text-ink flex items-center gap-2">
                 <Plus size={18} className="text-yellow" />
                 Add Transaction Manually
               </h3>
               <button
                 onClick={() => setIsManualModalOpen(false)}
-                className="text-gray-400 hover:text-white"
+                className="text-neutral-500 hover:text-ink"
               >
                 <X size={18} />
               </button>
             </div>
 
             <form onSubmit={handleManualSubmit} className="space-y-4 text-sm">
-              <div className="flex rounded-xl bg-black/30 p-1 border border-white/10">
+              <div className="flex rounded-xl bg-black/[0.05] p-1 border border-black/[0.06]">
                 <button
                   type="button"
                   onClick={() => setManualForm({ ...manualForm, type: "expense" })}
                   className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                     manualForm.type === "expense"
-                      ? "bg-gradient-to-r from-[#ff3c02] to-amber-500 text-white shadow"
-                      : "text-gray-400 hover:text-white"
+                      ? "bg-gradient-to-r from-[#d63d04] to-amber-500 text-white shadow"
+                      : "text-neutral-500 hover:text-ink"
                   }`}
                 >
                   Expense
@@ -886,7 +886,7 @@ export const PennyAssistant: React.FC = () => {
                   className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                     manualForm.type === "income"
                       ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow"
-                      : "text-gray-400 hover:text-white"
+                      : "text-neutral-500 hover:text-ink"
                   }`}
                 >
                   Income
@@ -894,7 +894,7 @@ export const PennyAssistant: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-gray-300 text-xs mb-1 font-semibold">Amount ({currSym})</label>
+                <label className="block text-neutral-600 text-xs mb-1 font-semibold">Amount ({currSym})</label>
                 <input
                   type="number"
                   step="any"
@@ -902,42 +902,42 @@ export const PennyAssistant: React.FC = () => {
                   value={manualForm.amount}
                   onChange={(e) => setManualForm({ ...manualForm, amount: e.target.value })}
                   required
-                  className="w-full glass-inset px-3 py-2 rounded-xl text-white focus:outline-none border border-white/10"
+                  className="w-full glass-inset px-3 py-2 rounded-xl text-ink focus:outline-none border border-black/[0.06]"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-300 text-xs mb-1 font-semibold">Description</label>
+                <label className="block text-neutral-600 text-xs mb-1 font-semibold">Description</label>
                 <input
                   type="text"
                   placeholder={manualForm.type === "income" ? "e.g. Salary" : "e.g. Dinner with friends"}
                   value={manualForm.description}
                   onChange={(e) => setManualForm({ ...manualForm, description: e.target.value })}
                   required
-                  className="w-full glass-inset px-3 py-2 rounded-xl text-white focus:outline-none border border-white/10"
+                  className="w-full glass-inset px-3 py-2 rounded-xl text-ink focus:outline-none border border-black/[0.06]"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-300 text-xs mb-1 font-semibold">Category</label>
+                <label className="block text-neutral-600 text-xs mb-1 font-semibold">Category</label>
                 <input
                   type="text"
                   placeholder={manualForm.type === "income" ? "e.g. Salary" : "e.g. Food & Dining"}
                   value={manualForm.category}
                   onChange={(e) => setManualForm({ ...manualForm, category: e.target.value })}
                   required
-                  className="w-full glass-inset px-3 py-2 rounded-xl text-white focus:outline-none border border-white/10"
+                  className="w-full glass-inset px-3 py-2 rounded-xl text-ink focus:outline-none border border-black/[0.06]"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-300 text-xs mb-1 font-semibold">Date</label>
+                <label className="block text-neutral-600 text-xs mb-1 font-semibold">Date</label>
                 <input
                   type="date"
                   value={manualForm.date}
                   onChange={(e) => setManualForm({ ...manualForm, date: e.target.value })}
                   required
-                  className="w-full glass-inset px-3 py-2 rounded-xl text-white focus:outline-none border border-white/10"
+                  className="w-full glass-inset px-3 py-2 rounded-xl text-ink focus:outline-none border border-black/[0.06]"
                 />
               </div>
 
@@ -945,13 +945,13 @@ export const PennyAssistant: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsManualModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-gray-300 text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-black/[0.04] hover:bg-black/[0.07] text-neutral-600 text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#ff3c02] to-amber-500 text-white text-xs font-semibold shadow-md"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#d63d04] to-amber-500 text-white text-xs font-semibold shadow-md"
                 >
                   Save Transaction
                 </button>

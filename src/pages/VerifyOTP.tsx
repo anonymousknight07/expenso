@@ -186,10 +186,10 @@ const VerifyOTP = () => {
 
   if (!email) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="glass-card p-8 w-full max-w-md text-center">
-          <p className="text-gray-300 mb-4">No email address found. Please go back and try again.</p>
-          <Link to="/login" className="text-yellow font-medium hover:text-yellow-600">
+      <div className="auth-stage">
+        <div className="auth-card text-center">
+          <p className="text-neutral-600 mb-4">No email address found. Please go back and try again.</p>
+          <Link to="/login" className="text-yellow font-medium hover:text-yellow-700">
             Back to Login
           </Link>
         </div>
@@ -198,26 +198,24 @@ const VerifyOTP = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="glass-card p-8 w-full max-w-md">
+    <div className="auth-stage">
+      <div className="auth-card">
         {/* Logo */}
-        <div className="text-center mb-8">
+        <div className="auth-head">
           <Link to="/" className="inline-block">
-            <span className="font-serif text-2xl text-white">
-              EX<span className="text-yellow">PENSO</span>
-            </span>
+            <img src="/logo-mark.png" alt="Expenso" className="h-11 w-11 object-contain" />
           </Link>
-          <h1 className="text-2xl font-serif mt-6">{titleMap[otpType]}</h1>
-          <p className="text-gray-300 text-sm mt-2">{subtitleMap[otpType]}</p>
-          <p className="text-sm font-medium text-gray-100 mt-1">{email}</p>
+          <h1 className="text-2xl mt-5">{titleMap[otpType]}</h1>
+          <p className="text-neutral-600 text-sm mt-2">{subtitleMap[otpType]}</p>
+          <p className="text-sm font-medium text-neutral-700 mt-1">{email}</p>
         </div>
 
         {/* Error / Success */}
         {error && (
-          <div className="bg-red-500/10 text-red-400 p-3 rounded mb-4 text-sm">{error}</div>
+          <div className="bg-red-500/10 text-red-600 p-3 rounded mb-4 text-sm">{error}</div>
         )}
         {success && (
-          <div className="bg-green-50 text-emerald-400 p-3 rounded mb-4 text-sm">{success}</div>
+          <div className="bg-green-50 text-emerald-600 p-3 rounded mb-4 text-sm">{success}</div>
         )}
 
         {/* OTP Input Grid */}
@@ -236,7 +234,7 @@ const VerifyOTP = () => {
               className={`w-12 h-14 text-center text-xl font-bold border-2 rounded-lg
                 focus:outline-none focus:ring-2 focus:ring-yellow focus:border-transparent
                 transition-all duration-150
-                ${digit ? 'border-yellow bg-yellow/5' : 'border-white/15'}
+                ${digit ? 'border-yellow bg-yellow/5' : 'border-black/10'}
                 ${error ? 'border-red-300 animate-shake' : ''}
               `}
             />
@@ -267,19 +265,19 @@ const VerifyOTP = () => {
 
         {/* Resend */}
         <div className="mt-6 text-center">
-          <p className="text-sm text-gray-300">
+          <p className="text-sm text-neutral-600">
             Didn't receive the code?{' '}
             {canResend ? (
               <button
                 onClick={handleResend}
                 disabled={resendLoading}
-                className="font-medium text-yellow hover:text-yellow-600 disabled:opacity-50"
+                className="font-medium text-yellow hover:text-yellow-700 disabled:opacity-50"
               >
                 {resendLoading ? 'Sending...' : 'Resend code'}
               </button>
             ) : (
-              <span className="text-gray-400">
-                Resend in <span className="font-medium text-gray-300">{countdown}s</span>
+              <span className="text-neutral-500">
+                Resend in <span className="font-medium text-neutral-600">{countdown}s</span>
               </span>
             )}
           </p>
@@ -289,7 +287,7 @@ const VerifyOTP = () => {
         <div className="mt-4 text-center">
           <Link
             to={otpType === 'recovery' ? '/forgotPassword' : '/login'}
-            className="text-sm text-gray-400 hover:text-gray-200"
+            className="text-sm text-neutral-500 hover:text-neutral-700"
           >
             ← Back
           </Link>

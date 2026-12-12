@@ -178,11 +178,11 @@ const RecurringExpenses = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl accent-gradient flex items-center justify-center shadow-md shadow-yellow/25">
-            <Repeat className="w-5 h-5 text-white" />
+            <Repeat className="w-5 h-5 text-ink" />
           </div>
           <div>
             <h1 className="text-3xl font-bold">Recurring expenses</h1>
-            <p className="text-slate-300 text-sm">Rent, subscriptions and bills that are added to your expenses on schedule.</p>
+            <p className="text-neutral-600 text-sm">Rent, subscriptions and bills that are added to your expenses on schedule.</p>
           </div>
         </div>
         <Button variant="primary" onClick={() => setForm(emptyForm())}>
@@ -191,9 +191,9 @@ const RecurringExpenses = () => {
       </div>
 
       {message && (
-        <div className={`glass-inset p-3 px-4 mb-6 text-sm flex items-start justify-between gap-3 ${message.kind === "ok" ? "text-emerald-300" : "text-red-300"}`}>
+        <div className={`glass-inset p-3 px-4 mb-6 text-sm flex items-start justify-between gap-3 ${message.kind === "ok" ? "text-emerald-600" : "text-red-600"}`}>
           <span>{message.text}</span>
-          <button onClick={() => setMessage(null)} className="text-slate-400 hover:text-white" aria-label="Dismiss">
+          <button onClick={() => setMessage(null)} className="text-neutral-500 hover:text-ink" aria-label="Dismiss">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -201,29 +201,29 @@ const RecurringExpenses = () => {
 
       <div className="grid grid-cols-2 gap-4 mb-6">
         <div className="glass-card p-4">
-          <p className="text-xs text-slate-400">Active schedules</p>
-          <p className="text-xl font-bold text-white mt-1">{active.length}</p>
+          <p className="text-xs text-neutral-500">Active schedules</p>
+          <p className="text-xl font-bold text-ink mt-1">{active.length}</p>
         </div>
         <div className="glass-card p-4">
-          <p className="text-xs text-slate-400">Approx. per month</p>
-          <p className="text-xl font-bold text-white mt-1">{money(Math.round(monthlyTotal * 100) / 100)}</p>
+          <p className="text-xs text-neutral-500">Approx. per month</p>
+          <p className="text-xl font-bold text-ink mt-1">{money(Math.round(monthlyTotal * 100) / 100)}</p>
         </div>
       </div>
 
       {isLoading ? (
-        <div className="glass-card p-10 flex items-center justify-center text-slate-300 gap-2">
+        <div className="glass-card p-10 flex items-center justify-center text-neutral-600 gap-2">
           <Loader2 className="w-5 h-5 animate-spin" /> Loading…
         </div>
       ) : loadError ? (
-        <div className="glass-card p-6 text-red-300 flex items-center justify-between gap-3">
+        <div className="glass-card p-6 text-red-600 flex items-center justify-between gap-3">
           <span className="flex items-center gap-2"><AlertCircle className="w-5 h-5" /> {loadError}</span>
           <Button size="sm" variant="outline" onClick={load}>Retry</Button>
         </div>
       ) : rules.length === 0 ? (
         <div className="glass-card p-10 text-center">
-          <CalendarClock className="w-10 h-10 mx-auto text-slate-400 mb-3" />
-          <p className="text-white font-semibold">No recurring expenses yet</p>
-          <p className="text-slate-400 text-sm mt-1 mb-4">Set one up once and it's recorded for you every time it's due.</p>
+          <CalendarClock className="w-10 h-10 mx-auto text-neutral-500 mb-3" />
+          <p className="text-ink font-semibold">No recurring expenses yet</p>
+          <p className="text-neutral-500 text-sm mt-1 mb-4">Set one up once and it's recorded for you every time it's due.</p>
           <Button size="sm" variant="primary" onClick={() => setForm(emptyForm())}>
             <Plus className="w-4 h-4 mr-1" /> Add one
           </Button>
@@ -236,23 +236,23 @@ const RecurringExpenses = () => {
               <div key={r.id} className={`glass-card p-4 ${!r.is_active || ended ? "opacity-70" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-white truncate">{r.description}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="font-semibold text-ink truncate">{r.description}</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">
                       {describeSchedule(r.frequency, r.interval_count)} · since {fmtDate(r.start_date)}
                       {r.end_date ? ` · until ${fmtDate(r.end_date)}` : ""}
                       {r.category_name ? ` · ${r.category_name}` : ""}
                     </p>
                   </div>
-                  <p className="font-bold text-white whitespace-nowrap">{money(r.amount)}</p>
+                  <p className="font-bold text-ink whitespace-nowrap">{money(r.amount)}</p>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <span
                     className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
                       ended
-                        ? "bg-white/10 text-slate-300 border-white/15"
+                        ? "bg-black/[0.04] text-neutral-600 border-black/10"
                         : r.is_active
-                        ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
-                        : "bg-amber-500/10 text-amber-300 border-amber-500/30"
+                        ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                        : "bg-amber-500/10 text-yellow-600 border-amber-500/30"
                     }`}
                   >
                     {ended ? "Ended" : r.is_active ? `Next: ${fmtDate(r.next_due_date!)}` : "Paused"}
@@ -262,17 +262,17 @@ const RecurringExpenses = () => {
                       <button
                         disabled={busy}
                         onClick={() => togglePause(r)}
-                        className="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 flex items-center gap-1"
+                        className="text-xs px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.07] flex items-center gap-1"
                       >
                         {r.is_active ? <><Pause className="w-3 h-3" /> Pause</> : <><Play className="w-3 h-3" /> Resume</>}
                       </button>
                     )}
-                    <button onClick={() => openEdit(r)} className="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 flex items-center gap-1">
+                    <button onClick={() => openEdit(r)} className="text-xs px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.07] flex items-center gap-1">
                       <Edit3 className="w-3 h-3" /> Edit
                     </button>
                     <button
                       onClick={() => setConfirmDelete(r)}
-                      className="text-xs px-2.5 py-1 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 flex items-center gap-1"
+                      className="text-xs px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 hover:bg-red-500/20 flex items-center gap-1"
                     >
                       <Trash2 className="w-3 h-3" /> Delete
                     </button>
@@ -286,10 +286,10 @@ const RecurringExpenses = () => {
 
       {form && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <form onSubmit={submit} className="glass-card p-6 rounded-2xl w-full max-w-lg border border-white/20 space-y-4 my-8">
+          <form onSubmit={submit} className="glass-card p-6 rounded-2xl w-full max-w-lg border border-black/10 space-y-4 my-8">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">{form.id ? "Edit recurring expense" : "New recurring expense"}</h3>
-              <button type="button" onClick={() => setForm(null)} className="text-slate-400 hover:text-white">
+              <h3 className="text-lg font-bold text-ink">{form.id ? "Edit recurring expense" : "New recurring expense"}</h3>
+              <button type="button" onClick={() => setForm(null)} className="text-neutral-500 hover:text-ink">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -340,22 +340,22 @@ const RecurringExpenses = () => {
             </div>
 
             {!form.id && form.startDate < today && (
-              <label className="flex items-start gap-2 text-sm text-slate-300 cursor-pointer">
+              <label className="flex items-start gap-2 text-sm text-neutral-600 cursor-pointer">
                 <input type="checkbox" checked={form.backfill} onChange={(e) => setForm({ ...form, backfill: e.target.checked })}
                   className="mt-0.5 w-4 h-4 accent-amber-400" />
                 <span>Also add past payments since {fmtDate(form.startDate)} (leave off if you already recorded them)</span>
               </label>
             )}
             {form.id && (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-neutral-500">
                 Changing the schedule applies from today; expenses already recorded aren't changed.
               </p>
             )}
 
             {formError ? (
-              <p className="text-xs text-amber-300">{formError}</p>
+              <p className="text-xs text-yellow-600">{formError}</p>
             ) : (
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-neutral-600">
                 {preview.length > 0
                   ? `${form.backfill && !form.id ? "First dates" : "Next dates"}: ${preview.map(fmtDate).join(", ")}`
                   : "No dates left in this schedule."}
@@ -375,8 +375,8 @@ const RecurringExpenses = () => {
       {confirmDelete && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="glass-card p-6 rounded-2xl w-full max-w-sm border border-red-500/30">
-            <h3 className="text-base font-bold text-white mb-2">Delete “{confirmDelete.description}”?</h3>
-            <p className="text-sm text-slate-300 mb-4">
+            <h3 className="text-base font-bold text-ink mb-2">Delete “{confirmDelete.description}”?</h3>
+            <p className="text-sm text-neutral-600 mb-4">
               No more expenses will be added for it. Expenses it already recorded stay on your Expenses page.
             </p>
             <div className="flex justify-end gap-2">

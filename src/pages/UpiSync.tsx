@@ -276,7 +276,7 @@ const UpiSync = () => {
         <img src={upilogo} alt="Expenso Logo" className="w-8 h-8 object-contain" />
         <div>
           <h1 className="text-3xl font-bold">UPI Sync</h1>
-          <p className="text-slate-300">
+          <p className="text-neutral-600">
             Debits become expenses, credits become income — automatically.
           </p>
         </div>
@@ -286,10 +286,10 @@ const UpiSync = () => {
       <div className="glass-inset my-6 overflow-hidden">
         <button
           onClick={() => toggleSection("info")}
-          className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-white/[0.04] transition-colors"
+          className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-black/[0.035] transition-colors"
         >
-          <span className="flex items-center gap-3 text-sm font-semibold text-white">
-            <Info className="w-5 h-5 flex-shrink-0 text-sky-400" />
+          <span className="flex items-center gap-3 text-sm font-semibold text-ink">
+            <Info className="w-5 h-5 flex-shrink-0 text-sky-600" />
             How UPI capture works
           </span>
           <ChevronDown
@@ -299,7 +299,7 @@ const UpiSync = () => {
           />
         </button>
         {infoOpen && (
-          <p className="px-4 pb-4 pl-12 text-sm text-slate-300">
+          <p className="px-4 pb-4 pl-12 text-sm text-neutral-600">
             Phones don't let websites read the SMS inbox, so Expenso captures
             UPI payments three ways: on Android, open the payment
             SMS/notification and <strong>Share → Expenso</strong> (works once
@@ -321,8 +321,8 @@ const UpiSync = () => {
             onClick={() => toggleSection("capture")}
             className="flex items-center gap-3 text-left flex-1 min-w-0"
           >
-            <Smartphone className="w-6 h-6 text-slate-200 flex-shrink-0" />
-            <span className="text-base sm:text-lg font-semibold text-white truncate">
+            <Smartphone className="w-6 h-6 text-neutral-700 flex-shrink-0" />
+            <span className="text-base sm:text-lg font-semibold text-ink truncate">
               Auto-capture from clipboard
             </span>
             <ChevronDown
@@ -338,18 +338,18 @@ const UpiSync = () => {
             className={`relative w-14 h-8 rounded-full transition-colors flex-shrink-0 border ${
               autoCapture
                 ? "bg-gradient-to-br from-yellow to-amber-400 border-amber-300 shadow-md shadow-amber-400/40"
-                : "bg-white/[0.07] border-white/20"
+                : "bg-black/[0.035] border-black/10"
             }`}
           >
             <span
-              className={`absolute top-1 w-6 h-6 rounded-full bg-[#16171d] shadow transition-all ${
+              className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-all ${
                 autoCapture ? "left-7" : "left-1"
               }`}
             />
           </button>
         </div>
         {captureOpen && (
-          <p className="px-4 sm:px-5 pb-4 sm:pb-5 pl-[52px] sm:pl-[56px] -mt-2 text-sm text-slate-300">
+          <p className="px-4 sm:px-5 pb-4 sm:pb-5 pl-[52px] sm:pl-[56px] -mt-2 text-sm text-neutral-600">
             While this page is open, copied UPI messages are detected
             automatically — {autoCapture ? "currently on." : "currently off."}
           </p>
@@ -384,7 +384,7 @@ const UpiSync = () => {
       {message && (
         <div
           className={`glass-inset p-3 px-4 mb-6 text-sm ${
-            message.kind === "ok" ? "text-emerald-300" : "text-amber-700"
+            message.kind === "ok" ? "text-emerald-600" : "text-amber-700"
           }`}
         >
           {message.text}
@@ -448,8 +448,8 @@ const UpiSync = () => {
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${
                     txn.direction === "debit"
-                      ? "bg-red-500/15 text-red-400"
-                      : "bg-emerald-500/15 text-emerald-400"
+                      ? "bg-red-500/15 text-red-600"
+                      : "bg-emerald-500/15 text-emerald-600"
                   }`}
                 >
                   {txn.direction === "debit" ? (
@@ -467,8 +467,8 @@ const UpiSync = () => {
                     <p
                       className={`font-bold ${
                         txn.direction === "debit"
-                          ? "text-red-400"
-                          : "text-emerald-400"
+                          ? "text-red-600"
+                          : "text-emerald-600"
                       }`}
                     >
                       {txn.direction === "debit" ? "−" : "+"}
@@ -476,13 +476,13 @@ const UpiSync = () => {
                       {txn.amount.toFixed(2)}
                     </p>
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-neutral-500 mt-0.5">
                     {new Date(`${txn.date}T00:00:00`).toLocaleDateString()}
                     {txn.vpa && <> · {txn.vpa}</>}
                     {txn.ref && <> · Ref {txn.ref}</>}
                   </p>
                   {txn.status === "imported" && (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300 mt-1">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 mt-1">
                       <CheckCircle2 className="w-3.5 h-3.5" />{" "}
                       {txn.direction === "debit"
                         ? "Added to expenses"
@@ -495,17 +495,17 @@ const UpiSync = () => {
                     </span>
                   )}
                   {txn.status === "error" && (
-                    <span className="text-xs font-medium text-red-300 mt-1 inline-block">
+                    <span className="text-xs font-medium text-red-600 mt-1 inline-block">
                       Failed to import — try again
                     </span>
                   )}
                   {txn.direction === "credit" && txn.status === "pending" && (
-                    <span className="text-xs text-slate-400 mt-1 inline-block">
+                    <span className="text-xs text-neutral-500 mt-1 inline-block">
                       Credit — will be added to income
                     </span>
                   )}
                   {!txn.dateFound && txn.status === "pending" && (
-                    <span className="text-xs text-amber-300 mt-1 block">
+                    <span className="text-xs text-yellow-600 mt-1 block">
                       No date in this message — today's date will be used
                     </span>
                   )}
@@ -515,7 +515,7 @@ const UpiSync = () => {
                   onClick={() =>
                     setTxns((prev) => prev.filter((t) => t.id !== txn.id))
                   }
-                  className="text-slate-400 hover:text-red-400 transition-colors"
+                  className="text-neutral-500 hover:text-red-600 transition-colors"
                   aria-label="Remove"
                 >
                   <Trash2 className="w-4 h-4" />

@@ -49,9 +49,9 @@ ChartJS.register(
   Filler
 );
 
-// Dark-theme chart defaults
-ChartJS.defaults.color = "#b3b3b3";
-ChartJS.defaults.borderColor = "rgba(255, 255, 255, 0.08)";
+// Light-theme chart defaults
+ChartJS.defaults.color = "#737373";
+ChartJS.defaults.borderColor = "rgba(17, 17, 17, 0.06)";
 
 interface Expense {
   id: string;
@@ -267,13 +267,13 @@ const Reports = () => {
 
     // Health grade from savings rate
     let grade = "No data yet";
-    let gradeTone = "text-gray-400";
+    let gradeTone = "text-neutral-500";
     if (totalIncome > 0 || totalExpenses > 0) {
-      if (savingsRate >= 30) { grade = "Excellent"; gradeTone = "text-emerald-400"; }
-      else if (savingsRate >= 20) { grade = "Great"; gradeTone = "text-emerald-400"; }
-      else if (savingsRate >= 10) { grade = "Good"; gradeTone = "text-yellow-300"; }
-      else if (savingsRate >= 0) { grade = "Needs attention"; gradeTone = "text-amber-400"; }
-      else { grade = "At risk"; gradeTone = "text-red-400"; }
+      if (savingsRate >= 30) { grade = "Excellent"; gradeTone = "text-emerald-600"; }
+      else if (savingsRate >= 20) { grade = "Great"; gradeTone = "text-emerald-600"; }
+      else if (savingsRate >= 10) { grade = "Good"; gradeTone = "text-yellow-600"; }
+      else if (savingsRate >= 0) { grade = "Needs attention"; gradeTone = "text-yellow-600"; }
+      else { grade = "At risk"; gradeTone = "text-red-600"; }
     }
 
     if (totalIncome > 0) {
@@ -379,35 +379,35 @@ const Reports = () => {
       {
         label: "Income",
         data: monthlyData.income,
-        borderColor: "#34d399",
-        backgroundColor: "rgba(52, 211, 153, 0.12)",
+        borderColor: "#16a34a",
+        backgroundColor: "rgba(22, 163, 74, 0.10)",
         fill: true,
         tension: 0.4,
         borderWidth: 2,
         pointRadius: 3,
-        pointBackgroundColor: "#34d399",
+        pointBackgroundColor: "#16a34a",
       },
       {
         label: "Expenses",
         data: monthlyData.expenses,
-        borderColor: "#f87171",
-        backgroundColor: "rgba(248, 113, 113, 0.12)",
+        borderColor: "#dc2626",
+        backgroundColor: "rgba(220, 38, 38, 0.08)",
         fill: true,
         tension: 0.4,
         borderWidth: 2,
         pointRadius: 3,
-        pointBackgroundColor: "#f87171",
+        pointBackgroundColor: "#dc2626",
       },
       {
         label: "Savings",
         data: monthlyData.savings,
-        borderColor: "#fa7041",
-        backgroundColor: "rgba(250, 112, 65, 0.10)",
+        borderColor: "#ea5a0c",
+        backgroundColor: "rgba(234, 90, 12, 0.10)",
         fill: true,
         tension: 0.4,
         borderWidth: 2,
         pointRadius: 3,
-        pointBackgroundColor: "#fa7041",
+        pointBackgroundColor: "#ea5a0c",
       },
     ],
   };
@@ -418,7 +418,7 @@ const Reports = () => {
       {
         data: categoryData.data,
         backgroundColor: categoryData.colors,
-        borderColor: "rgba(10, 10, 11, 0.6)",
+        borderColor: "#ffffff",
         borderWidth: 2,
         hoverOffset: 8,
       },
@@ -433,8 +433,8 @@ const Reports = () => {
         data: weekdayData.totals,
         backgroundColor: weekdayData.totals.map((v) =>
           v === Math.max(...weekdayData.totals) && v > 0
-            ? "rgba(255, 60, 2, 0.85)"
-            : "rgba(250, 112, 65, 0.35)"
+            ? "rgba(234, 90, 12, 0.85)"
+            : "rgba(234, 90, 12, 0.3)"
         ),
         borderRadius: 8,
         borderSkipped: false,
@@ -468,8 +468,8 @@ const Reports = () => {
         },
       },
       tooltip: {
-        backgroundColor: "rgba(28, 29, 35, 0.95)",
-        borderColor: "rgba(255,255,255,0.1)",
+        backgroundColor: "#111111",
+        borderColor: "rgba(17,17,17,0.1)",
         borderWidth: 1,
         padding: 10,
         bodyFont: { size: windowWidth < 640 ? 10 : 12 },
@@ -479,7 +479,7 @@ const Reports = () => {
     scales: {
       y: {
         beginAtZero: true,
-        grid: { color: "rgba(255,255,255,0.05)" },
+        grid: { color: "rgba(17,17,17,0.05)" },
         ticks: {
           callback: (value: any) => `${currency.symbol}${value}`,
           font: { size: windowWidth < 640 ? 10 : 12 },
@@ -503,7 +503,7 @@ const Reports = () => {
     scales: {
       x: {
         beginAtZero: true,
-        grid: { color: "rgba(255,255,255,0.05)" },
+        grid: { color: "rgba(17,17,17,0.05)" },
         ticks: {
           callback: (value: any) => `${currency.symbol}${value}`,
           font: { size: windowWidth < 640 ? 10 : 12 },
@@ -621,9 +621,9 @@ const Reports = () => {
   };
 
   const toneClasses: Record<Insight["tone"], string> = {
-    good: "bg-emerald-500/15 text-emerald-400",
-    warn: "bg-amber-500/15 text-amber-400",
-    neutral: "bg-sky-500/15 text-sky-400",
+    good: "bg-emerald-500/15 text-emerald-600",
+    warn: "bg-amber-500/15 text-yellow-600",
+    neutral: "bg-sky-500/15 text-sky-600",
   };
 
   return (
@@ -633,7 +633,7 @@ const Reports = () => {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold">Reports</h1>
-            <p className="text-slate-300 mt-1 text-sm">
+            <p className="text-neutral-600 mt-1 text-sm">
               Your money, explained — not just charted.
             </p>
           </div>
@@ -647,7 +647,7 @@ const Reports = () => {
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
                     dateRange === range
                       ? "accent-gradient text-white shadow-md shadow-yellow/30"
-                      : "text-slate-300 hover:text-white"
+                      : "text-neutral-600 hover:text-ink"
                   }`}
                 >
                   {range}
@@ -670,24 +670,24 @@ const Reports = () => {
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="lg:w-64 flex-shrink-0">
               <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-5 h-5 text-yellow-300" />
+                <Sparkles className="w-5 h-5 text-yellow-600" />
                 <h2 className="text-lg font-semibold">Smart Summary</h2>
               </div>
-              <p className="text-xs text-gray-400 mb-4">
+              <p className="text-xs text-neutral-500 mb-4">
                 Auto-generated from your data — updates with the filters.
               </p>
               <div className="glass-inset p-4 text-center">
-                <p className="text-xs uppercase tracking-wider text-gray-400 mb-1">
+                <p className="text-xs uppercase tracking-wider text-neutral-500 mb-1">
                   Financial health
                 </p>
                 <p className={`text-2xl font-bold ${gradeTone}`}>{grade}</p>
-                <div className="w-full h-1.5 bg-white/15 rounded-full mt-3 overflow-hidden">
+                <div className="w-full h-1.5 bg-black/[0.07] rounded-full mt-3 overflow-hidden">
                   <div
                     className="h-full accent-gradient rounded-full transition-all"
                     style={{ width: `${Math.min(100, Math.max(4, savingsRate + 30))}%` }}
                   ></div>
                 </div>
-                <p className="text-xs text-gray-400 mt-2">{savingsRate}% savings rate</p>
+                <p className="text-xs text-neutral-500 mt-2">{savingsRate}% savings rate</p>
               </div>
             </div>
             <div className="flex-1 grid sm:grid-cols-2 gap-3">
@@ -698,7 +698,7 @@ const Reports = () => {
                   >
                     <insight.icon className="w-4 h-4" />
                   </span>
-                  <p className="text-sm text-slate-200 leading-snug">{insight.text}</p>
+                  <p className="text-sm text-neutral-700 leading-snug">{insight.text}</p>
                 </div>
               ))}
             </div>
@@ -709,42 +709,42 @@ const Reports = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="glass-card p-5">
             <div className="flex items-center gap-2 mb-2">
-              <TrendingUp className="w-4 h-4 text-emerald-400" />
-              <h3 className="text-sm font-medium text-gray-300">Total Income</h3>
+              <TrendingUp className="w-4 h-4 text-emerald-600" />
+              <h3 className="text-sm font-medium text-neutral-600">Total Income</h3>
             </div>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-2xl font-bold text-ink">
               {currency.symbol}
               {totalIncome.toFixed(2)}
             </p>
           </div>
           <div className="glass-card p-5">
             <div className="flex items-center gap-2 mb-2">
-              <TrendingDown className="w-4 h-4 text-red-400" />
-              <h3 className="text-sm font-medium text-gray-300">Total Expenses</h3>
+              <TrendingDown className="w-4 h-4 text-red-600" />
+              <h3 className="text-sm font-medium text-neutral-600">Total Expenses</h3>
             </div>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-2xl font-bold text-ink">
               {currency.symbol}
               {totalExpenses.toFixed(2)}
             </p>
           </div>
           <div className="glass-card p-5">
             <div className="flex items-center gap-2 mb-2">
-              <Wallet className="w-4 h-4 text-sky-400" />
-              <h3 className="text-sm font-medium text-gray-300">Net Savings</h3>
+              <Wallet className="w-4 h-4 text-sky-600" />
+              <h3 className="text-sm font-medium text-neutral-600">Net Savings</h3>
             </div>
-            <p className={`text-2xl font-bold ${netSavings >= 0 ? "text-white" : "text-red-400"}`}>
+            <p className={`text-2xl font-bold ${netSavings >= 0 ? "text-ink" : "text-red-600"}`}>
               {currency.symbol}
               {netSavings.toFixed(2)}
             </p>
           </div>
           <div className="glass-card p-5">
             <div className="flex items-center gap-2 mb-2">
-              <PiggyBank className="w-4 h-4 text-yellow-300" />
-              <h3 className="text-sm font-medium text-gray-300">Savings Rate</h3>
+              <PiggyBank className="w-4 h-4 text-yellow-600" />
+              <h3 className="text-sm font-medium text-neutral-600">Savings Rate</h3>
             </div>
             <p
               className={`text-2xl font-bold ${
-                savingsRate >= 20 ? "text-emerald-400" : savingsRate >= 0 ? "text-yellow-300" : "text-red-400"
+                savingsRate >= 20 ? "text-emerald-600" : savingsRate >= 0 ? "text-yellow-600" : "text-red-600"
               }`}
             >
               {savingsRate}%
@@ -759,7 +759,7 @@ const Reports = () => {
               <label className="block text-sm font-medium mb-2">Filter by category</label>
               <div className="flex flex-wrap gap-2">
                 {categories.length === 0 && (
-                  <span className="text-sm text-gray-500">No categories in this period</span>
+                  <span className="text-sm text-neutral-400">No categories in this period</span>
                 )}
                 {categories.map((category) => {
                   const active = selectedCategories.includes(category);
@@ -774,7 +774,7 @@ const Reports = () => {
                       className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
                         active
                           ? "accent-gradient text-white border-transparent shadow-md shadow-yellow/25"
-                          : "glass-chip text-slate-300 hover:text-white border-white/10"
+                          : "glass-chip text-neutral-600 hover:text-ink border-black/[0.06]"
                       }`}
                     >
                       {category}
@@ -812,7 +812,7 @@ const Reports = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="glass-card p-4 sm:p-6">
             <h2 className="text-lg font-semibold mb-1">Cash Flow</h2>
-            <p className="text-xs text-gray-400 mb-4">Income vs expenses vs savings, month by month</p>
+            <p className="text-xs text-neutral-500 mb-4">Income vs expenses vs savings, month by month</p>
             <div className="h-[300px] sm:h-[340px]">
               <Line data={lineChartData} options={baseOptions} />
             </div>
@@ -820,7 +820,7 @@ const Reports = () => {
 
           <div className="glass-card p-4 sm:p-6">
             <h2 className="text-lg font-semibold mb-1">Where It Goes</h2>
-            <p className="text-xs text-gray-400 mb-4">Share of spending by category</p>
+            <p className="text-xs text-neutral-500 mb-4">Share of spending by category</p>
             <div className="h-[300px] sm:h-[340px]">
               <Doughnut
                 data={doughnutData}
@@ -842,7 +842,7 @@ const Reports = () => {
 
           <div className="glass-card p-4 sm:p-6">
             <h2 className="text-lg font-semibold mb-1">Spending Rhythm</h2>
-            <p className="text-xs text-gray-400 mb-4">
+            <p className="text-xs text-neutral-500 mb-4">
               Which day of the week costs you the most (highlighted)
             </p>
             <div className="h-[260px] sm:h-[300px]">
@@ -852,7 +852,7 @@ const Reports = () => {
 
           <div className="glass-card p-4 sm:p-6">
             <h2 className="text-lg font-semibold mb-1">Top 5 Categories</h2>
-            <p className="text-xs text-gray-400 mb-4">Your biggest budget lines, ranked</p>
+            <p className="text-xs text-neutral-500 mb-4">Your biggest budget lines, ranked</p>
             <div className="h-[260px] sm:h-[300px]">
               <Bar data={topCategoriesData} options={horizontalBarOptions} />
             </div>

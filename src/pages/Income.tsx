@@ -552,7 +552,7 @@ const Income = () => {
         <div className="grid md:grid-cols-3 gap-6">
           <div className="glass-card p-6">
             <h2 className="text-xl font-semibold mb-2">Total Income</h2>
-            <p className="text-3xl font-bold text-emerald-400">
+            <p className="text-3xl font-bold text-emerald-600">
               {currency.symbol}
               {calculateTotalIncome().toFixed(2)}
             </p>
@@ -560,20 +560,20 @@ const Income = () => {
 
           <div className="glass-card p-6">
             <h2 className="text-xl font-semibold mb-2">Daily Pay</h2>
-            <p className="text-3xl font-bold text-yellow-500">
+            <p className="text-3xl font-bold text-yellow-600">
               {currency.symbol}
               {getDailyPayForDisplay().toFixed(2)}
             </p>
-            <p className="text-gray-300">Per day earnings</p>
+            <p className="text-neutral-600">Per day earnings</p>
           </div>
 
           <div className="glass-card p-6">
             <h2 className="text-xl font-semibold mb-2">Salary After Leaves</h2>
-            <p className="text-3xl font-bold text-sky-400">
+            <p className="text-3xl font-bold text-sky-600">
               {currency.symbol}
               {calculateSalaryAfterLeaves().toFixed(2)}
             </p>
-            <p className="text-gray-300">
+            <p className="text-neutral-600">
               {leaveCount} leave(s) taken ({currency.symbol}
               {(getDailyPayForDisplay() * leaveCount).toFixed(2)} deducted)
             </p>
@@ -603,7 +603,7 @@ const Income = () => {
                   className="w-full px-3 py-2 border rounded"
                   required
                 />
-                <p className="text-sm text-gray-400 mt-1">
+                <p className="text-sm text-neutral-500 mt-1">
                   Daily pay will be: {currency.symbol}
                   {newIncome.in_hand_amount
                     ? (
@@ -823,7 +823,7 @@ const Income = () => {
                   className="w-full px-3 py-2 border rounded"
                   required
                 />
-                <p className="text-sm text-gray-400 mt-1">
+                <p className="text-sm text-neutral-500 mt-1">
                   Daily pay will be: {currency.symbol}
                   {newIncome.in_hand_amount
                     ? (
@@ -931,26 +931,26 @@ const Income = () => {
                         {(income.in_hand_amount || income.amount).toFixed(2)}
                       </span>
                     )}
-                    <span className="text-sm text-gray-400">
+                    <span className="text-sm text-neutral-500">
                       {new Date(income.date).toLocaleDateString()}
                     </span>
                   </div>
                   {!income.is_holiday && (
                     <>
-                      <p className="text-gray-300">{income.description}</p>
-                      <span className="inline-block bg-white/10 px-2 py-1 rounded text-sm">
+                      <p className="text-neutral-600">{income.description}</p>
+                      <span className="inline-block bg-black/[0.04] px-2 py-1 rounded text-sm">
                         {income.category?.name}
                       </span>
                     </>
                   )}
                   {income.is_holiday && (
-                    <p className="text-sm text-gray-400 mt-2">
+                    <p className="text-sm text-neutral-500 mt-2">
                       {income.holiday_type === "leave"
                         ? "🏖️ Leave"
                         : "🎉 Festival"}
                       : {income.holiday_reason}
                       {income.holiday_type === "leave" && (
-                        <span className="text-red-400 ml-2">
+                        <span className="text-red-600 ml-2">
                           (Deduction: {currency.symbol}
                           {getDailyPayForDisplay().toFixed(2)})
                         </span>
@@ -962,14 +962,14 @@ const Income = () => {
                   {!income.is_holiday && (
                     <button
                       onClick={() => handleEditIncome(income)}
-                      className="text-sky-400 hover:text-sky-400"
+                      className="text-sky-600 hover:text-sky-700"
                     >
                       <Edit2 className="w-5 h-5" />
                     </button>
                   )}
                   <button
                     onClick={() => handleDeleteIncome(income.id)}
-                    className="text-red-400 hover:text-red-400"
+                    className="text-red-600 hover:text-red-600"
                   >
                     <Trash2 className="w-5 h-5" />
                   </button>
@@ -983,7 +983,7 @@ const Income = () => {
           <div className="flex justify-between items-center mb-4">
             <button
               onClick={() => setSelectedKey((key) => shiftCycleKey(key, -1))}
-              className="p-2 hover:bg-white/10 rounded"
+              className="p-2 hover:bg-black/[0.04] rounded"
             >
               Previous Month
             </button>
@@ -992,7 +992,7 @@ const Income = () => {
             </h2>
             <button
               onClick={() => setSelectedKey((key) => shiftCycleKey(key, 1))}
-              className="p-2 hover:bg-white/10 rounded"
+              className="p-2 hover:bg-black/[0.04] rounded"
             >
               Next Month
             </button>
@@ -1037,14 +1037,14 @@ const Income = () => {
                     p-2 border rounded min-h-[100px] cursor-pointer
                     ${
                       date.getMonth() === selectedMonth.getMonth()
-                        ? "bg-[#16171d]"
-                        : "bg-white/5"
+                        ? "bg-white"
+                        : "bg-black/[0.04]"
                     }
                     ${isHoliday ? "border-red-200" : ""}
                     hover:bg-white/5 transition-colors
                   `}
                 >
-                  <div className="text-right text-sm text-gray-300">
+                  <div className="text-right text-sm text-neutral-600">
                     {date.getDate()}
                   </div>
                   {dayIncomes.length > 0 && (
@@ -1056,13 +1056,13 @@ const Income = () => {
                         </div>
                       )}
                       {dayIncomes.map((income) => (
-                        <div key={income.id} className="text-xs text-gray-400">
+                        <div key={income.id} className="text-xs text-neutral-500">
                           {income.is_holiday ? (
                             <span
                               className={
                                 income.holiday_type === "leave"
-                                  ? "text-red-400"
-                                  : "text-emerald-400"
+                                  ? "text-red-600"
+                                  : "text-emerald-600"
                               }
                             >
                               {income.holiday_reason}

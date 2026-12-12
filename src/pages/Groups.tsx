@@ -84,11 +84,11 @@ const Groups = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl accent-gradient flex items-center justify-center shadow-md shadow-yellow/25">
-            <Users className="w-5 h-5 text-white" />
+            <Users className="w-5 h-5 text-ink" />
           </div>
           <div>
             <h1 className="text-3xl font-bold">Groups</h1>
-            <p className="text-slate-300 text-sm">Split shared expenses and settle up with friends.</p>
+            <p className="text-neutral-600 text-sm">Split shared expenses and settle up with friends.</p>
           </div>
         </div>
         <Button onClick={() => setIsCreateOpen(true)} variant="primary">
@@ -100,11 +100,11 @@ const Groups = () => {
       {message && (
         <div
           className={`glass-inset p-3 px-4 mb-6 text-sm flex items-start justify-between gap-3 ${
-            message.kind === "ok" ? "text-emerald-300" : "text-red-300"
+            message.kind === "ok" ? "text-emerald-600" : "text-red-600"
           }`}
         >
           <span>{message.text}</span>
-          <button onClick={() => setMessage(null)} className="text-slate-400 hover:text-white" aria-label="Dismiss">
+          <button onClick={() => setMessage(null)} className="text-neutral-500 hover:text-ink" aria-label="Dismiss">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -121,8 +121,8 @@ const Groups = () => {
             {invitations.map((inv) => (
               <div key={inv.invitation_id} className="glass-inset p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <p className="font-semibold text-white">{inv.group_name}</p>
-                  <p className="text-xs text-slate-400">
+                  <p className="font-semibold text-ink">{inv.group_name}</p>
+                  <p className="text-xs text-neutral-500">
                     {inv.inviter_name} invited you · {new Date(inv.created_at).toLocaleDateString()}
                   </p>
                 </div>
@@ -158,11 +158,11 @@ const Groups = () => {
 
       {/* My groups */}
       {isLoading ? (
-        <div className="glass-card p-10 flex items-center justify-center text-slate-300 gap-2">
+        <div className="glass-card p-10 flex items-center justify-center text-neutral-600 gap-2">
           <Loader2 className="w-5 h-5 animate-spin" /> Loading groups…
         </div>
       ) : loadError ? (
-        <div className="glass-card p-6 text-red-300 flex items-center justify-between gap-3">
+        <div className="glass-card p-6 text-red-600 flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
             <AlertCircle className="w-5 h-5" /> {loadError}
           </span>
@@ -172,9 +172,9 @@ const Groups = () => {
         </div>
       ) : groups.length === 0 ? (
         <div className="glass-card p-10 text-center">
-          <Users className="w-10 h-10 mx-auto text-slate-400 mb-3" />
-          <p className="text-white font-semibold">No groups yet</p>
-          <p className="text-slate-400 text-sm mt-1 mb-4">
+          <Users className="w-10 h-10 mx-auto text-neutral-500 mb-3" />
+          <p className="text-ink font-semibold">No groups yet</p>
+          <p className="text-neutral-500 text-sm mt-1 mb-4">
             Create a group for a trip, your flat or a dinner, then invite people by their Expenso email.
           </p>
           <Button onClick={() => setIsCreateOpen(true)} variant="primary" size="sm">
@@ -189,22 +189,22 @@ const Groups = () => {
               <Link
                 key={g.group_id}
                 to={`/groups/${g.group_id}`}
-                className="glass-card p-5 hover:bg-white/[0.06] transition-colors group block"
+                className="glass-card p-5 hover:bg-black/[0.035] transition-colors group block"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-white truncate">{g.name}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="font-semibold text-ink truncate">{g.name}</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">
                       {g.member_count} member{g.member_count === 1 ? "" : "s"} ·{" "}
                       {formatGroupMoney(g.total_expenses, g.currency_code)} spent
                       {g.role === "owner" && g.pending_invitations > 0 && ` · ${g.pending_invitations} pending`}
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-white flex-shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:text-ink flex-shrink-0" />
                 </div>
                 <p
                   className={`mt-3 text-sm font-semibold ${
-                    bal > 0 ? "text-emerald-400" : bal < 0 ? "text-red-400" : "text-slate-300"
+                    bal > 0 ? "text-emerald-600" : bal < 0 ? "text-red-600" : "text-neutral-600"
                   }`}
                 >
                   {bal > 0
@@ -222,10 +222,10 @@ const Groups = () => {
       {/* Create group modal */}
       {isCreateOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <form onSubmit={handleCreate} className="glass-card p-6 rounded-2xl w-full max-w-md border border-white/20 space-y-4">
+          <form onSubmit={handleCreate} className="glass-card p-6 rounded-2xl w-full max-w-md border border-black/10 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">New group</h3>
-              <button type="button" onClick={() => setIsCreateOpen(false)} className="text-slate-400 hover:text-white">
+              <h3 className="text-lg font-bold text-ink">New group</h3>
+              <button type="button" onClick={() => setIsCreateOpen(false)} className="text-neutral-500 hover:text-ink">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -249,7 +249,7 @@ const Groups = () => {
                 className="w-full px-3 py-2"
               />
             </div>
-            <p className="text-xs text-slate-400">Amounts in this group use {currency.code}.</p>
+            <p className="text-xs text-neutral-500">Amounts in this group use {currency.code}.</p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setIsCreateOpen(false)}>
                 Cancel

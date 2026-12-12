@@ -793,27 +793,27 @@ const Expenses = () => {
     if (month === "all") {
       return {
         label: "All Months",
-        color: "bg-blue-500/10 text-blue-300 border-blue-500/30",
+        color: "bg-blue-500/10 text-sky-600 border-blue-500/30",
         isCurrent: false,
       };
     }
     if (month < currentSystemMonth) {
       return {
         label: "Past Month",
-        color: "bg-amber-500/10 text-amber-300 border-amber-500/30",
+        color: "bg-amber-500/10 text-yellow-600 border-amber-500/30",
         isCurrent: false,
       };
     }
     if (month > currentSystemMonth) {
       return {
         label: "Coming Month",
-        color: "bg-purple-500/10 text-purple-300 border-purple-500/30",
+        color: "bg-purple-500/10 text-violet-600 border-purple-500/30",
         isCurrent: false,
       };
     }
     return {
       label: "Current Month",
-      color: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30",
+      color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30",
       isCurrent: true,
     };
   };
@@ -823,16 +823,16 @@ const Expenses = () => {
   return (
     <div className="container mx-auto px-3 sm:px-4 py-6 sm:py-8 max-w-7xl">
       {/* Month Navigation Control Bar */}
-      <div className="mb-6 glass-card p-4 flex flex-col sm:flex-row justify-between items-center gap-4 border border-white/10 shadow-lg">
+      <div className="mb-6 glass-card p-4 flex flex-col sm:flex-row justify-between items-center gap-4 border border-black/[0.06] shadow-lg">
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <div className="p-2.5 rounded-xl bg-yellow/10 text-yellow flex-shrink-0">
             <CalendarIcon className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-white">
+            <h2 className="text-sm sm:text-base font-bold text-ink">
               Expense Period Filter
             </h2>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-neutral-500">
               View expenses for specific months or all time
             </p>
           </div>
@@ -842,7 +842,7 @@ const Expenses = () => {
           <div className="flex items-center gap-1">
             <button
               onClick={() => changeMonth(-1)}
-              className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-gray-300 transition-colors"
+              className="p-2 rounded-xl bg-black/[0.035] hover:bg-black/[0.04] border border-black/[0.06] text-neutral-600 transition-colors"
               title="Previous Month"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -854,12 +854,12 @@ const Expenses = () => {
               onChange={(e) => {
                 if (e.target.value) setSelectedMonth(e.target.value);
               }}
-              className="px-3 py-1.5 rounded-xl border border-white/10 bg-[#1c1d23] text-white text-xs sm:text-sm font-semibold focus:border-yellow"
+              className="px-3 py-1.5 rounded-xl border border-black/[0.06] bg-white text-ink text-xs sm:text-sm font-semibold focus:border-yellow"
             />
 
             <button
               onClick={() => changeMonth(1)}
-              className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-gray-300 transition-colors"
+              className="p-2 rounded-xl bg-black/[0.035] hover:bg-black/[0.04] border border-black/[0.06] text-neutral-600 transition-colors"
               title="Next Month"
             >
               <ChevronRight className="w-4 h-4" />
@@ -874,8 +874,8 @@ const Expenses = () => {
             onClick={() => setSelectedMonth("all")}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
               selectedMonth === "all"
-                ? "bg-yellow/20 border-yellow text-white shadow-md shadow-yellow/10"
-                : "bg-white/[0.05] border-white/10 text-gray-400 hover:text-white"
+                ? "bg-yellow/20 border-yellow text-ink shadow-md shadow-yellow/10"
+                : "bg-black/[0.035] border-black/[0.06] text-neutral-500 hover:text-ink"
             }`}
           >
             All Months
@@ -884,7 +884,7 @@ const Expenses = () => {
           {!monthStatus.isCurrent && selectedMonth !== "all" && (
             <button
               onClick={() => setSelectedMonth(currentSystemMonth)}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/10 text-gray-200 border border-white/10 transition-all flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-black/[0.035] hover:bg-black/[0.04] text-neutral-700 border border-black/[0.06] transition-all flex items-center gap-1.5"
               title="Switch to current system month"
             >
               <RotateCcw className="w-3.5 h-3.5 text-yellow" />
@@ -896,19 +896,19 @@ const Expenses = () => {
 
       {/* Exceeded Budgets Banner */}
       {exceededBudgets.length > 0 && (
-        <div className="mb-6 rounded-2xl bg-gradient-to-r from-rose-950/60 to-red-900/40 border border-rose-500/30 p-4 sm:p-5 backdrop-blur-xl shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="mb-6 rounded-2xl bg-red-50 border border-red-200 p-4 sm:p-5 backdrop-blur-xl shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-rose-500/20 text-rose-300 mt-0.5 flex-shrink-0">
+            <div className="p-2.5 rounded-xl bg-rose-500/20 text-red-600 mt-0.5 flex-shrink-0">
               <AlertTriangle className="w-5 h-5 animate-pulse" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-rose-200">
+              <h3 className="text-sm sm:text-base font-bold text-red-600">
                 Budget Alert: Exceeded Categories
               </h3>
               <ul className="mt-1 space-y-1">
                 {exceededBudgets.map((budget, index) => (
-                  <li key={index} className="text-xs text-rose-300">
-                    <strong className="text-white">
+                  <li key={index} className="text-xs text-red-600">
+                    <strong className="text-ink">
                       {budget.categoryName}:
                     </strong>{" "}
                     Spent {currency.symbol}
@@ -921,7 +921,7 @@ const Expenses = () => {
           </div>
           <Link
             to="/budget"
-            className="w-full md:w-auto text-center px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/30 transition-all"
+            className="w-full md:w-auto text-center px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-red-600 border border-rose-500/30 transition-all"
           >
             Review Budget
           </Link>
@@ -932,7 +932,7 @@ const Expenses = () => {
       <div className="flex flex-col gap-6 mb-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2 sm:gap-3 flex-wrap">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink flex items-center gap-2 sm:gap-3 flex-wrap">
               Expense Tracking
               <span className="text-xs px-2.5 py-1 rounded-full bg-yellow/10 text-yellow border border-yellow/20 font-medium">
                 {selectedMonth === "all" ? "All Time" : getPayCycleRange(selectedMonth).label}
@@ -941,7 +941,7 @@ const Expenses = () => {
                 {monthStatus.label}
               </span>
             </h1>
-            <p className="text-gray-400 text-xs sm:text-sm mt-1">
+            <p className="text-neutral-500 text-xs sm:text-sm mt-1">
               Log, categorize, and analyze your daily transactions effortlessly
             </p>
           </div>
@@ -952,41 +952,41 @@ const Expenses = () => {
               onClick={() =>
                 setViewMode(viewMode === "list" ? "calendar" : "list")
               }
-              className="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-white/[0.05] border border-white/10 text-gray-300 hover:bg-white/10 transition-all flex items-center justify-center gap-2"
+              className="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-black/[0.035] border border-black/[0.06] text-neutral-600 hover:bg-black/[0.04] transition-all flex items-center justify-center gap-2"
             >
-              <Calendar className="w-4 h-4 text-sky-400" />
+              <Calendar className="w-4 h-4 text-sky-600" />
               <span>{viewMode === "list" ? "Calendar" : "List"}</span>
             </button>
 
             <button
               onClick={() => navigate("/upi-sync")}
-              className="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/20 transition-all flex items-center justify-center gap-2"
+              className="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-indigo-500/10 border border-indigo-500/30 text-violet-600 hover:bg-indigo-500/20 transition-all flex items-center justify-center gap-2"
             >
-              <Zap className="w-4 h-4 text-indigo-400" />
+              <Zap className="w-4 h-4 text-violet-600" />
               <span>UPI Sync</span>
             </button>
 
             <button
               onClick={exportToExcel}
-              className="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-white/[0.05] border border-white/10 text-gray-300 hover:bg-white/10 transition-all flex items-center justify-center gap-2"
+              className="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-black/[0.035] border border-black/[0.06] text-neutral-600 hover:bg-black/[0.04] transition-all flex items-center justify-center gap-2"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
               <span>Excel</span>
             </button>
 
             <button
               onClick={exportToPDF}
-              className="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-white/[0.05] border border-white/10 text-gray-300 hover:bg-white/10 transition-all flex items-center justify-center gap-2"
+              className="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-black/[0.035] border border-black/[0.06] text-neutral-600 hover:bg-black/[0.04] transition-all flex items-center justify-center gap-2"
             >
-              <FilePdf className="w-4 h-4 text-rose-400" />
+              <FilePdf className="w-4 h-4 text-red-600" />
               <span>PDF</span>
             </button>
 
             <button
               onClick={() => setIsShareModalOpen(true)}
-              className="col-span-1 sm:col-span-1 px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-white/[0.05] border border-white/10 text-gray-300 hover:bg-white/10 transition-all flex items-center justify-center gap-2"
+              className="col-span-1 sm:col-span-1 px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-black/[0.035] border border-black/[0.06] text-neutral-600 hover:bg-black/[0.04] transition-all flex items-center justify-center gap-2"
             >
-              <Share2 className="w-4 h-4 text-indigo-400" />
+              <Share2 className="w-4 h-4 text-violet-600" />
               <span>Share</span>
             </button>
 
@@ -1014,52 +1014,52 @@ const Expenses = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           <div className="glass-card p-5 sm:p-6 relative overflow-hidden group hover:border-emerald-500/30 transition-all duration-300">
             <div className="flex justify-between items-start mb-2 sm:mb-3">
-              <span className="text-xs sm:text-sm font-medium text-gray-400">
+              <span className="text-xs sm:text-sm font-medium text-neutral-500">
                 {selectedMonth === "all" ? "Total Income (All Time)" : "Monthly Income"}
               </span>
-              <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400">
+              <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600">
                 <Wallet className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">
+            <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 tracking-tight">
               {currency.symbol}
               {effectiveIncome.toFixed(2)}
             </div>
-            <p className="text-[11px] sm:text-xs text-gray-400 mt-2 flex items-center gap-1">
-              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
+            <p className="text-[11px] sm:text-xs text-neutral-500 mt-2 flex items-center gap-1">
+              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-600" />
               In-hand earnings available
             </p>
           </div>
 
           <div className="glass-card p-5 sm:p-6 relative overflow-hidden group hover:border-rose-500/30 transition-all duration-300">
             <div className="flex justify-between items-start mb-2 sm:mb-3">
-              <span className="text-xs sm:text-sm font-medium text-gray-400">
+              <span className="text-xs sm:text-sm font-medium text-neutral-500">
                 Total Expenses (
                 {selectedMonth === "all" ? "All Time" : selectedMonth})
               </span>
-              <div className="p-2 sm:p-2.5 rounded-xl bg-rose-500/10 text-rose-400">
+              <div className="p-2 sm:p-2.5 rounded-xl bg-rose-500/10 text-red-600">
                 <CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-rose-400 tracking-tight">
+            <div className="text-2xl sm:text-3xl font-extrabold text-red-600 tracking-tight">
               {currency.symbol}
               {calculateTotalExpenses().toFixed(2)}
             </div>
-            <p className="text-[11px] sm:text-xs text-gray-400 mt-2">
+            <p className="text-[11px] sm:text-xs text-neutral-500 mt-2">
               Across {filterExpenses().length} records logged
             </p>
           </div>
 
           <div className="glass-card p-5 sm:p-6 sm:col-span-2 lg:col-span-1 relative overflow-hidden group hover:border-sky-500/30 transition-all duration-300">
             <div className="flex justify-between items-start mb-2 sm:mb-3">
-              <span className="text-xs sm:text-sm font-medium text-gray-400">
+              <span className="text-xs sm:text-sm font-medium text-neutral-500">
                 Net Remaining Balance
               </span>
               <div
                 className={`p-2 sm:p-2.5 rounded-xl ${
                   calculateIncomeAfterExpenses() >= 0
-                    ? "bg-emerald-500/10 text-emerald-400"
-                    : "bg-rose-500/10 text-rose-400"
+                    ? "bg-emerald-500/10 text-emerald-600"
+                    : "bg-rose-500/10 text-red-600"
                 }`}
               >
                 <PiggyBank className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1068,14 +1068,14 @@ const Expenses = () => {
             <div
               className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${
                 calculateIncomeAfterExpenses() >= 0
-                  ? "text-emerald-400"
-                  : "text-rose-400"
+                  ? "text-emerald-600"
+                  : "text-red-600"
               }`}
             >
               {currency.symbol}
               {calculateIncomeAfterExpenses().toFixed(2)}
             </div>
-            <p className="text-[11px] sm:text-xs text-gray-400 mt-2">
+            <p className="text-[11px] sm:text-xs text-neutral-500 mt-2">
               Income minus filtered total expenses
             </p>
           </div>
@@ -1085,15 +1085,15 @@ const Expenses = () => {
       {/* Share Modal */}
       {isShareModalOpen && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4">
-          <div className="glass-modal p-5 sm:p-6 w-full max-w-md border border-white/10 shadow-2xl rounded-2xl max-h-[90vh] overflow-y-auto">
+          <div className="glass-modal p-5 sm:p-6 w-full max-w-md border border-black/[0.06] shadow-2xl rounded-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                <Share2 className="w-5 h-5 text-indigo-400" />
+              <h2 className="text-lg sm:text-xl font-bold text-ink flex items-center gap-2">
+                <Share2 className="w-5 h-5 text-violet-600" />
                 Share Expense Report
               </h2>
               <button
                 onClick={() => setIsShareModalOpen(false)}
-                className="text-gray-400 hover:text-white transition-colors"
+                className="text-neutral-500 hover:text-ink transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1101,13 +1101,13 @@ const Expenses = () => {
             <div className="space-y-3">
               <button
                 onClick={() => shareFile("whatsapp")}
-                className="w-full py-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-semibold text-sm transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-600 font-semibold text-sm transition-all flex items-center justify-center gap-2"
               >
                 Share via WhatsApp
               </button>
               <button
                 onClick={() => shareFile("email")}
-                className="w-full py-3 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 font-semibold text-sm transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-600 font-semibold text-sm transition-all flex items-center justify-center gap-2"
               >
                 Share via Email
               </button>
@@ -1121,13 +1121,13 @@ const Expenses = () => {
         <div className="flex items-center justify-between gap-4 mb-3 sm:mb-4">
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-yellow" />
-            <h2 className="text-sm sm:text-base font-bold text-white">
+            <h2 className="text-sm sm:text-base font-bold text-ink">
               Filter by Category
             </h2>
           </div>
           <button
             onClick={() => setIsAddingCategory(true)}
-            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/10 border border-white/10 text-gray-200 transition-all flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-black/[0.035] hover:bg-black/[0.04] border border-black/[0.06] text-neutral-700 transition-all flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5 text-yellow" />
             New Category
@@ -1139,8 +1139,8 @@ const Expenses = () => {
             onClick={() => setSelectedCategories([])}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 border ${
               selectedCategories.length === 0
-                ? "bg-yellow/20 border-yellow text-white shadow-md shadow-yellow/10"
-                : "bg-white/[0.04] border-white/10 text-gray-400 hover:text-white"
+                ? "bg-yellow/20 border-yellow text-ink shadow-md shadow-yellow/10"
+                : "bg-black/[0.035] border-black/[0.06] text-neutral-500 hover:text-ink"
             }`}
           >
             All ({filterExpenses().length})
@@ -1165,11 +1165,11 @@ const Expenses = () => {
                   style={{
                     backgroundColor: isSelected
                       ? `${category.color}33`
-                      : "rgba(255,255,255,0.04)",
+                      : "rgba(17,17,17,0.04)",
                     borderColor: isSelected
                       ? category.color
-                      : "rgba(255,255,255,0.1)",
-                    color: isSelected ? "#ffffff" : "#9ca3af",
+                      : "rgba(17,17,17,0.12)",
+                    color: isSelected ? "#111111" : "#737373",
                   }}
                 >
                   <span
@@ -1185,7 +1185,7 @@ const Expenses = () => {
                     e.stopPropagation();
                     handleDeleteCategory(category.id);
                   }}
-                  className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-rose-400 transition-all ml-0.5"
+                  className="opacity-0 group-hover:opacity-100 p-1 text-neutral-500 hover:text-red-600 transition-all ml-0.5"
                   title="Delete category"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -1199,22 +1199,22 @@ const Expenses = () => {
       {/* Add Category Modal */}
       {isAddingCategory && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4">
-          <div className="glass-modal p-5 sm:p-6 w-full max-w-md border border-white/10 shadow-2xl rounded-2xl max-h-[90vh] overflow-y-auto">
+          <div className="glass-modal p-5 sm:p-6 w-full max-w-md border border-black/[0.06] shadow-2xl rounded-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <h2 className="text-lg sm:text-xl font-bold text-ink flex items-center gap-2">
                 <Tag className="w-5 h-5 text-yellow" />
                 Add Category
               </h2>
               <button
                 onClick={() => setIsAddingCategory(false)}
-                className="text-gray-400 hover:text-white transition-colors"
+                className="text-neutral-500 hover:text-ink transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleAddCategory} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-gray-300">
+                <label className="block text-sm font-medium mb-1.5 text-neutral-600">
                   Category Name
                 </label>
                 <input
@@ -1224,12 +1224,12 @@ const Expenses = () => {
                     setNewCategory({ ...newCategory, name: e.target.value })
                   }
                   placeholder="e.g. Groceries, Utility"
-                  className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.06] text-white"
+                  className="w-full px-4 py-2.5 rounded-xl border border-black/[0.06] bg-black/[0.035] text-ink"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-300">
+                <label className="block text-sm font-medium mb-2 text-neutral-600">
                   Pick Accent Color
                 </label>
                 <div className="grid grid-cols-5 gap-2.5 sm:gap-3">
@@ -1267,9 +1267,9 @@ const Expenses = () => {
       {/* Add / Edit Expense Modal */}
       {isAddingExpense && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4">
-          <div className="glass-modal p-5 sm:p-6 w-full max-w-md border border-white/10 shadow-2xl rounded-2xl max-h-[90vh] overflow-y-auto">
+          <div className="glass-modal p-5 sm:p-6 w-full max-w-md border border-black/[0.06] shadow-2xl rounded-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4 sm:mb-5">
-              <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <h2 className="text-lg sm:text-xl font-bold text-ink flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-yellow" />
                 {editingExpenseId ? "Edit Expense" : "Log New Expense"}
               </h2>
@@ -1278,14 +1278,14 @@ const Expenses = () => {
                   setIsAddingExpense(false);
                   setEditingExpenseId(null);
                 }}
-                className="text-gray-400 hover:text-white transition-colors"
+                className="text-neutral-500 hover:text-ink transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleAddOrUpdateExpense} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-gray-300">
+                <label className="block text-sm font-medium mb-1.5 text-neutral-600">
                   Amount ({currency.symbol})
                 </label>
                 <input
@@ -1296,12 +1296,12 @@ const Expenses = () => {
                     setNewExpense({ ...newExpense, amount: e.target.value })
                   }
                   placeholder="0.00"
-                  className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.06] text-white text-base sm:text-lg font-bold"
+                  className="w-full px-4 py-2.5 rounded-xl border border-black/[0.06] bg-black/[0.035] text-ink text-base sm:text-lg font-bold"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-gray-300">
+                <label className="block text-sm font-medium mb-1.5 text-neutral-600">
                   Description
                 </label>
                 <input
@@ -1314,12 +1314,12 @@ const Expenses = () => {
                     })
                   }
                   placeholder="e.g. Dinner, Rent"
-                  className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.06] text-white"
+                  className="w-full px-4 py-2.5 rounded-xl border border-black/[0.06] bg-black/[0.035] text-ink"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-gray-300">
+                <label className="block text-sm font-medium mb-1.5 text-neutral-600">
                   Date
                 </label>
                 <input
@@ -1328,12 +1328,12 @@ const Expenses = () => {
                   onChange={(e) =>
                     setNewExpense({ ...newExpense, date: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.06] text-white"
+                  className="w-full px-4 py-2.5 rounded-xl border border-black/[0.06] bg-black/[0.035] text-ink"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-300">
+                <label className="block text-sm font-medium mb-2 text-neutral-600">
                   Assign Categories
                 </label>
                 <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto pr-1">
@@ -1359,11 +1359,11 @@ const Expenses = () => {
                         style={{
                           backgroundColor: isSelected
                             ? category.color
-                            : "rgba(255,255,255,0.05)",
+                            : "rgba(17,17,17,0.04)",
                           borderColor: isSelected
                             ? category.color
-                            : "rgba(255,255,255,0.1)",
-                          color: isSelected ? "#ffffff" : "#9ca3af",
+                            : "rgba(17,17,17,0.12)",
+                          color: isSelected ? "#111111" : "#737373",
                         }}
                       >
                         <Tag className="w-3.5 h-3.5" />
@@ -1405,12 +1405,12 @@ const Expenses = () => {
             return (
               <div
                 key={date}
-                className="glass-card p-4 sm:p-5 border border-white/10 hover:border-white/20 transition-all shadow-xl"
+                className="glass-card p-4 sm:p-5 border border-black/[0.06] hover:border-black/10 transition-all shadow-xl"
               >
-                <div className="flex justify-between items-center mb-3 sm:mb-4 pb-2.5 sm:pb-3 border-b border-white/10">
+                <div className="flex justify-between items-center mb-3 sm:mb-4 pb-2.5 sm:pb-3 border-b border-black/[0.06]">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-yellow flex-shrink-0" />
-                    <h3 className="font-bold text-white text-xs sm:text-base">
+                    <h3 className="font-bold text-ink text-xs sm:text-base">
                       {new Date(date).toLocaleDateString("en-US", {
                         weekday: "short",
                         year: "numeric",
@@ -1419,7 +1419,7 @@ const Expenses = () => {
                       })}
                     </h3>
                   </div>
-                  <span className="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 sm:py-1 rounded-full bg-rose-500/10 text-rose-300 border border-rose-500/20">
+                  <span className="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 sm:py-1 rounded-full bg-rose-500/10 text-red-600 border border-rose-500/20">
                     Total: {currency.symbol}
                     {dayTotal.toFixed(2)}
                   </span>
@@ -1429,20 +1429,20 @@ const Expenses = () => {
                   {dayExpenses.map((expense: Expense) => (
                     <div
                       key={expense.id}
-                      className="glass-inset p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:border-white/20 transition-all group"
+                      className="glass-inset p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:border-black/10 transition-all group"
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-baseline justify-between sm:justify-start gap-2">
-                          <span className="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+                          <span className="text-lg sm:text-xl font-extrabold text-ink tracking-tight">
                             {currency.symbol}
                             {expense.amount.toFixed(2)}
                           </span>
-                          <span className="text-xs sm:text-sm font-semibold text-gray-200 truncate max-w-full">
+                          <span className="text-xs sm:text-sm font-semibold text-neutral-700 truncate max-w-full">
                             {expense.description}
                           </span>
                           {expense.recurring_expense_id && (
                             <span
-                              className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30"
+                              className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-600 border border-sky-500/30"
                               title="Added automatically from a recurring expense"
                             >
                               Recurring
@@ -1469,17 +1469,17 @@ const Expenses = () => {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 justify-end pt-2 sm:pt-0 border-t border-white/5 sm:border-t-0">
+                      <div className="flex items-center gap-2 justify-end pt-2 sm:pt-0 border-t border-black/[0.06] sm:border-t-0">
                         <button
                           onClick={() => handleEditExpense(expense)}
-                          className="p-2 rounded-xl bg-white/[0.05] hover:bg-sky-500/20 border border-white/10 text-sky-400 hover:text-sky-300 transition-colors"
+                          className="p-2 rounded-xl bg-black/[0.035] hover:bg-sky-500/20 border border-black/[0.06] text-sky-600 hover:text-sky-700 transition-colors"
                           title="Edit expense"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDeleteExpense(expense.id)}
-                          className="p-2 rounded-xl bg-white/[0.05] hover:bg-rose-500/20 border border-white/10 text-rose-400 hover:text-rose-300 transition-colors"
+                          className="p-2 rounded-xl bg-black/[0.035] hover:bg-rose-500/20 border border-black/[0.06] text-red-600 hover:text-red-600 transition-colors"
                           title="Delete expense"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1493,15 +1493,15 @@ const Expenses = () => {
           })}
 
           {filterExpenses().length === 0 && (
-            <div className="glass-card p-8 sm:p-12 text-center border border-dashed border-white/20 rounded-2xl">
+            <div className="glass-card p-8 sm:p-12 text-center border border-dashed border-black/10 rounded-2xl">
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-yellow/10 text-yellow flex items-center justify-center mx-auto mb-4 border border-yellow/20">
                 <CreditCard className="w-7 h-7 sm:w-8 sm:h-8" />
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-white mb-1">
+              <h3 className="text-lg sm:text-xl font-bold text-ink mb-1">
                 No Expenses Logged for{" "}
                 {selectedMonth === "all" ? "All Time" : selectedMonth}
               </h3>
-              <p className="text-gray-400 text-xs sm:text-sm max-w-md mx-auto mb-6">
+              <p className="text-neutral-500 text-xs sm:text-sm max-w-md mx-auto mb-6">
                 Add an expense or select a different month to view
                 transactions.
               </p>
@@ -1534,10 +1534,10 @@ const Expenses = () => {
 
             return (
               <>
-                <div className="flex flex-col sm:flex-row justify-between items-center mb-4 pb-3 border-b border-white/10 gap-3">
+                <div className="flex flex-col sm:flex-row justify-between items-center mb-4 pb-3 border-b border-black/[0.06] gap-3">
                   <div className="flex items-center gap-2">
                     <CalendarIcon className="w-5 h-5 text-yellow" />
-                    <h2 className="text-base sm:text-lg font-bold text-white">
+                    <h2 className="text-base sm:text-lg font-bold text-ink">
                       {firstDayObj.toLocaleDateString("en-US", {
                         month: "long",
                         year: "numeric",
@@ -1546,24 +1546,24 @@ const Expenses = () => {
                     </h2>
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs text-gray-400">
+                  <div className="flex items-center gap-3 text-xs text-neutral-500">
                     <span className="flex items-center gap-1.5">
                       <span className="w-2.5 h-2.5 rounded-full bg-yellow" />
                       Active Month
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-black/[0.07]" />
                       Other Month
                     </span>
                   </div>
                 </div>
 
-                <p className="sm:hidden text-[11px] text-gray-400 mb-3 flex items-center gap-1">
+                <p className="sm:hidden text-[11px] text-neutral-500 mb-3 flex items-center gap-1">
                   💡 Scroll horizontally to view full calendar grid
                 </p>
 
                 <div className="min-w-[650px]">
-                  <div className="grid grid-cols-7 gap-2 sm:gap-3 mb-3 text-center text-[11px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider">
+                  <div className="grid grid-cols-7 gap-2 sm:gap-3 mb-3 text-center text-[11px] sm:text-xs font-bold text-neutral-500 uppercase tracking-wider">
                     {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
                       (day) => (
                         <div key={day} className="py-1.5 sm:py-2 glass-inset">
@@ -1607,12 +1607,12 @@ const Expenses = () => {
                           onClick={() => handleCalendarDayClick(dateStr)}
                           className={`p-2 sm:p-3 rounded-2xl border min-h-[85px] sm:min-h-[95px] cursor-pointer hover:border-yellow/60 transition-all flex flex-col justify-between ${
                             !isCurrentSelectedMonth
-                              ? "opacity-30 bg-white/[0.01] border-white/5"
+                              ? "opacity-30 bg-black/[0.035] border-black/[0.06]"
                               : dayExpenses.length > 0
-                              ? "bg-gradient-to-b from-white/[0.08] to-white/[0.03] border-yellow/30 shadow-md"
+                              ? "bg-yellow/5 border-yellow/30 shadow-sm"
                               : isToday
                               ? "bg-yellow/10 border-yellow/50"
-                              : "bg-white/[0.02] border-white/10"
+                              : "bg-black/[0.035] border-black/[0.06]"
                           }`}
                         >
                           <div className="flex justify-between items-center">
@@ -1627,7 +1627,7 @@ const Expenses = () => {
                                   ? "text-gray-600"
                                   : isToday
                                   ? "text-yellow"
-                                  : "text-gray-300"
+                                  : "text-neutral-600"
                               }`}
                             >
                               {cellDayNum}
@@ -1646,7 +1646,7 @@ const Expenses = () => {
                                 {currency.symbol}
                                 {totalAmount.toFixed(2)}
                               </div>
-                              <div className="text-[10px] text-gray-400 mt-0.5">
+                              <div className="text-[10px] text-neutral-500 mt-0.5">
                                 {dayExpenses.length} rec
                               </div>
                             </div>

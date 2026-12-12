@@ -32,12 +32,12 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-[#0e0e11]/95 backdrop-blur-xl border-t border-white/10 text-white py-12">
+    <footer className="mt-8 border-t border-black/[0.06] bg-white text-ink py-12">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <img src="/logo-full.png" alt="Expenso" className="h-8 w-auto mb-4" />
-            <p className="text-gray-300 mb-4">
+            <p className="text-neutral-600 mb-4">
               Your personal finance tracker. Take control of your money and
               achieve your financial goals.
             </p>
@@ -47,7 +47,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <div className="w-8 h-8 flex items-center justify-center rounded-full border border-white text-white hover:bg-white/15 hover:text-yellow transition-colors duration-300">
+                <div className="w-8 h-8 flex items-center justify-center rounded-full border border-black/15 text-ink hover:bg-black/[0.07] hover:text-yellow-700 transition-colors duration-300">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="currentColor"
@@ -65,7 +65,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <div className="w-8 h-8 flex items-center justify-center rounded-full border border-white text-white hover:bg-white/15 hover:text-yellow transition-colors duration-300">
+                <div className="w-8 h-8 flex items-center justify-center rounded-full border border-black/15 text-ink hover:bg-black/[0.07] hover:text-yellow-700 transition-colors duration-300">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="currentColor"
@@ -83,7 +83,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <div className="w-8 h-8 flex items-center justify-center rounded-full border border-white text-white hover:bg-white/15 hover:text-yellow transition-colors duration-300">
+                <div className="w-8 h-8 flex items-center justify-center rounded-full border border-black/15 text-ink hover:bg-black/[0.07] hover:text-yellow-700 transition-colors duration-300">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="currentColor"
@@ -106,7 +106,7 @@ const Footer = () => {
                   <li>
                     <Link
                       to="/expenses"
-                      className="text-gray-300 hover:text-yellow transition-colors"
+                      className="text-neutral-600 hover:text-yellow-700 transition-colors"
                     >
                       Expense Tracking
                     </Link>
@@ -114,7 +114,7 @@ const Footer = () => {
                   <li>
                     <Link
                       to="/income"
-                      className="text-gray-300 hover:text-yellow transition-colors"
+                      className="text-neutral-600 hover:text-yellow-700 transition-colors"
                     >
                       Income Management
                     </Link>
@@ -122,7 +122,7 @@ const Footer = () => {
                   <li>
                     <Link
                       to="/budget"
-                      className="text-gray-300 hover:text-yellow transition-colors"
+                      className="text-neutral-600 hover:text-yellow-700 transition-colors"
                     >
                       Budget Planning
                     </Link>
@@ -130,7 +130,7 @@ const Footer = () => {
                   <li>
                     <Link
                       to="/reports"
-                      className="text-gray-300 hover:text-yellow transition-colors"
+                      className="text-neutral-600 hover:text-yellow-700 transition-colors"
                     >
                       Reports & Analytics
                     </Link>
@@ -148,7 +148,7 @@ const Footer = () => {
                   <li>
                     <Link
                       to="/login"
-                      className="text-gray-300 hover:text-yellow transition-colors"
+                      className="text-neutral-600 hover:text-yellow-700 transition-colors"
                     >
                       Login
                     </Link>
@@ -157,7 +157,7 @@ const Footer = () => {
                   <li>
                     <Link
                       to="/register"
-                      className="text-gray-300 hover:text-yellow transition-colors"
+                      className="text-neutral-600 hover:text-yellow-700 transition-colors"
                     >
                       Sign Up
                     </Link>
@@ -170,7 +170,7 @@ const Footer = () => {
                   <li>
                     <Link
                       to="/dashboard"
-                      className="text-gray-300 hover:text-yellow transition-colors"
+                      className="text-neutral-600 hover:text-yellow-700 transition-colors"
                       onClick={(e) => handleAccountClick(e, "/dashboard")}
                     >
                       Dashboard
@@ -180,7 +180,7 @@ const Footer = () => {
                   <li>
                     <Link
                       to="/dashboard"
-                      className="text-gray-300 hover:text-yellow transition-colors"
+                      className="text-neutral-600 hover:text-yellow-700 transition-colors"
                       onClick={(e) => handleAccountClick(e, "/dashboard")}
                     >
                       Profile Settings
@@ -193,12 +193,12 @@ const Footer = () => {
 
           <div>
             <h3 className="text-lg font-semibold mb-4">Contact</h3>
-            <p className="text-gray-300 mb-2">appquery.team@gmail.com</p>
-            <p className="text-gray-300">Gurugram, Haryana</p>
+            <p className="text-neutral-600 mb-2">appquery.team@gmail.com</p>
+            <p className="text-neutral-600">Gurugram, Haryana</p>
           </div>
         </div>
 
-        <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+        <div className="border-t border-black/[0.08] mt-8 pt-8 text-center text-neutral-500">
           <p>&copy; {new Date().getFullYear()} Expenso. All rights reserved.</p>
         </div>
       </div>

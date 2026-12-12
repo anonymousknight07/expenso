@@ -132,11 +132,11 @@ const PaidForMe = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl accent-gradient flex items-center justify-center shadow-md shadow-yellow/25">
-            <Gift className="w-5 h-5 text-white" />
+            <Gift className="w-5 h-5 text-ink" />
           </div>
           <div>
             <h1 className="text-3xl font-bold">Spent on me</h1>
-            <p className="text-slate-300 text-sm">What family and friends paid for you.</p>
+            <p className="text-neutral-600 text-sm">What family and friends paid for you.</p>
           </div>
         </div>
         <Button
@@ -147,15 +147,15 @@ const PaidForMe = () => {
         </Button>
       </div>
 
-      <p className="glass-inset p-3 px-4 mb-6 text-xs text-slate-300 flex items-start gap-2">
-        <Info className="w-4 h-4 text-sky-400 flex-shrink-0" />
+      <p className="glass-inset p-3 px-4 mb-6 text-xs text-neutral-600 flex items-start gap-2">
+        <Info className="w-4 h-4 text-sky-600 flex-shrink-0" />
         These are kept separate from your own expenses — they don't change your budgets, balance or reports.
       </p>
 
       {message && (
-        <div className={`glass-inset p-3 px-4 mb-6 text-sm flex items-start justify-between gap-3 ${message.kind === "ok" ? "text-emerald-300" : "text-red-300"}`}>
+        <div className={`glass-inset p-3 px-4 mb-6 text-sm flex items-start justify-between gap-3 ${message.kind === "ok" ? "text-emerald-600" : "text-red-600"}`}>
           <span>{message.text}</span>
-          <button onClick={() => setMessage(null)} className="text-slate-400 hover:text-white" aria-label="Dismiss">
+          <button onClick={() => setMessage(null)} className="text-neutral-500 hover:text-ink" aria-label="Dismiss">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -163,19 +163,19 @@ const PaidForMe = () => {
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         <div className="glass-card p-4">
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-neutral-500">
             Total {month === "all" && !tagFilter && !personFilter ? "(all time)" : "(filtered)"}
           </p>
-          <p className="text-xl font-bold text-white mt-1">{money(totals.total)}</p>
-          <p className="text-xs text-slate-400">{totals.count} entr{totals.count === 1 ? "y" : "ies"}</p>
+          <p className="text-xl font-bold text-ink mt-1">{money(totals.total)}</p>
+          <p className="text-xs text-neutral-500">{totals.count} entr{totals.count === 1 ? "y" : "ies"}</p>
         </div>
         <div className="glass-card p-4">
-          <p className="text-xs text-slate-400">This month</p>
-          <p className="text-xl font-bold text-white mt-1">{money(thisMonthTotal)}</p>
+          <p className="text-xs text-neutral-500">This month</p>
+          <p className="text-xl font-bold text-ink mt-1">{money(thisMonthTotal)}</p>
         </div>
         <div className="glass-card p-4 col-span-2 lg:col-span-1">
-          <p className="text-xs text-slate-400">Top contributor</p>
-          <p className="text-xl font-bold text-white mt-1 truncate">
+          <p className="text-xs text-neutral-500">Top contributor</p>
+          <p className="text-xl font-bold text-ink mt-1 truncate">
             {totals.byPerson[0] ? `${totals.byPerson[0].name} · ${money(totals.byPerson[0].amount)}` : "—"}
           </p>
         </div>
@@ -204,7 +204,7 @@ const PaidForMe = () => {
         {(month !== "all" || tagFilter || personFilter) && (
           <button
             onClick={() => { setMonth("all"); setTagFilter(""); setPersonFilter(""); }}
-            className="text-xs text-slate-300 hover:text-white underline"
+            className="text-xs text-neutral-600 hover:text-ink underline"
           >
             Clear filters
           </button>
@@ -212,11 +212,11 @@ const PaidForMe = () => {
       </div>
 
       {isLoading ? (
-        <div className="glass-card p-10 flex items-center justify-center text-slate-300 gap-2">
+        <div className="glass-card p-10 flex items-center justify-center text-neutral-600 gap-2">
           <Loader2 className="w-5 h-5 animate-spin" /> Loading…
         </div>
       ) : loadError ? (
-        <div className="glass-card p-6 text-red-300 flex items-center justify-between gap-3">
+        <div className="glass-card p-6 text-red-600 flex items-center justify-between gap-3">
           <span className="flex items-center gap-2"><AlertCircle className="w-5 h-5" /> {loadError}</span>
           <Button size="sm" variant="outline" onClick={load}>Retry</Button>
         </div>
@@ -224,16 +224,16 @@ const PaidForMe = () => {
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-2">
             {filtered.length === 0 ? (
-              <div className="glass-card p-8 text-center text-slate-300">
+              <div className="glass-card p-8 text-center text-neutral-600">
                 {entries.length === 0 ? "Nothing recorded yet. Add what someone spent on you." : "No entries match these filters."}
               </div>
             ) : (
               filtered.map((e) => (
                 <div key={e.id} className="glass-card p-4 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-white truncate">{e.description}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      {fmtDate(e.date)} · paid by <span className="text-slate-200">{e.paid_by}</span>
+                    <p className="font-semibold text-ink truncate">{e.description}</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      {fmtDate(e.date)} · paid by <span className="text-neutral-700">{e.paid_by}</span>
                     </p>
                     {e.tag && (
                       <span className="inline-block mt-1.5 text-[11px] px-2 py-0.5 rounded-full bg-yellow/15 text-yellow border border-yellow/30">
@@ -242,18 +242,18 @@ const PaidForMe = () => {
                     )}
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <p className="font-bold text-emerald-400">{money(e.amount)}</p>
+                    <p className="font-bold text-emerald-600">{money(e.amount)}</p>
                     <div className="flex gap-1.5 mt-2 justify-end">
                       <button
                         onClick={() => setForm({ id: e.id, date: e.date, paidBy: e.paid_by, tag: e.tag ?? "", description: e.description, amount: e.amount.toFixed(2) })}
-                        className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20"
+                        className="p-1.5 rounded-lg bg-black/[0.04] hover:bg-black/[0.07]"
                         aria-label="Edit"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => setConfirmDelete(e)}
-                        className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20"
+                        className="p-1.5 rounded-lg bg-red-500/10 text-red-600 hover:bg-red-500/20"
                         aria-label="Delete"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -268,12 +268,12 @@ const PaidForMe = () => {
           <div className="space-y-4">
             <div className="glass-card p-4">
               <h3 className="text-sm font-semibold mb-2">By tag</h3>
-              {totals.byTag.length === 0 ? <p className="text-xs text-slate-400">—</p> : (
+              {totals.byTag.length === 0 ? <p className="text-xs text-neutral-500">—</p> : (
                 <ul className="space-y-1.5 text-sm">
                   {totals.byTag.map((t) => (
                     <li key={t.name} className="flex justify-between gap-2">
-                      <span className="text-slate-300 truncate">{t.name} <span className="text-slate-500">({t.count})</span></span>
-                      <span className="text-white font-medium">{money(t.amount)}</span>
+                      <span className="text-neutral-600 truncate">{t.name} <span className="text-neutral-400">({t.count})</span></span>
+                      <span className="text-ink font-medium">{money(t.amount)}</span>
                     </li>
                   ))}
                 </ul>
@@ -281,12 +281,12 @@ const PaidForMe = () => {
             </div>
             <div className="glass-card p-4">
               <h3 className="text-sm font-semibold mb-2">By person</h3>
-              {totals.byPerson.length === 0 ? <p className="text-xs text-slate-400">—</p> : (
+              {totals.byPerson.length === 0 ? <p className="text-xs text-neutral-500">—</p> : (
                 <ul className="space-y-1.5 text-sm">
                   {totals.byPerson.map((p) => (
                     <li key={p.name} className="flex justify-between gap-2">
-                      <span className="text-slate-300 truncate">{p.name} <span className="text-slate-500">({p.count})</span></span>
-                      <span className="text-white font-medium">{money(p.amount)}</span>
+                      <span className="text-neutral-600 truncate">{p.name} <span className="text-neutral-400">({p.count})</span></span>
+                      <span className="text-ink font-medium">{money(p.amount)}</span>
                     </li>
                   ))}
                 </ul>
@@ -298,10 +298,10 @@ const PaidForMe = () => {
 
       {form && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <form onSubmit={submit} className="glass-card p-6 rounded-2xl w-full max-w-md border border-white/20 space-y-4 my-8">
+          <form onSubmit={submit} className="glass-card p-6 rounded-2xl w-full max-w-md border border-black/10 space-y-4 my-8">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">{form.id ? "Edit entry" : "Someone spent on me"}</h3>
-              <button type="button" onClick={() => setForm(null)} className="text-slate-400 hover:text-white">
+              <h3 className="text-lg font-bold text-ink">{form.id ? "Edit entry" : "Someone spent on me"}</h3>
+              <button type="button" onClick={() => setForm(null)} className="text-neutral-500 hover:text-ink">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -338,7 +338,7 @@ const PaidForMe = () => {
                 </datalist>
               </div>
             </div>
-            {formError && <p className="text-xs text-amber-300">{formError}</p>}
+            {formError && <p className="text-xs text-yellow-600">{formError}</p>}
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setForm(null)}>Cancel</Button>
               <Button type="submit" variant="primary" disabled={busy || !!formError}>
@@ -352,8 +352,8 @@ const PaidForMe = () => {
       {confirmDelete && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="glass-card p-6 rounded-2xl w-full max-w-sm border border-red-500/30">
-            <h3 className="text-base font-bold text-white mb-2">Delete this entry?</h3>
-            <p className="text-sm text-slate-300 mb-4">
+            <h3 className="text-base font-bold text-ink mb-2">Delete this entry?</h3>
+            <p className="text-sm text-neutral-600 mb-4">
               “{confirmDelete.description}” ({money(confirmDelete.amount)} from {confirmDelete.paid_by}) will be removed.
             </p>
             <div className="flex justify-end gap-2">

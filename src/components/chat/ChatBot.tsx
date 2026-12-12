@@ -484,20 +484,20 @@ const ChatBot = () => {
   return (
     <div className="fixed bottom-0 right-0 sm:bottom-4 sm:right-4 z-50">
       {isOpen ? (
-        <div className="bg-[#16171d] flex flex-col h-[100vh] w-full sm:h-[540px] sm:w-[420px] sm:rounded-2xl sm:shadow-2xl border border-white/10 overflow-hidden resize min-w-[320px] min-h-[380px] max-w-[95vw] max-h-[90vh]">
+        <div className="bg-white flex flex-col h-[100vh] w-full sm:h-[540px] sm:w-[420px] sm:rounded-2xl sm:shadow-2xl border border-black/[0.06] overflow-hidden resize min-w-[320px] min-h-[380px] max-w-[95vw] max-h-[90vh]">
           {/* Header */}
-          <div className="p-3 sm:p-4 bg-gradient-to-r from-[#ff3c02] to-[#fa7041] flex items-center justify-between gap-2 shadow-md flex-shrink-0">
+          <div className="p-3 sm:p-4 bg-gradient-to-r from-[#d63d04] to-[#ee7a1a] flex items-center justify-between gap-2 shadow-md flex-shrink-0">
             <div className="flex items-center gap-2">
               <img
                 src="https://cdn.sanity.io/images/rh8hx4sn/production/d825c54520f99ecb48bf87a896d4435543a56d84-1024x1024.png"
                 alt="AI Assistant"
-                className="w-9 h-9 rounded-full object-cover border-2 border-white/30 shadow-md"
+                className="w-9 h-9 rounded-full object-cover border-2 border-black/10 shadow-md"
               />
               <div>
-                <h3 className="font-extrabold text-white text-sm">
+                <h3 className="font-extrabold text-ink text-sm">
                   Penny {personalityMode === "roast" ? "💀🔥" : "👼"}
                 </h3>
-                <p className="text-[11px] text-white/80">
+                <p className="text-[11px] text-ink/60">
                   {personalityMode === "roast" ? `Savage Roaster (${currSym})` : `Financial Mentor (${currSym})`}
                 </p>
               </div>
@@ -512,8 +512,8 @@ const ChatBot = () => {
                   }
                   className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border transition-all flex items-center gap-1 shadow-sm ${
                     personalityMode === "roast"
-                      ? "bg-black/30 text-yellow border-yellow/40 hover:bg-black/50"
-                      : "bg-white/20 text-white border-white/40 hover:bg-white/30"
+                      ? "bg-yellow/10 text-yellow border-yellow/40 hover:bg-yellow/15"
+                      : "bg-black/[0.07] text-ink border-black/20 hover:bg-black/10"
                   }`}
                   title="Toggle AI Coach Personality"
                 >
@@ -523,7 +523,7 @@ const ChatBot = () => {
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-3 h-3 text-white" /> Mentor
+                      <Sparkles className="w-3 h-3 text-ink" /> Mentor
                     </>
                   )}
                 </button>
@@ -531,7 +531,7 @@ const ChatBot = () => {
 
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+                className="text-ink/60 hover:text-ink p-1 rounded-lg hover:bg-black/[0.04] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -541,16 +541,16 @@ const ChatBot = () => {
           {/* Messages */}
           <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4">
             {messages.length === 0 && (
-              <div className="text-center text-gray-400 py-4 sm:py-6">
+              <div className="text-center text-neutral-500 py-4 sm:py-6">
                 <img
                   src="https://cdn.sanity.io/images/rh8hx4sn/production/d825c54520f99ecb48bf87a896d4435543a56d84-1024x1024.png"
                   alt="Welcome"
                   className="w-14 h-14 mx-auto mb-3 rounded-full border-2 border-yellow shadow-lg"
                 />
-                <p className="font-extrabold text-white text-base">
+                <p className="font-extrabold text-ink text-base">
                   Hi! I'm Penny 👋
                 </p>
-                <p className="text-xs text-gray-300 mt-1 max-w-[300px] mx-auto">
+                <p className="text-xs text-neutral-600 mt-1 max-w-[300px] mx-auto">
                   {personalityMode === "roast"
                     ? `Connected to your real Dashboard data in ${currSym}! Ready for a savage, unsparing roast? 💀🔥`
                     : `Ready to guide you towards positive financial growth in ${currSym}! 👼`}
@@ -564,8 +564,8 @@ const ChatBot = () => {
                         onClick={(e) => handleSubmit(e, prompt)}
                         className={`w-full p-2.5 text-left rounded-xl transition-all text-xs font-bold border flex items-center justify-between ${
                           personalityMode === "roast"
-                            ? "bg-red-500/10 border-red-500/30 text-red-300 hover:bg-red-500/20"
-                            : "bg-white/5 border-white/10 text-white hover:bg-white/10"
+                            ? "bg-red-500/10 border-red-500/30 text-red-600 hover:bg-red-500/20"
+                            : "bg-black/[0.04] border-black/[0.06] text-ink hover:bg-black/[0.04]"
                         }`}
                       >
                         <span>{prompt}</span>
@@ -582,7 +582,7 @@ const ChatBot = () => {
                       <button
                         key={index}
                         onClick={(e) => handleSubmit(e, prompt)}
-                        className="w-full p-2 text-left hover:bg-white/10 rounded-lg transition-colors text-xs text-gray-300"
+                        className="w-full p-2 text-left hover:bg-black/[0.04] rounded-lg transition-colors text-xs text-neutral-600"
                       >
                         {prompt}
                       </button>
@@ -609,25 +609,25 @@ const ChatBot = () => {
                 <div
                   className={`max-w-[90%] rounded-2xl p-3 text-xs leading-relaxed ${
                     message.role === "user"
-                      ? "bg-gradient-to-r from-[#ff3c02] to-[#fa7041] text-white shadow-md"
-                      : "bg-white/10 text-white border border-white/10 shadow-md"
+                      ? "bg-ink text-white shadow-md"
+                      : "bg-black/[0.04] text-ink border border-black/[0.06] shadow-md"
                   }`}
                 >
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
                       table: ({ node, ...props }) => (
-                        <div className="overflow-x-auto my-3 rounded-xl border border-white/20 bg-black/40 shadow-inner">
+                        <div className="overflow-x-auto my-3 rounded-xl border border-black/10 bg-black/[0.05] shadow-inner">
                           <table className="w-full text-left border-collapse text-[11px]" {...props} />
                         </div>
                       ),
                       thead: ({ node, ...props }) => (
                         <thead className="bg-yellow/20 text-yellow font-extrabold uppercase text-[10px] tracking-wider" {...props} />
                       ),
-                      tbody: ({ node, ...props }) => <tbody className="divide-y divide-white/10" {...props} />,
-                      tr: ({ node, ...props }) => <tr className="hover:bg-white/5 transition-colors" {...props} />,
-                      th: ({ node, ...props }) => <th className="p-2 border-b border-white/20 font-bold" {...props} />,
-                      td: ({ node, ...props }) => <td className="p-2 border-b border-white/10 text-gray-200" {...props} />,
+                      tbody: ({ node, ...props }) => <tbody className="divide-y divide-black/[0.06]" {...props} />,
+                      tr: ({ node, ...props }) => <tr className="hover:bg-black/[0.04] transition-colors" {...props} />,
+                      th: ({ node, ...props }) => <th className="p-2 border-b border-black/10 font-bold" {...props} />,
+                      td: ({ node, ...props }) => <td className="p-2 border-b border-black/[0.06] text-neutral-700" {...props} />,
                     }}
                   >
                     {message.content}
@@ -645,7 +645,7 @@ const ChatBot = () => {
 
             {messages.length > 0 && !isLoading && (
               <div className="mt-3">
-                <p className="text-[11px] font-semibold text-gray-400 mb-1.5">
+                <p className="text-[11px] font-semibold text-neutral-500 mb-1.5">
                   Suggested Prompts:
                 </p>
                 <div className="space-y-1.5">
@@ -653,7 +653,7 @@ const ChatBot = () => {
                     <button
                       key={index}
                       onClick={(e) => handleSubmit(e, question)}
-                      className="w-full p-2 text-left bg-white/[0.04] hover:bg-white/10 rounded-xl transition-colors text-xs text-gray-300 border border-white/5 flex items-center justify-between"
+                      className="w-full p-2 text-left bg-black/[0.035] hover:bg-black/[0.04] rounded-xl transition-colors text-xs text-neutral-600 border border-black/[0.06] flex items-center justify-between"
                     >
                       <span>{question}</span>
                     </button>
@@ -669,7 +669,7 @@ const ChatBot = () => {
                   alt="Assistant"
                   className="w-6 h-6 rounded-full object-cover"
                 />
-                <div className="bg-white/10 rounded-xl p-3 flex items-center gap-2 text-xs text-yellow">
+                <div className="bg-black/[0.04] rounded-xl p-3 flex items-center gap-2 text-xs text-yellow">
                   <Loader2 className="w-4 h-4 animate-spin" />
                   <span>Fetching live dashboard figures in {currSym} & roasting...</span>
                 </div>
@@ -679,7 +679,7 @@ const ChatBot = () => {
           </div>
 
           {/* Input Bar */}
-          <div className="p-3 border-t border-white/10 bg-black/20 flex-shrink-0">
+          <div className="p-3 border-t border-black/[0.06] bg-black/[0.05] flex-shrink-0">
             <div className="flex gap-2">
               <input
                 type="text"
@@ -698,12 +698,12 @@ const ChatBot = () => {
                       : `Ask Penny for financial guidance in ${currSym}...`
                     : "Ask about Expenso..."
                 }
-                className="flex-1 px-3 py-2 border border-white/10 bg-white/5 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow/50"
+                className="flex-1 px-3 py-2 border border-black/[0.06] bg-black/[0.04] rounded-xl text-xs text-ink placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-yellow/50"
               />
               <button
                 onClick={handleSubmit}
                 disabled={isLoading}
-                className="bg-gradient-to-r from-[#ff3c02] to-[#fa7041] text-white px-3.5 py-2 rounded-xl hover:brightness-110 disabled:opacity-50 transition-all shadow-md"
+                className="bg-gradient-to-r from-[#d63d04] to-[#ee7a1a] text-white px-3.5 py-2 rounded-xl hover:brightness-110 disabled:opacity-50 transition-all shadow-md"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -713,7 +713,7 @@ const ChatBot = () => {
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className="bg-gradient-to-r from-[#ff3c02] to-[#fa7041] text-white p-3.5 rounded-full shadow-2xl hover:brightness-110 transition-all relative group border border-white/20"
+          className="bg-gradient-to-r from-[#d63d04] to-[#ee7a1a] text-white p-3.5 rounded-full shadow-2xl hover:brightness-110 transition-all relative group border border-black/10"
         >
           <MessageSquare className="w-6 h-6" />
           <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-yellow text-[10px] font-extrabold text-black border border-white animate-pulse">

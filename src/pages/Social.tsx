@@ -499,13 +499,13 @@ const formattedLeaderboard = data.map((profile) => ({
   const getStatusColor = (status: string) => {
     switch (status) {
       case "active":
-        return "text-emerald-400 bg-emerald-500/15";
+        return "text-emerald-600 bg-emerald-500/15";
       case "completed":
-        return "text-sky-400 bg-sky-500/15";
+        return "text-sky-600 bg-sky-500/15";
       case "cancelled":
-        return "text-red-400 bg-red-500/15";
+        return "text-red-600 bg-red-500/15";
       default:
-        return "text-gray-300 bg-white/10";
+        return "text-neutral-600 bg-black/[0.04]";
     }
   };
 
@@ -707,10 +707,10 @@ const formattedLeaderboard = data.map((profile) => ({
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold flex items-center gap-2">
-              <Users className="w-8 h-8 text-yellow-500" />
+              <Users className="w-8 h-8 text-yellow-600" />
               Social Hub
             </h1>
-            <p className="text-gray-300 mt-2">
+            <p className="text-neutral-600 mt-2">
               Challenge friends, compete, and improve your financial knowledge!
             </p>
           </div>
@@ -796,7 +796,7 @@ const formattedLeaderboard = data.map((profile) => ({
               className={`flex items-center gap-2 px-3 py-2 rounded-t-lg transition-colors text-sm sm:text-base ${
                 activeTab === id
                   ? "bg-yellow-500 text-white border-b-2 border-yellow-500"
-                  : "text-gray-300 hover:text-gray-100"
+                  : "text-neutral-600 hover:text-neutral-700"
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -840,14 +840,14 @@ const formattedLeaderboard = data.map((profile) => ({
                     </span>
                   </div>
 
-                  <p className="text-gray-300 text-sm mb-4">
+                  <p className="text-neutral-600 text-sm mb-4">
                     {challenge.description}
                   </p>
 
                   <div className="space-y-2 mb-4">
                     {challenge.target_amount && (
                       <div className="flex items-center gap-2 text-sm">
-                        <IndianRupee className="w-4 h-4 text-emerald-400" />
+                        <IndianRupee className="w-4 h-4 text-emerald-600" />
                         <span>
                           Target: {currency.symbol}
                           {challenge.target_amount.toFixed(2)}
@@ -855,7 +855,7 @@ const formattedLeaderboard = data.map((profile) => ({
                       </div>
                     )}
                     <div className="flex items-center gap-2 text-sm">
-                      <Clock className="w-4 h-4 text-sky-400" />
+                      <Clock className="w-4 h-4 text-sky-600" />
                       <span>{formatTimeRemaining(challenge.ends_at)}</span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
@@ -863,20 +863,20 @@ const formattedLeaderboard = data.map((profile) => ({
                       <span>{challenge.participants_count} participants</span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
-                      <Star className="w-4 h-4 text-yellow-500" />
+                      <Star className="w-4 h-4 text-yellow-600" />
                       <span>{challenge.xp_reward} XP reward</span>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 bg-white/15 rounded-full flex items-center justify-center">
+                      <div className="w-8 h-8 bg-black/[0.07] rounded-full flex items-center justify-center">
                         <span className="text-xs font-bold">
                           {challenge.creator_profile.first_name[0]}
                           {challenge.creator_profile.last_name[0]}
                         </span>
                       </div>
-                      <span className="text-sm text-gray-300">
+                      <span className="text-sm text-neutral-600">
                         by {challenge.creator_profile.first_name}
                       </span>
                     </div>
@@ -884,12 +884,12 @@ const formattedLeaderboard = data.map((profile) => ({
                     {challenge.user_participation ? (
                       <div className="flex items-center gap-2">
                         {challenge.user_participation.completed ? (
-                          <span className="flex items-center gap-1 text-emerald-400 text-sm">
+                          <span className="flex items-center gap-1 text-emerald-600 text-sm">
                             <CheckCircle className="w-4 h-4" />
                             Completed
                           </span>
                         ) : (
-                          <div className="w-24 bg-white/15 rounded-full h-2">
+                          <div className="w-24 bg-black/[0.07] rounded-full h-2">
                             <div
                               className="bg-blue-600 h-2 rounded-full"
                               style={{
@@ -916,11 +916,11 @@ const formattedLeaderboard = data.map((profile) => ({
 
             {challenges.length === 0 && (
               <div className="text-center py-12">
-                <Trophy className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-300 mb-2">
+                <Trophy className="w-16 h-16 text-neutral-600 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-neutral-600 mb-2">
                   No challenges yet
                 </h3>
-                <p className="text-gray-400 mb-4">
+                <p className="text-neutral-500 mb-4">
                   Be the first to create a financial challenge!
                 </p>
                 <Button
@@ -958,15 +958,15 @@ const formattedLeaderboard = data.map((profile) => ({
                           index === 0
                             ? "bg-yellow-500 text-white"
                             : index === 1
-                            ? "bg-gray-400 text-white"
+                            ? "bg-gray-400 text-ink"
                             : index === 2
                             ? "bg-orange-600 text-white"
-                            : "bg-white/15 text-gray-300"
+                            : "bg-black/[0.07] text-neutral-600"
                         }`}
                       >
                         {index < 3 ? <Crown className="w-4 h-4" /> : index + 1}
                       </div>
-                      <div className="w-10 h-10 bg-white/15 rounded-full flex items-center justify-center">
+                      <div className="w-10 h-10 bg-black/[0.07] rounded-full flex items-center justify-center">
                         <span className="font-bold">
                           {entry.profile.first_name[0]}
                           {entry.profile.last_name[0]}
@@ -979,7 +979,7 @@ const formattedLeaderboard = data.map((profile) => ({
                             <span className="text-yellow-600 ml-2">(You)</span>
                           )}
                         </div>
-                        <div className="text-sm text-gray-300">
+                        <div className="text-sm text-neutral-600">
                           Level {entry.level} • {entry.challenges_completed}{" "}
                           challenges
                         </div>
@@ -990,7 +990,7 @@ const formattedLeaderboard = data.map((profile) => ({
                       <div className="font-bold text-lg">
                         {entry.total_xp.toLocaleString()} XP
                       </div>
-                      <div className="text-sm text-gray-300">
+                      <div className="text-sm text-neutral-600">
                         #{index + 1} globally
                       </div>
                     </div>
@@ -1025,7 +1025,7 @@ const formattedLeaderboard = data.map((profile) => ({
                   <div className="flex flex-col sm:flex-row items-start justify-between mb-3 gap-3">
                     <div className="flex-1">
                       <h3 className="font-bold text-lg">{suggestion.title}</h3>
-                      <p className="text-gray-300 mt-2 text-sm">
+                      <p className="text-neutral-600 mt-2 text-sm">
                         {suggestion.description}
                       </p>
                     </div>
@@ -1036,8 +1036,8 @@ const formattedLeaderboard = data.map((profile) => ({
                         }
                         className={`p-2 rounded-full ${
                           suggestion.user_vote === true
-                            ? "bg-emerald-500/15 text-emerald-400"
-                            : "bg-white/10 text-gray-300 hover:bg-green-50"
+                            ? "bg-emerald-500/15 text-emerald-600"
+                            : "bg-black/[0.04] text-neutral-600 hover:bg-green-50"
                         }`}
                       >
                         <TrendingUp className="w-4 h-4" />
@@ -1051,8 +1051,8 @@ const formattedLeaderboard = data.map((profile) => ({
                         }
                         className={`p-2 rounded-full ${
                           suggestion.user_vote === false
-                            ? "bg-red-500/15 text-red-400"
-                            : "bg-white/10 text-gray-300 hover:bg-red-500/10"
+                            ? "bg-red-500/15 text-red-600"
+                            : "bg-black/[0.04] text-neutral-600 hover:bg-red-500/10"
                         }`}
                       >
                         <TrendingUp className="w-4 h-4 rotate-180" />
@@ -1060,7 +1060,7 @@ const formattedLeaderboard = data.map((profile) => ({
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between text-sm text-gray-400 gap-2">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between text-sm text-neutral-500 gap-2">
                     <div>
                       Suggested by {suggestion.suggester_profile.first_name}{" "}
                       {suggestion.suggester_profile.last_name}
@@ -1075,11 +1075,11 @@ const formattedLeaderboard = data.map((profile) => ({
 
             {gameSuggestions.length === 0 && (
               <div className="text-center py-12">
-                <Lightbulb className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-300 mb-2">
+                <Lightbulb className="w-16 h-16 text-neutral-600 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-neutral-600 mb-2">
                   No game suggestions yet
                 </h3>
-                <p className="text-gray-400 mb-4">
+                <p className="text-neutral-500 mb-4">
                   Share your ideas for new financial games and challenges!
                 </p>
                 <Button
@@ -1104,7 +1104,7 @@ const formattedLeaderboard = data.map((profile) => ({
                 className={`px-4 py-2 rounded-lg ${
                   activeGame === "quiz"
                     ? "bg-blue-500 text-white"
-                    : "bg-white/10 text-gray-200"
+                    : "bg-black/[0.04] text-neutral-700"
                 }`}
               >
                 Finance Quiz
@@ -1114,7 +1114,7 @@ const formattedLeaderboard = data.map((profile) => ({
                 className={`px-4 py-2 rounded-lg ${
                   activeGame === "coinflip"
                     ? "bg-blue-500 text-white"
-                    : "bg-white/10 text-gray-200"
+                    : "bg-black/[0.04] text-neutral-700"
                 }`}
               >
                 Coin Flip
@@ -1124,7 +1124,7 @@ const formattedLeaderboard = data.map((profile) => ({
                 className={`px-4 py-2 rounded-lg ${
                   activeGame === "trivia"
                     ? "bg-blue-500 text-white"
-                    : "bg-white/10 text-gray-200"
+                    : "bg-black/[0.04] text-neutral-700"
                 }`}
               >
                 Daily Trivia
@@ -1144,12 +1144,12 @@ const formattedLeaderboard = data.map((profile) => ({
 
                 {isLoadingQuestions ? (
                   <div className="text-center py-8">
-                    <RefreshCw className="w-12 h-12 text-gray-300 mx-auto mb-3 animate-spin" />
+                    <RefreshCw className="w-12 h-12 text-neutral-600 mx-auto mb-3 animate-spin" />
                     <p>Generating quiz questions...</p>
                   </div>
                 ) : quizQuestions.length === 0 ? (
                   <div className="text-center py-8">
-                    <p className="text-gray-300 mb-4">
+                    <p className="text-neutral-600 mb-4">
                       Failed to load quiz questions
                     </p>
                     <Button onClick={generateQuestions}>Retry</Button>
@@ -1168,7 +1168,7 @@ const formattedLeaderboard = data.map((profile) => ({
                             <button
                               key={idx}
                               onClick={() => handleQuizAnswer(idx)}
-                              className="bg-white/5 hover:bg-blue-50 border border-white/10 rounded-lg p-4 text-left transition-colors"
+                              className="bg-black/[0.04] hover:bg-blue-50 border border-black/[0.06] rounded-lg p-4 text-left transition-colors"
                             >
                               {option}
                             </button>
@@ -1177,14 +1177,14 @@ const formattedLeaderboard = data.map((profile) => ({
                       </div>
                     </div>
 
-                    <div className="text-sm text-gray-400">
+                    <div className="text-sm text-neutral-500">
                       Test your financial knowledge. Each correct answer earns
                       you 10 XP!
                     </div>
                   </>
                 ) : (
                   <div className="text-center py-8">
-                    <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+                    <Trophy className="w-16 h-16 text-yellow-600 mx-auto mb-4" />
                     <h3 className="text-xl font-bold mb-2">Quiz Completed!</h3>
                     <p className="text-lg mb-6">
                       Your score: <span className="font-bold">{quizScore}</span>
@@ -1211,8 +1211,8 @@ const formattedLeaderboard = data.map((profile) => ({
                       coinResult === "heads"
                         ? "bg-yellow-400 text-yellow-800"
                         : coinResult === "tails"
-                        ? "bg-gray-400 text-gray-100"
-                        : "bg-sky-500/15 text-sky-300"
+                        ? "bg-gray-400 text-neutral-700"
+                        : "bg-sky-500/15 text-sky-600"
                     }`}
                   >
                     {coinResult === "heads"
@@ -1236,11 +1236,11 @@ const formattedLeaderboard = data.map((profile) => ({
                         onChange={(e) => setBetAmount(parseInt(e.target.value))}
                         className="flex-1"
                       />
-                      <span className="bg-white/10 px-3 py-1 rounded w-20 text-center">
+                      <span className="bg-black/[0.04] px-3 py-1 rounded w-20 text-center">
                         {betAmount}
                       </span>
                     </div>
-                    <div className="flex justify-between text-xs text-gray-400 mt-1">
+                    <div className="flex justify-between text-xs text-neutral-500 mt-1">
                       <span>5</span>
                       <span>100</span>
                     </div>
@@ -1259,7 +1259,7 @@ const formattedLeaderboard = data.map((profile) => ({
                     {betAmount * 2}
                   </Button>
 
-                  <div className="mt-6 text-sm text-gray-300 text-center">
+                  <div className="mt-6 text-sm text-neutral-600 text-center">
                     <p>Double your money if you guess correctly!</p>
                     <p className="mt-2">
                       Current balance: {currency.symbol}1,250
@@ -1281,12 +1281,12 @@ const formattedLeaderboard = data.map((profile) => ({
 
                 {isLoadingQuestions ? (
                   <div className="text-center py-8">
-                    <RefreshCw className="w-12 h-12 text-gray-300 mx-auto mb-3 animate-spin" />
+                    <RefreshCw className="w-12 h-12 text-neutral-600 mx-auto mb-3 animate-spin" />
                     <p>Generating trivia questions...</p>
                   </div>
                 ) : triviaQuestions.length === 0 ? (
                   <div className="text-center py-8">
-                    <p className="text-gray-300 mb-4">
+                    <p className="text-neutral-600 mb-4">
                       Failed to load trivia questions
                     </p>
                     <Button onClick={generateQuestions}>Retry</Button>
@@ -1318,7 +1318,7 @@ const formattedLeaderboard = data.map((profile) => ({
                   </div>
                 )}
 
-                <div className="text-sm text-gray-400">
+                <div className="text-sm text-neutral-500">
                   <p>
                     Test your financial knowledge with daily trivia questions!
                   </p>
@@ -1356,20 +1356,20 @@ const formattedLeaderboard = data.map((profile) => ({
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="glass-card p-4 text-center">
                 <div className="flex items-center justify-center gap-1 mb-1">
-                  <MessageSquare className="w-4 h-4 text-sky-400" />
+                  <MessageSquare className="w-4 h-4 text-sky-600" />
                   <span className="font-medium">Messages</span>
                 </div>
-                <div className="text-xl font-bold text-sky-400">
+                <div className="text-xl font-bold text-sky-600">
                   {chatStats.totalMessages}
                 </div>
               </div>
 
               <div className="glass-card p-4 text-center">
                 <div className="flex items-center justify-center gap-1 mb-1">
-                  <Users className="w-4 h-4 text-emerald-400" />
+                  <Users className="w-4 h-4 text-emerald-600" />
                   <span className="font-medium">Rooms</span>
                 </div>
-                <div className="text-xl font-bold text-emerald-400">
+                <div className="text-xl font-bold text-emerald-600">
                   {chatStats.roomsJoined}
                 </div>
               </div>
@@ -1386,7 +1386,7 @@ const formattedLeaderboard = data.map((profile) => ({
 
               <div className="glass-card p-4 text-center">
                 <div className="flex items-center justify-center gap-1 mb-1">
-                  <Award className="w-4 h-4 text-yellow-500" />
+                  <Award className="w-4 h-4 text-yellow-600" />
                   <span className="font-medium">Rank</span>
                 </div>
                 <div className="text-xl font-bold text-yellow-600">
@@ -1679,14 +1679,14 @@ const formattedLeaderboard = data.map((profile) => ({
                 />
               </div>
 
-              <div className="bg-white/5 p-4 rounded">
+              <div className="bg-black/[0.04] p-4 rounded">
                 <h3 className="font-semibold mb-2">Invite Link</h3>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={`${window.location.origin}/register?ref=${user?.id}`}
                     readOnly
-                    className="flex-1 px-3 py-2 border rounded bg-[#16171d] text-sm"
+                    className="flex-1 px-3 py-2 border rounded bg-white text-sm"
                   />
                   <Button
                     onClick={() => {

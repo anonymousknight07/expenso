@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline';
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'accent';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps {
@@ -15,6 +15,12 @@ interface ButtonProps {
   disabled?: boolean;
 }
 
+/**
+ * primary   — black pill (default CTA, as in the reference)
+ * accent    — solid orange pill
+ * secondary — white pill (for use on gradient / dark surfaces)
+ * outline   — hairline pill on light surfaces
+ */
 const Button: React.FC<ButtonProps> = ({
   children,
   variant = 'primary',
@@ -26,21 +32,19 @@ const Button: React.FC<ButtonProps> = ({
   disabled = false,
 }) => {
   const baseClasses =
-    'inline-flex items-center justify-center rounded-full font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow/70 active:scale-[0.98]';
+    'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow/60 focus-visible:ring-offset-2 active:scale-[0.98]';
 
   const sizeClasses: Record<ButtonSize, string> = {
-    sm: 'px-3 py-1.5 text-xs',
+    sm: 'px-3.5 py-1.5 text-xs',
     md: 'px-5 py-2.5 text-sm',
-    lg: 'px-7 py-3 text-base',
+    lg: 'px-7 py-3.5 text-base',
   };
 
   const variantClasses: Record<ButtonVariant, string> = {
-    primary:
-      'bg-gradient-to-br from-[#ff3c02] to-[#fa7041] text-white shadow-lg shadow-[#ff3c02]/30 hover:shadow-[#ff3c02]/50 hover:brightness-110 border border-white/10',
-    secondary:
-      'bg-white/10 text-white backdrop-blur-md border border-white/10 shadow-lg shadow-black/20 hover:bg-white/15',
-    outline:
-      'bg-white/[0.06] text-slate-100 backdrop-blur-md border border-white/15 shadow-sm hover:bg-white/10 hover:border-white/30',
+    primary: 'bg-ink text-white hover:bg-neutral-800',
+    accent: 'bg-yellow text-white hover:bg-yellow-600',
+    secondary: 'bg-white text-ink hover:bg-neutral-100 shadow-card',
+    outline: 'bg-transparent text-ink border border-black/15 hover:bg-black/[0.04]',
   };
 
   const buttonClasses = `${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]} ${className} ${
@@ -56,12 +60,7 @@ const Button: React.FC<ButtonProps> = ({
   }
 
   return (
-    <button
-      type={type}
-      className={buttonClasses}
-      onClick={onClick}
-      disabled={disabled}
-    >
+    <button type={type} className={buttonClasses} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );

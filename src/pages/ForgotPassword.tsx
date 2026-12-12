@@ -41,26 +41,24 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="glass-card p-8 w-full max-w-md">
-        <div className="text-center mb-8">
+    <div className="auth-stage">
+      <div className="auth-card">
+        <div className="auth-head">
           <Link to="/" className="inline-block">
-            <span className="font-serif text-2xl text-white">
-              EX<span className="text-yellow">PENSO</span>
-            </span>
+            <img src="/logo-mark.png" alt="Expenso" className="h-11 w-11 object-contain" />
           </Link>
-          <h1 className="text-2xl font-serif mt-6">Reset your password</h1>
-          <p className="text-gray-300 text-sm mt-2">
+          <h1 className="text-2xl mt-5">Reset your password</h1>
+          <p className="text-neutral-600 text-sm mt-2">
             Enter your email address and we'll send you a link to reset your password.
           </p>
         </div>
         
         {error && (
-          <div className="bg-red-500/10 text-red-400 p-3 rounded mb-4">
+          <div className="bg-red-500/10 text-red-600 p-3 rounded mb-4">
             {error}
             {error.includes('Account not found') && (
               <div className="mt-2">
-                <Link to="/signup" className="font-medium text-sky-400 hover:text-sky-300 underline">
+                <Link to="/signup" className="font-medium text-sky-600 hover:text-sky-700 underline">
                   Create an account here
                 </Link>
               </div>
@@ -69,14 +67,14 @@ const ForgotPassword = () => {
         )}
 
         {success && (
-          <div className="bg-green-50 text-emerald-400 p-3 rounded mb-4">
+          <div className="bg-green-50 text-emerald-600 p-3 rounded mb-4">
             {success}
           </div>
         )}
 
         <form onSubmit={handleResetPassword} className="space-y-6">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-200 mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-neutral-700 mb-1">
               Email
             </label>
             <input
@@ -84,7 +82,7 @@ const ForgotPassword = () => {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border border-white/15 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow focus:border-transparent"
+              className="w-full px-3 py-2 border border-black/10 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow focus:border-transparent"
               placeholder="your@email.com"
               required
             />
@@ -96,15 +94,15 @@ const ForgotPassword = () => {
         </form>
         
         <div className="mt-6 text-center">
-          <p className="text-sm text-gray-300">
+          <p className="text-sm text-neutral-600">
             Remember your password?{' '}
-            <Link to="/login" className="font-medium text-yellow hover:text-yellow-600">
+            <Link to="/login" className="font-medium text-yellow hover:text-yellow-700">
               Back to Login
             </Link>
           </p>
-          <p className="text-sm text-gray-300 mt-2">
+          <p className="text-sm text-neutral-600 mt-2">
             Don't have an account?{' '}
-            <Link to="/signup" className="font-medium text-yellow hover:text-yellow-600">
+            <Link to="/signup" className="font-medium text-yellow hover:text-yellow-700">
               Sign up here
             </Link>
           </p>

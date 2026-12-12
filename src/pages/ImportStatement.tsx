@@ -193,17 +193,17 @@ const ImportStatement = () => {
     <div className="container mx-auto px-4 py-8 max-w-5xl">
       <div className="flex items-center gap-3 mb-2">
         <div className="w-11 h-11 rounded-2xl accent-gradient flex items-center justify-center shadow-md shadow-yellow/25">
-          <FileUp className="w-5 h-5 text-white" />
+          <FileUp className="w-5 h-5 text-ink" />
         </div>
         <div>
           <h1 className="text-3xl font-bold">Import transactions</h1>
-          <p className="text-slate-300 text-sm">Google Pay statements, Google Takeout and bank statements.</p>
+          <p className="text-neutral-600 text-sm">Google Pay statements, Google Takeout and bank statements.</p>
         </div>
       </div>
 
-      <div className="glass-inset my-6 p-4 text-sm text-slate-300 space-y-2">
+      <div className="glass-inset my-6 p-4 text-sm text-neutral-600 space-y-2">
         <p className="flex items-start gap-2">
-          <Info className="w-4 h-4 mt-0.5 text-sky-400 flex-shrink-0" />
+          <Info className="w-4 h-4 mt-0.5 text-sky-600 flex-shrink-0" />
           <span>
             Google Pay doesn't offer an API for your personal transaction history, so Expenso imports the exports Google
             and your bank give you:
@@ -221,33 +221,33 @@ const ImportStatement = () => {
           </li>
         </ul>
         <p className="flex items-start gap-2 pt-1">
-          <ShieldCheck className="w-4 h-4 mt-0.5 text-emerald-400 flex-shrink-0" />
+          <ShieldCheck className="w-4 h-4 mt-0.5 text-emerald-600 flex-shrink-0" />
           <span>
             Your file is read on this device. Only the transactions you tick are saved — amount, date, description,
             merchant, reference ID and payment method. Expenso never asks for your Google Pay password, UPI PIN or OTP.
           </span>
         </p>
-        <p className="text-xs text-slate-400 pl-6">
-          Have SMS alerts instead? Use <Link to="/upi-sync" className="underline hover:text-white">UPI Sync</Link>.
+        <p className="text-xs text-neutral-500 pl-6">
+          Have SMS alerts instead? Use <Link to="/upi-sync" className="underline hover:text-ink">UPI Sync</Link>.
         </p>
       </div>
 
       {error && (
-        <div className="glass-inset p-3 px-4 mb-4 text-sm text-red-300 flex items-start justify-between gap-3">
+        <div className="glass-inset p-3 px-4 mb-4 text-sm text-red-600 flex items-start justify-between gap-3">
           <span className="flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" /> {error}
           </span>
-          <button onClick={() => setError(null)} aria-label="Dismiss" className="text-slate-400 hover:text-white">
+          <button onClick={() => setError(null)} aria-label="Dismiss" className="text-neutral-500 hover:text-ink">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
       {notice && (
-        <div className="glass-inset p-3 px-4 mb-4 text-sm text-emerald-300 flex items-start justify-between gap-3">
+        <div className="glass-inset p-3 px-4 mb-4 text-sm text-emerald-600 flex items-start justify-between gap-3">
           <span className="flex items-start gap-2">
             <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" /> {notice}
           </span>
-          <button onClick={() => setNotice(null)} aria-label="Dismiss" className="text-slate-400 hover:text-white">
+          <button onClick={() => setNotice(null)} aria-label="Dismiss" className="text-neutral-500 hover:text-ink">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -267,18 +267,18 @@ const ImportStatement = () => {
             if (f) handleFile(f);
           }}
           className={`glass-card p-8 mb-6 text-center border-2 border-dashed transition-colors ${
-            isDragging ? "border-yellow/60 bg-white/[0.06]" : "border-white/15"
+            isDragging ? "border-yellow/60 bg-black/[0.035]" : "border-black/10"
           }`}
         >
           {phase === "parsing" ? (
-            <p className="text-slate-300 flex items-center justify-center gap-2">
+            <p className="text-neutral-600 flex items-center justify-center gap-2">
               <Loader2 className="w-5 h-5 animate-spin" /> Reading your statement…
             </p>
           ) : (
             <>
-              <FileUp className="w-10 h-10 mx-auto text-slate-400 mb-3" />
-              <p className="text-white font-semibold">Drop a statement here or choose a file</p>
-              <p className="text-xs text-slate-400 mt-1 mb-4">PDF, CSV, XLSX, XLS, HTML or JSON · up to 10 MB</p>
+              <FileUp className="w-10 h-10 mx-auto text-neutral-500 mb-3" />
+              <p className="text-ink font-semibold">Drop a statement here or choose a file</p>
+              <p className="text-xs text-neutral-500 mt-1 mb-4">PDF, CSV, XLSX, XLS, HTML or JSON · up to 10 MB</p>
               <input
                 ref={fileInput}
                 type="file"
@@ -302,7 +302,7 @@ const ImportStatement = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div className="min-w-0">
               <h2 className="text-lg font-semibold truncate">{parsed.fileName}</h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-neutral-500">
                 {SOURCE_LABELS[parsed.source]} · {rows.length} transaction{rows.length === 1 ? "" : "s"} found
                 {parsed.skipped.length > 0 && ` · ${parsed.skipped.length} line(s) couldn't be read`}
               </p>
@@ -313,12 +313,12 @@ const ImportStatement = () => {
           </div>
 
           {parsed.warnings.map((w) => (
-            <p key={w} className="text-sm text-amber-300 mb-2 flex items-start gap-2">
+            <p key={w} className="text-sm text-yellow-600 mb-2 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" /> {w}
             </p>
           ))}
           {previousImport && (
-            <p className="text-sm text-amber-300 mb-2 flex items-start gap-2">
+            <p className="text-sm text-yellow-600 mb-2 flex items-start gap-2">
               <History className="w-4 h-4 mt-0.5 flex-shrink-0" />
               You imported this exact file on {new Date(previousImport.created_at).toLocaleDateString()}. Transactions
               already in your account are skipped automatically.
@@ -327,20 +327,20 @@ const ImportStatement = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 text-xs">
             <div className="glass-inset p-2.5">
-              <p className="text-slate-400">Expenses selected</p>
-              <p className="text-white font-bold text-sm">{totals.debitCount} · {fmt(totals.debit)}</p>
+              <p className="text-neutral-500">Expenses selected</p>
+              <p className="text-ink font-bold text-sm">{totals.debitCount} · {fmt(totals.debit)}</p>
             </div>
             <div className="glass-inset p-2.5">
-              <p className="text-slate-400">Income selected</p>
-              <p className="text-emerald-400 font-bold text-sm">{totals.creditCount} · {fmt(totals.credit)}</p>
+              <p className="text-neutral-500">Income selected</p>
+              <p className="text-emerald-600 font-bold text-sm">{totals.creditCount} · {fmt(totals.credit)}</p>
             </div>
             <div className="glass-inset p-2.5">
-              <p className="text-slate-400">Already imported</p>
-              <p className="text-white font-bold text-sm">{counts.already}</p>
+              <p className="text-neutral-500">Already imported</p>
+              <p className="text-ink font-bold text-sm">{counts.already}</p>
             </div>
             <div className="glass-inset p-2.5">
-              <p className="text-slate-400">Need a look</p>
-              <p className="text-amber-300 font-bold text-sm">{counts.possible + counts.issues}</p>
+              <p className="text-neutral-500">Need a look</p>
+              <p className="text-yellow-600 font-bold text-sm">{counts.possible + counts.issues}</p>
             </div>
           </div>
 
@@ -350,7 +350,7 @@ const ImportStatement = () => {
                 key={f}
                 onClick={() => setFilter(f)}
                 className={`px-3 py-1 rounded-full border ${
-                  filter === f ? "bg-white/15 border-white/30 text-white" : "border-white/10 text-slate-300 hover:bg-white/10"
+                  filter === f ? "bg-black/[0.07] border-black/10 text-ink" : "border-black/[0.06] text-neutral-600 hover:bg-black/[0.04]"
                 }`}
               >
                 {f === "all" ? "All" : f === "selected" ? "Selected" : "Needs attention"}
@@ -358,12 +358,12 @@ const ImportStatement = () => {
             ))}
             <span className="flex-1" />
             <button
-              className="text-slate-300 hover:text-white underline"
+              className="text-neutral-600 hover:text-ink underline"
               onClick={() => setRows((p) => p.map((r) => (selectable(r) && r.status === "new" ? { ...r, selected: true } : r)))}
             >
               Select all new
             </button>
-            <button className="text-slate-300 hover:text-white underline" onClick={() => setRows((p) => p.map((r) => ({ ...r, selected: false })))}>
+            <button className="text-neutral-600 hover:text-ink underline" onClick={() => setRows((p) => p.map((r) => ({ ...r, selected: false })))}>
               Select none
             </button>
           </div>
@@ -395,7 +395,7 @@ const ImportStatement = () => {
                   }
                   title="Switch between expense and income"
                   className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                    r.type === "expense" ? "bg-red-500/15 text-red-400" : "bg-emerald-500/15 text-emerald-400"
+                    r.type === "expense" ? "bg-red-500/15 text-red-600" : "bg-emerald-500/15 text-emerald-600"
                   }`}
                 >
                   {r.type === "expense" ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownLeft className="w-4 h-4" />}
@@ -409,12 +409,12 @@ const ImportStatement = () => {
                       className="flex-1 min-w-0 px-2 py-1 text-sm"
                       maxLength={200}
                     />
-                    <span className={`text-sm font-bold whitespace-nowrap ${r.type === "expense" ? "text-red-400" : "text-emerald-400"}`}>
+                    <span className={`text-sm font-bold whitespace-nowrap ${r.type === "expense" ? "text-red-600" : "text-emerald-600"}`}>
                       {r.type === "expense" ? "−" : "+"}
                       {fmt(r.amount)}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
                     <span>
                       {new Date(`${r.date}T00:00:00`).toLocaleDateString()}
                       {r.time ? ` ${r.time}` : ""}
@@ -454,25 +454,25 @@ const ImportStatement = () => {
                   </div>
                   <div className="flex flex-wrap gap-1.5 text-[11px]">
                     {r.status === "already_imported" && (
-                      <span className="px-2 py-0.5 rounded-full bg-white/10 text-slate-300">Already imported</span>
+                      <span className="px-2 py-0.5 rounded-full bg-black/[0.04] text-neutral-600">Already imported</span>
                     )}
                     {r.status === "possible_duplicate" && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-yellow-600">
                         Possible duplicate of an entry you added manually
                       </span>
                     )}
                     {r.excludedReason && (
-                      <span className="px-2 py-0.5 rounded-full bg-white/10 text-slate-300">Not imported: {r.excludedReason}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-black/[0.04] text-neutral-600">Not imported: {r.excludedReason}</span>
                     )}
                     {r.issues.map((i) => (
-                      <span key={i} className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">
+                      <span key={i} className="px-2 py-0.5 rounded-full bg-amber-500/15 text-yellow-600">
                         {i}
                       </span>
                     ))}
-                    {r.result === "imported" && <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Imported</span>}
-                    {r.result === "duplicate" && <span className="px-2 py-0.5 rounded-full bg-white/10 text-slate-300">Skipped — already in your account</span>}
+                    {r.result === "imported" && <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600">Imported</span>}
+                    {r.result === "duplicate" && <span className="px-2 py-0.5 rounded-full bg-black/[0.04] text-neutral-600">Skipped — already in your account</span>}
                     {r.result === "failed" && (
-                      <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-300">Failed: {r.error}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-600">Failed: {r.error}</span>
                     )}
                   </div>
                 </div>
@@ -487,8 +487,8 @@ const ImportStatement = () => {
             </div>
           )}
 
-          <div className="sticky bottom-0 mt-4 pt-3 pb-1 bg-[#16171d]/90 backdrop-blur flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-xs text-slate-400">
+          <div className="sticky bottom-0 mt-4 pt-3 pb-1 bg-white backdrop-blur flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p className="text-xs text-neutral-500">
               {selectedRows.length} selected · imported rows can be edited later on the Expenses and Income pages
             </p>
             <Button variant="primary" onClick={runImport} disabled={phase === "importing" || selectedRows.length === 0}>
@@ -514,8 +514,8 @@ const ImportStatement = () => {
             {history.map((h) => (
               <div key={h.id} className="glass-inset p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-sm text-white truncate">{h.file_name || SOURCE_LABELS[h.source]}</p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-sm text-ink truncate">{h.file_name || SOURCE_LABELS[h.source]}</p>
+                  <p className="text-xs text-neutral-500">
                     {new Date(h.created_at).toLocaleString()} · {SOURCE_LABELS[h.source]} · {h.imported_count} imported
                     {h.duplicate_count ? ` · ${h.duplicate_count} duplicates skipped` : ""}
                     {h.failed_count ? ` · ${h.failed_count} failed` : ""}
@@ -525,16 +525,16 @@ const ImportStatement = () => {
                   <span
                     className={`text-[11px] px-2 py-0.5 rounded-full capitalize ${
                       h.status === "completed"
-                        ? "bg-emerald-500/15 text-emerald-300"
+                        ? "bg-emerald-500/15 text-emerald-600"
                         : h.status === "undone"
-                        ? "bg-white/10 text-slate-400"
-                        : "bg-amber-500/15 text-amber-300"
+                        ? "bg-black/[0.04] text-neutral-500"
+                        : "bg-amber-500/15 text-yellow-600"
                     }`}
                   >
                     {h.status}
                   </span>
                   {h.status !== "undone" && h.imported_count > 0 && (
-                    <button onClick={() => handleUndo(h)} className="text-xs text-slate-300 hover:text-red-400 flex items-center gap-1">
+                    <button onClick={() => handleUndo(h)} className="text-xs text-neutral-600 hover:text-red-600 flex items-center gap-1">
                       <RotateCcw className="w-3.5 h-3.5" /> Undo
                     </button>
                   )}

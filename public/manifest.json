@@ -5,8 +5,8 @@
   "start_url": "/assistant",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#1a1a1a",
-  "theme_color": "#ffcc00",
+  "background_color": "#f0f0f0",
+  "theme_color": "#ea5a0c",
   "icons": [
     {
       "src": "public/icons/manifest-icon-192.maskable.png",
