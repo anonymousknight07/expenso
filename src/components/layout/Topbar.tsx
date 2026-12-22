@@ -110,7 +110,7 @@ const Topbar = ({ user, onMenu }: Props) => {
             )}
           </button>
           {notesOpen && (
-            <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl bg-white shadow-pop ring-1 ring-black/5">
+            <div className="fixed inset-x-3 top-16 z-50 mt-1 overflow-hidden rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:mt-2 sm:w-80 bg-white shadow-pop ring-1 ring-black/5">
               <div className="flex items-center justify-between px-4 py-3">
                 <p className="text-sm font-semibold text-ink">Notifications</p>
                 {unread > 0 && (
@@ -126,7 +126,7 @@ const Topbar = ({ user, onMenu }: Props) => {
                   </button>
                 )}
               </div>
-              <div className="max-h-80 overflow-y-auto border-t border-black/5">
+              <div className="max-h-[60vh] overflow-y-auto border-t border-black/5 sm:max-h-80">
                 {notes.length === 0 ? (
                   <p className="px-4 py-6 text-sm text-neutral-500">No notifications yet.</p>
                 ) : (
@@ -137,8 +137,8 @@ const Topbar = ({ user, onMenu }: Props) => {
                       onClick={() => openNote(note)}
                       className={`block w-full px-4 py-3 text-left transition hover:bg-black/[0.03] ${note.read_at ? "" : "bg-yellow-50/60"}`}
                     >
-                      <p className="text-sm font-semibold text-ink">{note.title}</p>
-                      <p className="mt-0.5 text-xs leading-snug text-neutral-600">{note.body}</p>
+                      <p className="break-words text-sm font-semibold text-ink">{note.title}</p>
+                      <p className="mt-0.5 break-words text-xs leading-snug text-neutral-600">{note.body}</p>
                       <p className="mt-1 text-[11px] text-neutral-400">{new Date(note.created_at).toLocaleString()}</p>
                     </button>
                   ))
