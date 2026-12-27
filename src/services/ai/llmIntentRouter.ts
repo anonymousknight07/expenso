@@ -23,6 +23,8 @@ const QUERY_TOOLS: Record<string, FinancialQueryType> = {
   get_category_breakdown: "category_breakdown",
   list_transactions: "list_transactions",
   get_recurring_expenses: "recurring",
+  get_budget_status: "budget_status",
+  check_affordability: "affordability",
 };
 
 const TOOL_NAMES = [...Object.keys(QUERY_TOOLS), "record_expense", "record_income", "chat"];
@@ -42,6 +44,8 @@ Tools:
 - get_category_breakdown: spending split by category
 - list_transactions: list recent transactions
 - get_recurring_expenses: subscriptions / repeating bills
+- get_budget_status: whether the user is over budget / how much of a budget is left (set "category" if one is named)
+- check_affordability: whether the user can afford something (set "amount" to its price and "description" to the item)
 - record_expense: the user states they spent money (amount, description, date)
 - record_income: the user states they received money (amount, description, date)
 - chat: greetings or anything not about the user's own money
@@ -59,6 +63,12 @@ function numbersInText(text: string): number[] {
   return (text.match(/\d[\d,]*(?:\.\d+)?/g) || [])
     .map((n) => parseFloat(n.replace(/,/g, "")))
     .filter((n) => !isNaN(n));
+}
+
+/** The model's amount, or null unless it is one the user wrote. */
+function typedAmount(raw: unknown, message: string): number | null {
+  const n = typeof raw === "number" ? raw : Number(raw);
+  return Number.isFinite(n) && n > 0 && numbersInText(message).includes(n) ? n : null;
 }
 
 /**
@@ -91,17 +101,16 @@ export function toParseResult(
       datePhrase,
       comparePhrase: validCompare,
       categoryFilter: category ?? undefined,
+      ...(queryType === "affordability" && {
+        amount: typedAmount(obj.amount, message) ?? undefined,
+        item: asString(obj.description) ?? undefined,
+      }),
     };
   }
 
   if (tool === "record_expense" || tool === "record_income") {
     const type = tool === "record_income" ? "income" : "expense";
-    const amountRaw = typeof obj.amount === "number" ? obj.amount : Number(obj.amount);
-    // Anti-hallucination: the amount must be one the user wrote
-    const amount =
-      Number.isFinite(amountRaw) && amountRaw > 0 && numbersInText(message).includes(amountRaw)
-        ? amountRaw
-        : null;
+    const amount = typedAmount(obj.amount, message);
     const description = asString(obj.description);
     const dateRaw = asString(obj.date);
     const date =

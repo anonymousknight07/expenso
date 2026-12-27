@@ -96,6 +96,9 @@
 
 ###  Penny AI Assistant (Primary Experience)
 - **Natural language transaction entry** — "I spent ₹450 on dinner yesterday"
+- **Several expenses in one message** — "₹450 on dinner and ₹200 on cab" records both
+- **Budget questions** — "Am I over budget this month?", "How much of my food budget is left?"
+- **Affordability checks** — "Can I afford a ₹20,000 phone?" compares the price with what's left after upcoming bills
 - **Conversational multi-turn flows** — Penny asks only for missing information
 - **Automatic date resolution** — today, yesterday, last Monday, 3 days ago, etc.
 - **Smart category inference** — infers Food & Dining, Groceries, Transport, etc. from descriptions

@@ -31,6 +31,8 @@ const SUGGESTED_PROMPTS = [
   "Which category did I spend the most on?",
   "Compare my spending this month with last month",
   "How much money do I have left from my income?",
+  "Am I over budget this month?",
+  "Can I afford a ₹20,000 phone?",
   "What are my recurring expenses?",
   "I spent ₹450 on dinner yesterday",
   "I got my salary today",
@@ -222,13 +224,14 @@ export const PennyAssistant: React.FC = () => {
         cycleSettings
       );
 
+      const recorded = res.recordedTransactions ?? (res.recordedTransaction ? [res.recordedTransaction] : []);
       const pennyTurn: ConversationTurn = {
         id: `penny_${Date.now()}`,
         sender: "penny",
         text: res.reply,
         timestamp: new Date().toISOString(),
-        transaction: res.recordedTransaction || res.updatedTransaction,
-        statusBadge: res.recordedTransaction
+        transactions: res.updatedTransaction ? [res.updatedTransaction] : recorded,
+        statusBadge: recorded.length > 0
           ? "recorded"
           : res.updatedTransaction
           ? "updated"
@@ -244,7 +247,7 @@ export const PennyAssistant: React.FC = () => {
       setMessages((prev) => [...prev, pennyTurn]);
 
       // If a transaction was created, updated, or deleted, refresh live stats
-      if (res.recordedTransaction || res.updatedTransaction || res.deletedTransactionId) {
+      if (recorded.length > 0 || res.updatedTransaction || res.deletedTransactionId) {
         await refreshFinancialStats(userId);
       }
     } catch (err: any) {
@@ -296,7 +299,7 @@ export const PennyAssistant: React.FC = () => {
           sender: "penny",
           text: `Got it! I've updated your ${updated.type} record to ${currSym}${updated.amount.toLocaleString()} for ${updated.description}.`,
           timestamp: new Date().toISOString(),
-          transaction: updated,
+          transactions: [updated],
           statusBadge: "updated",
         },
       ]);
@@ -372,7 +375,7 @@ export const PennyAssistant: React.FC = () => {
           sender: "penny",
           text: `Recorded ${currSym}${created.amount.toLocaleString()} for ${created.description} on ${friendly} under ${created.category}.`,
           timestamp: new Date().toISOString(),
-          transaction: created,
+          transactions: [created],
           statusBadge: "recorded",
         },
       ]);
@@ -569,47 +572,47 @@ export const PennyAssistant: React.FC = () => {
                 )}
 
                 {/* ── Render Interactive Transaction Card ───────────── */}
-                {turn.transaction && (
-                  <div className="mt-3 p-3 rounded-xl bg-black/[0.05] border border-black/[0.06] text-ink space-y-2">
+                {turn.transactions?.map((tx) => (
+                  <div key={tx.id} className="mt-3 p-3 rounded-xl bg-black/[0.05] border border-black/[0.06] text-ink space-y-2">
                     <div className="flex items-center justify-between">
                       <span
                         className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-                          turn.transaction.type === "income"
+                          tx.type === "income"
                             ? "bg-emerald-500/20 text-emerald-600 border border-emerald-500/30"
                             : "bg-amber-500/20 text-yellow-600 border border-amber-500/30"
                         }`}
                       >
-                        {turn.transaction.type}
+                        {tx.type}
                       </span>
                       <span className="text-xs text-neutral-500 flex items-center gap-1">
                         <Calendar size={11} />
-                        {turn.transaction.date}
+                        {tx.date}
                       </span>
                     </div>
 
                     <div className="flex items-baseline justify-between">
                       <div>
-                        <p className="font-semibold text-sm">{turn.transaction.description}</p>
+                        <p className="font-semibold text-sm">{tx.description}</p>
                         <p className="text-xs text-neutral-500 flex items-center gap-1 mt-0.5">
                           
-                          {turn.transaction.category}
+                          {tx.category}
                         </p>
                       </div>
                       <p
                         className={`text-lg font-extrabold ${
-                          turn.transaction.type === "income" ? "text-emerald-600" : "text-ink"
+                          tx.type === "income" ? "text-emerald-600" : "text-ink"
                         }`}
                       >
-                        {turn.transaction.type === "income" ? "+" : "-"}
+                        {tx.type === "income" ? "+" : "-"}
                         {currSym}
-                        {turn.transaction.amount.toLocaleString()}
+                        {tx.amount.toLocaleString()}
                       </p>
                     </div>
 
                     {/* Quick action buttons */}
                     <div className="pt-2 border-t border-black/[0.06] flex items-center justify-end gap-2 text-xs">
                       <button
-                        onClick={() => openEditModal(turn.transaction!)}
+                        onClick={() => openEditModal(tx)}
                         className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/[0.04] hover:bg-black/[0.07] text-neutral-700 transition-colors"
                       >
                         
@@ -618,8 +621,8 @@ export const PennyAssistant: React.FC = () => {
                       <button
                         onClick={() =>
                           setDeletingId({
-                            id: turn.transaction!.id,
-                            type: turn.transaction!.type,
+                            id: tx.id,
+                            type: tx.type,
                           })
                         }
                         className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 border border-red-500/20 transition-colors"
@@ -629,7 +632,7 @@ export const PennyAssistant: React.FC = () => {
                       </button>
                     </div>
                   </div>
-                )}
+                ))}
               </div>
               <span className="text-[10px] text-neutral-400 mt-1 px-1">
                 {new Date(turn.timestamp).toLocaleTimeString([], {

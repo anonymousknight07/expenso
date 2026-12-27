@@ -1,10 +1,12 @@
 import { parseRelativeDate } from "../dateService";
 import { TransactionDraft, TransactionType } from "../transactionService";
 import { resolveAllPeriods } from "./periodResolver";
+import { AmountToken, findAmounts, splitTransactions } from "./transactionSplitter";
 import { toLocalDateStr } from "../../utils/dateUtils";
 
 export type DetectedIntent =
   | "record_transaction"
+  | "record_transactions"
   | "financial_query"
   | "correction"
   | "deletion"
@@ -14,6 +16,14 @@ export type DetectedIntent =
 export interface ParsedTransactionIntent {
   intent: "record_transaction";
   draft: TransactionDraft;
+}
+
+/** Several transactions in one message: "450 on dinner and 200 on cab". */
+export interface ParsedTransactionsIntent {
+  intent: "record_transactions";
+  drafts: TransactionDraft[];
+  /** Amounts mentioned that aren't recorded (change, refunds, balances); the user is told about them. */
+  skippedAmounts: number[];
 }
 
 export type FinancialQueryType =
@@ -27,6 +37,8 @@ export type FinancialQueryType =
   | "category_breakdown"
   | "list_transactions"
   | "recurring"
+  | "budget_status" // "am I over budget?", "how much of my food budget is left?"
+  | "affordability" // "can I afford a 20000 phone?"
   | "follow_up" // "what about last month?" — reuse the previous question with a new period
   | "ambiguous"; // a money question we can't pin down ("how much?")
 
@@ -38,6 +50,11 @@ export interface ParsedFinancialQueryIntent {
   /** Second period for comparisons, when the user named one. */
   comparePhrase?: string;
   categoryFilter?: string;
+  /** Affordability: the price, when the user gave one, and what they want to buy. */
+  amount?: number;
+  item?: string;
+  /** Budget questions: the user asked to change a budget, which Penny can't do. */
+  wantsBudgetChange?: boolean;
 }
 
 export interface ParsedCorrectionIntent {
@@ -66,6 +83,7 @@ export interface ParsedGeneralIntent {
 
 export type ParseResult =
   | ParsedTransactionIntent
+  | ParsedTransactionsIntent
   | ParsedFinancialQueryIntent
   | ParsedCorrectionIntent
   | ParsedDeletionIntent
@@ -201,6 +219,65 @@ function findExpenseCategory(lower: string): string | undefined {
   return undefined;
 }
 
+const RECORDED_VERB = /\b(?:spent|bought|paid|ordered|received|earned)\b/;
+
+/** The price in "can I afford the iPhone 17 for 80000?" (80000, not 17). */
+function findPrice(message: string): AmountToken | null {
+  const priced = findAmounts(message).filter(
+    (a) =>
+      a.isMoney ||
+      a.value >= 100 ||
+      /(?:^|\b(?:for|at|of|worth|cost|costs|costing|spend|afford|a|an|is|about|around))\s*$/i.test(message.slice(0, a.start))
+  );
+  return priced.reduce<AmountToken | null>((best, a) => (!best || a.value > best.value ? a : best), null);
+}
+
+/** What the user wants to buy: "can I afford a 20000 phone this month?" → "phone". */
+function findPurchase(message: string, price: AmountToken | null): string | undefined {
+  const text = price ? `${message.slice(0, price.start)} ${message.slice(price.end)}` : message;
+  const item = text
+    .replace(/^.*\b(?:afford(?:able)?|buy|purchase|spend|splurge|enough)\b/i, " ")
+    .replace(/\b(?:today|tonight|tomorrow|right now|now|this (?:week|weekend|month|year|pay cycle)|next (?:week|weekend|month|year))\b/gi, " ")
+    .replace(/[?!.,]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(?:(?:money|to|buy|get|on|for|a|an|the|this|that|it|some|my|new|of|worth|costing|at)\b\s*)+/i, "")
+    .replace(/(?:\s*\b(?:for|at|on|worth|costing|that costs?|of|around|about|or not|with|from|in|and))+$/i, "")
+    .trim();
+  return item || undefined;
+}
+
+/** "Can I afford…", "do I have enough for…", "should I buy … for ₹3,000?" */
+function detectAffordability(message: string, lower: string): Pick<ParsedFinancialQueryIntent, "amount" | "item"> | null {
+  const question = isQuestionLike(lower);
+  if (!question && RECORDED_VERB.test(lower)) return null; // "I spent 20000 on a phone I can't afford"
+  const price = findPrice(message);
+  const asks =
+    /\bafford(?:able)?\b/.test(lower) ||
+    (question &&
+      price !== null &&
+      (/^(?:can|could|should|may) (?:i|we)\b.*\b(?:buy|spend|purchase|splurge)\b/.test(lower) ||
+        /\b(?:have|got|there)\b.*\benough\b/.test(lower)));
+  return asks ? { amount: price?.value, item: findPurchase(message, price) } : null;
+}
+
+const BUDGET_CHANGE = /\b(?:set|change|update|increase|raise|lower|reduce|decrease|cut|create|make|add|delete|remove)\b.*\bbudgets?\b/;
+
+function detectBudgetQuestion(lower: string): Pick<ParsedFinancialQueryIntent, "categoryFilter" | "wantsBudgetChange"> | null {
+  const question = isQuestionLike(lower);
+  if (!question && RECORDED_VERB.test(lower)) return null; // "I spent 5000 on a budget hotel"
+  const hasAmount = findAmounts(lower).length > 0;
+  const categoryFilter = findExpenseCategory(lower);
+  if (/\bbudgets?\b/.test(lower)) {
+    const wantsBudgetChange = BUDGET_CHANGE.test(lower);
+    // "budget hotel 5000" is a purchase, not a question
+    return question || wantsBudgetChange || !hasAmount ? { categoryFilter, wantsBudgetChange } : null;
+  }
+  if (question && /\bover[- ]?spen(?:t|d|ding)\b/.test(lower)) return { categoryFilter };
+  if (categoryFilter && !hasAmount && /\bcan i (?:still )?spend on\b/.test(lower)) return { categoryFilter };
+  return null;
+}
+
 /**
  * Classifies information requests about the user's own finances. Returns null
  * for statements (which may be transactions to record).
@@ -225,6 +302,13 @@ export function detectFinancialQuery(
   if (isFollowUp && periods.length > 0 && !mentionsMoney) {
     return make("follow_up");
   }
+
+  // Before the generic checks: "food budget left" is about the budget, not overall savings
+  if (has(lower, /\b(?:what|how much) can (?:i|we) afford\b/)) return make("savings");
+  const purchase = detectAffordability(message.trim(), lower);
+  if (purchase) return make("affordability", purchase);
+  const budget = detectBudgetQuestion(lower);
+  if (budget) return make("budget_status", budget);
 
   if (!isQuestionLike(lower)) return null;
 
@@ -305,6 +389,8 @@ export function parseUserMessage(
     isAwaitingDescription?: boolean;
     pendingDraft?: Partial<TransactionDraft>;
     lastCreatedTransactionId?: string;
+    /** Set after Penny asked what something costs. */
+    pendingPurchase?: { item?: string };
   }
 ): ParseResult {
   const trimmed = message.trim();
@@ -376,6 +462,56 @@ export function parseUserMessage(
         intent: "correction",
         field: "description",
         value: descMatch[1].trim(),
+      };
+    }
+  }
+
+  // "Around 20k" after "How much does it cost?" is a price to check, not a new expense
+  if (pendingContext?.pendingPurchase && !RECORDED_VERB.test(lower) && !isQuestionLike(lower)) {
+    const prices = findAmounts(trimmed);
+    if (prices.length === 1 && trimmed.split(/\s+/).length <= 6) {
+      return {
+        intent: "financial_query",
+        queryType: "affordability",
+        datePhrase: "",
+        amount: prices[0].value,
+        item: pendingContext.pendingPurchase.item,
+      };
+    }
+  }
+
+  // Several amounts in one statement are several transactions. Checked before the
+  // clarification step so "dinner 300 and cab 200" isn't stored as one description.
+  if (!isQuestionLike(lower)) {
+    const split = splitTransactions(trimmed, referenceDate);
+    const answersPending =
+      !pendingContext?.isAwaitingDescription ||
+      RECORDED_VERB.test(lower) ||
+      split?.items.reduce((sum, i) => sum + i.amount, 0) === pendingContext.pendingDraft?.amount;
+    if (split && answersPending) {
+      return {
+        intent: "record_transactions",
+        drafts: split.items.map((item) => {
+          const isFreelance = item.type === "income" && /\bfreelance\b/i.test(item.description ?? "");
+          const isSalary = item.type === "income" && /\bsalary\b/i.test(item.description ?? "");
+          const description = isSalary
+            ? "Salary"
+            : isFreelance
+            ? "Freelance Project"
+            : item.description ?? (item.type === "income" ? "Income" : null);
+          return {
+            type: item.type,
+            amount: item.amount,
+            currency: "INR",
+            description,
+            category: description ? inferCategory(description, item.type) : null,
+            transactionDate: item.date,
+            confidence: 0.9,
+            missingFields: description ? [] : ["description" as const],
+            requiresConfirmation: false,
+          };
+        }),
+        skippedAmounts: split.skippedAmounts,
       };
     }
   }
