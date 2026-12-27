@@ -3,7 +3,7 @@ import { supabase } from "../../lib/supabase";
 import { startLiveRefresh } from "../../lib/liveRefresh";
 import { getLeaderboard, initials, type LeaderboardData, type LeaderboardPerson } from "../../services/leaderboardService";
 
-const MEDALS = ["bg-yellow-500", "bg-neutral-500", "bg-yellow-800"];
+const MEDALS = ["bg-yellow-500", "bg-neutral-500"];
 
 const Avatar = ({ person }: { person: LeaderboardPerson }) => {
   const [broken, setBroken] = useState(false);
@@ -16,11 +16,11 @@ const Avatar = ({ person }: { person: LeaderboardPerson }) => {
   );
 };
 
-const Row = ({ person, rank, you }: { person: LeaderboardPerson; rank: number; you: boolean }) => (
+const Row = ({ person, rank, you }: { person: LeaderboardPerson; rank?: number; you: boolean }) => (
   <li className={`flex items-center gap-4 rounded-2xl p-3 ${you ? "border border-yellow-200 bg-yellow-50" : ""}`}>
-    <span className={`flex h-8 min-w-8 items-center justify-center rounded-full px-1.5 text-sm font-bold ${rank <= 3 ? `${MEDALS[rank - 1]} text-white` : "bg-black/[0.07] text-ink"}`}>
-      {rank}
-    </span>
+    {rank && (
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${MEDALS[rank - 1]}`}>{rank}</span>
+    )}
     <Avatar key={person.avatar_url} person={person} />
     <div className="min-w-0 flex-1">
       <h3 className="truncate font-medium">
@@ -36,7 +36,7 @@ const Row = ({ person, rank, you }: { person: LeaderboardPerson; rank: number; y
   </li>
 );
 
-/** Real accounts ranked by XP. Updates by itself when anyone's XP changes. */
+/** The two real accounts with the most XP, and how far you are from first place. Updates by itself. */
 const Leaderboard = () => {
   const [userId, setUserId] = useState<string | null>(null);
   const [board, setBoard] = useState<LeaderboardData | null>(null);
@@ -89,9 +89,15 @@ const Leaderboard = () => {
           </ol>
           {board.me && (
             <ol className="mt-3 border-t border-black/[0.06] pt-3">
-              <Row person={board.me} rank={board.me.rank} you />
+              <Row person={board.me} you />
             </ol>
           )}
+          {board.xpToTop !== null && (
+            <p className="mt-3 text-sm font-medium">
+              {board.xpToTop === 0 ? "You're in first place." : `You need ${board.xpToTop.toLocaleString("en-US")} more XP to reach the top.`}
+            </p>
+          )}
+          {board.me && <p className="mt-1 text-sm text-neutral-500">Keep logging expenses to get your name on the leaderboard.</p>}
         </>
       ) : (
         <p className="py-6 text-center text-sm text-neutral-500">{failed ? "The leaderboard couldn't load. Trying again shortly." : "Loading…"}</p>

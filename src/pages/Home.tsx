@@ -150,7 +150,10 @@ const OverviewChart = () => {
       </div>
       <div className="mt-2 flex gap-1.5 sm:gap-2">
         {data.map((d, i) => (
-          <span key={d.m} className={`flex-1 text-center text-[11px] ${i === idx ? 'font-semibold text-ink' : 'text-neutral-400'}`}>{d.m}</span>
+          <span key={d.m} className={`flex min-w-0 flex-1 justify-center text-[11px] ${i === idx ? 'font-semibold text-ink' : 'text-neutral-400'}`}>
+            {/* Twelve labels don't fit on a phone: show every second one, always including the chosen month */}
+            <span className={data.length > 6 && i % 2 !== idx % 2 ? 'hidden sm:inline' : ''}>{d.m}</span>
+          </span>
         ))}
       </div>
     </div>
@@ -197,7 +200,7 @@ const Home = () => {
       </section>
 
       {/* Bento */}
-      <section className="-mt-16 grid gap-4 px-2 sm:px-4 lg:grid-cols-4">
+      <section className="-mt-16 grid grid-cols-1 gap-4 px-2 sm:px-4 lg:grid-cols-4">
         <OverviewChart />
 
         <div className="glass-card relative z-10 flex flex-col justify-between p-6">

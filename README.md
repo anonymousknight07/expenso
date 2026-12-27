@@ -21,8 +21,8 @@
 - “Before You Buy” 48-Hour Wishlist with reflection periods
 - Mood Tracker (9 moods, 30-day statistics)
 - Avatar System (6 categories: Character, Scene, Heroes, Series, Quotes, Anime)
-- Live leaderboard (top 10 users by XP, plus your own rank), updating by itself
-- 3D globe on the homepage showing how many real accounts are in each country (totals only; needs the `community_map` migration and Vercel, which supplies the visitor's country)
+- Live leaderboard (top 2 users by XP, plus how much XP you need to reach the top), updating by itself
+- 3D globe on the homepage with the count of people using expenso
 
 ###  Expense Management
 - Add, Edit & Delete Expenses

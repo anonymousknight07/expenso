@@ -6,6 +6,7 @@ import { Trophy, Plus, Target, Crown, Lightbulb, Zap, TrendingUp, PiggyBank, Gam
 import Button from "../components/common/Button";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import Leaderboard from "../components/leaderboard/Leaderboard";
 import ChatInterface from "../components/chat/ChatInterface";
 
 interface Challenge {
@@ -51,18 +52,6 @@ interface GameSuggestion {
   };
 }
 
-interface Leaderboard {
-  user_id: string;
-  total_xp: number;
-  level: number;
-  challenges_completed: number;
-  profile: {
-    first_name: string;
-    last_name: string;
-    avatar_url?: string;
-  };
-}
-
 interface QuizQuestion {
   question: string;
   options: string[];
@@ -81,7 +70,6 @@ const Social = () => {
   >("challenges");
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [gameSuggestions, setGameSuggestions] = useState<GameSuggestion[]>([]);
-  const [leaderboard, setLeaderboard] = useState<Leaderboard[]>([]);
   const [user, setUser] = useState<any>(null);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isCreatingChallenge, setIsCreatingChallenge] = useState(false);
@@ -133,7 +121,6 @@ const Social = () => {
   useEffect(() => {
     fetchUser();
     fetchGameSuggestions();
-    fetchLeaderboard();
 
     const challengesSubscription = supabase
       .channel("challenges_channel")
@@ -274,34 +261,6 @@ const Social = () => {
     });
 
     setGameSuggestions(formattedSuggestions);
-  };
-
-  const fetchLeaderboard = async () => {
-    const { data, error } = await supabase
-      .from("profiles")
-      .select(`id, xp, level, first_name, last_name, avatar_url`)
-      .order("xp", { ascending: false })
-      .limit(10);
-
-    if (error) {
-      console.error("Error fetching leaderboard:", error);
-      return;
-    }
-
-   
-const formattedLeaderboard = data.map((profile) => ({
-  user_id: profile.id,
-  total_xp: profile.xp || 0,
-  level: profile.level || 1,
-  challenges_completed: 0, // fetch separately if needed
-  profile: {
-    first_name: profile.first_name,
-    last_name: profile.last_name,
-    avatar_url: profile.avatar_url,
-  },
-}));
-
-    setLeaderboard(formattedLeaderboard);
   };
 
   const handleCreateChallenge = async (e: React.FormEvent) => {
@@ -706,7 +665,6 @@ const formattedLeaderboard = data.map((profile) => ({
               onClick={() => {
                 fetchChallenges();
                 fetchGameSuggestions();
-                fetchLeaderboard();
                 toast.success("Data refreshed!");
               }}
               variant="outline"
@@ -747,14 +705,6 @@ const formattedLeaderboard = data.map((profile) => ({
                     </span>
                   </div>
                 </div>
-              </div>
-              <div className="text-center sm:text-right">
-                <div className="text-2xl font-bold">
-                  #
-                  {leaderboard.findIndex((l) => l.user_id === user?.id) + 1 ||
-                    "N/A"}
-                </div>
-                <div className="text-sm opacity-75">Global Rank</div>
               </div>
             </div>
           </div>
@@ -914,71 +864,7 @@ const formattedLeaderboard = data.map((profile) => ({
         )}
 
         {/* Leaderboard Tab */}
-        {activeTab === "leaderboard" && (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-bold">Global Leaderboard</h2>
-
-            <div className="glass-card overflow-hidden">
-              <div className="bg-ink text-white text-white p-4">
-                <h3 className="text-lg font-bold">Top Financial Champions</h3>
-              </div>
-
-              <div className="divide-y">
-                {leaderboard.map((entry, index) => (
-                  <div
-                    key={entry.user_id}
-                    className={`p-4 flex items-center justify-between ${
-                      entry.user_id === user?.id ? "bg-yellow-50" : ""
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${
-                          index === 0
-                            ? "bg-yellow-500 text-white"
-                            : index === 1
-                            ? "bg-gray-400 text-ink"
-                            : index === 2
-                            ? "bg-orange-600 text-white"
-                            : "bg-black/[0.07] text-neutral-600"
-                        }`}
-                      >
-                        {index < 3 ? null : index + 1}
-                      </div>
-                      <div className="w-10 h-10 bg-black/[0.07] rounded-full flex items-center justify-center">
-                        <span className="font-bold">
-                          {entry.profile.first_name[0]}
-                          {entry.profile.last_name[0]}
-                        </span>
-                      </div>
-                      <div>
-                        <div className="font-semibold">
-                          {entry.profile.first_name} {entry.profile.last_name}
-                          {entry.user_id === user?.id && (
-                            <span className="text-yellow-600 ml-2">(You)</span>
-                          )}
-                        </div>
-                        <div className="text-sm text-neutral-600">
-                          Level {entry.level} • {entry.challenges_completed}{" "}
-                          challenges
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      <div className="font-bold text-lg">
-                        {entry.total_xp.toLocaleString()} XP
-                      </div>
-                      <div className="text-sm text-neutral-600">
-                        #{index + 1} globally
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        {activeTab === "leaderboard" && <Leaderboard />}
 
         {/* Game Suggestions Tab */}
         {activeTab === "suggestions" && (

@@ -10,9 +10,9 @@ vi.mock("../src/lib/supabase", () => ({
       // Sorts the way the query asks for; like Postgres, "descending" puts missing XP first unless told otherwise
       const orders: ((a: P, b: P) => number)[] = [];
       const sorted = () => [...people].sort((a, b) => orders.reduce((d, f) => d || f(a, b), 0));
-      let head = false, lim = Infinity, only: string | null = null, above: ((p: P) => boolean) | null = null;
+      let lim = Infinity, only: string | null = null;
       const q: Record<string, unknown> = {
-        select: (_c: string, o?: { head?: boolean }) => ((head = !!o?.head), q),
+        select: () => q,
         order: (c: "xp" | "id", o: { ascending?: boolean; nullsFirst?: boolean } = {}) => {
           const missing = o.nullsFirst ?? o.ascending === false ? Infinity : -Infinity;
           const value = (p: P) => p[c] ?? missing;
@@ -21,15 +21,9 @@ vi.mock("../src/lib/supabase", () => ({
         },
         limit: (n: number) => ((lim = n), q),
         eq: (_c: string, id: string) => ((only = id), q),
-        or: (s: string) => {
-          const [, xp, id] = /^xp\.gt\.(\d+),and\(xp\.eq\.\d+,id\.lt\.([\w-]+)\)$/.exec(s)!;
-          above = (p) => (p.xp ?? 0) > +xp || ((p.xp ?? 0) === +xp && p.id < id);
-          return q;
-        },
         maybeSingle: async () => ({ data: people.find((p) => p.id === only) ?? null, error: null }),
         then: (ok: (v: unknown) => unknown) =>
-          Promise.resolve(db.fail ? { data: null, count: null, error: { message: "offline" } }
-            : head ? { data: null, count: people.filter(above!).length, error: null }
+          Promise.resolve(db.fail ? { data: null, error: { message: "offline" } }
             : { data: sorted().slice(0, lim), error: null }).then(ok),
       };
       return q;
@@ -44,29 +38,36 @@ const person = (n: number, xp: number | null): P => ({ id: `u${String(n).padStar
 beforeEach(() => { db.fail = false; db.people = []; });
 
 describe("leaderboard", () => {
-  it("shows only the accounts that exist, best first", async () => {
+  it("shows only the best two, and the XP you need to pass first place", async () => {
     db.people = [person(1, 10), person(2, 90), person(3, 40)];
-    const { top, me } = await getLeaderboard("u01");
-    expect(top.map((p) => p.id)).toEqual(["u02", "u03", "u01"]);
-    expect(me).toBeNull(); // already in the list
+    const { top, me, xpToTop } = await getLeaderboard("u01");
+    expect(top.map((p) => p.id)).toEqual(["u02", "u03"]);
+    expect(me?.id).toBe("u01");
+    expect(me).not.toHaveProperty("rank");
+    expect(xpToTop).toBe(81);
   });
 
-  it("puts people without any XP last, not first", async () => {
+  it("doesn't list you twice when you're in the top two", async () => {
+    db.people = [person(1, 40), person(2, 90), person(3, 10)];
+    expect(await getLeaderboard("u01")).toMatchObject({ me: null, xpToTop: 51 });
+    expect(await getLeaderboard("u02")).toMatchObject({ me: null, xpToTop: 0 });
+  });
+
+  it("puts people without any XP last, and counts theirs as zero", async () => {
     db.people = [person(1, null), person(2, 5), person(3, 0)];
-    expect((await getLeaderboard("u01")).top.map((p) => p.id)).toEqual(["u02", "u03", "u01"]);
+    const { top, xpToTop } = await getLeaderboard("u01");
+    expect(top.map((p) => p.id)).toEqual(["u02", "u03"]);
+    expect(xpToTop).toBe(6);
   });
 
-  it("gives your real rank when you're outside the top 10", async () => {
-    db.people = Array.from({ length: 14 }, (_, i) => person(i + 1, 1000 - i * 10));
-    const { top, me } = await getLeaderboard("u13");
-    expect(top).toHaveLength(10);
-    expect(me).toMatchObject({ id: "u13", rank: 13 });
+  it("asks for 1 XP when you're level with first place", async () => {
+    db.people = [person(1, 7), person(2, 7), person(3, 7)];
+    expect((await getLeaderboard("u03")).xpToTop).toBe(1);
   });
 
-  it("never ranks two people equal on XP the same", async () => {
-    db.people = Array.from({ length: 13 }, (_, i) => person(i + 1, 0));
-    expect((await getLeaderboard("u12")).me?.rank).toBe(12);
-    expect((await getLeaderboard("u13")).me?.rank).toBe(13);
+  it("adds nobody when there are fewer than two accounts", async () => {
+    db.people = [person(1, 0)];
+    expect(await getLeaderboard("u01")).toMatchObject({ top: [{ id: "u01" }], me: null, xpToTop: 0 });
   });
 
   it("reports a failure instead of showing an empty board", async () => {

@@ -60,8 +60,16 @@ export function countryName(code: string): string {
 const count = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 export const peopleText = (n: number) => count(n, "person", "people");
 
-export function headline(countries: CountryTotal[]): string {
-  if (!countries.length) return "Be the first on the map.";
+/** Totals stay off the homepage until this many real accounts exist. */
+export const SHOW_TOTALS_FROM = 100;
+
+/** The real totals, or null while there are too few accounts to show them. */
+export function totalsToShow(countries: CountryTotal[]): CountryTotal[] | null {
+  return countries.reduce((sum, c) => sum + c.people, 0) >= SHOW_TOTALS_FROM ? countries : null;
+}
+
+export function headline(countries: CountryTotal[] | null): string {
+  if (!countries) return "Expenso, around the world.";
   const people = countries.reduce((sum, c) => sum + c.people, 0);
   return `${peopleText(people)} in ${count(countries.length, "country", "countries")}.`;
 }
