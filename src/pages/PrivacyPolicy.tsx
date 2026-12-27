@@ -6,7 +6,7 @@ const PrivacyPolicy: React.FC = () => {
       <h1 className="text-3xl font-bold mb-6">Privacy Policy</h1>
 
       <div className="space-y-4 text-base leading-relaxed">
-        <p><strong>Effective Date:</strong> 22-05-2025</p>
+        <p><strong>Effective Date:</strong> 27-12-2026</p>
 
         <p>
           At <strong>Expenso</strong>, your privacy is important to us. This Privacy Policy outlines the types of information we collect, how we use and protect it, and the choices you have in relation to your personal data.
@@ -17,6 +17,7 @@ const PrivacyPolicy: React.FC = () => {
           <li><strong>Personal Info:</strong> Name, email address, phone number (optional), Google account info (if signed in via Google).</li>
           <li><strong>Financial Data:</strong> Income, expenses, budgets, and other manually entered financial information.</li>
           <li><strong>Usage Data:</strong> Device info, IP address, interaction logs (e.g., button clicks, feature usage).</li>
+          <li><strong>Country:</strong> When you use Expenso while signed in, we save the country you are in (for example "India"), worked out from your internet connection. We do not save your city or exact location for this.</li>
           <li><strong>Analytics Data:</strong> Data collected through third-party services like Firebase or Supabase for performance and crash reporting.</li>
         </ul>
 
@@ -25,6 +26,7 @@ const PrivacyPolicy: React.FC = () => {
           <li>To provide and personalize the Expenso service.</li>
           <li>To analyze spending patterns and generate financial insights.</li>
           <li>To store and sync data across devices securely.</li>
+          <li>To show how many people use Expenso in each country on the public map on our homepage. The map shows totals only, never names or who is where. You are removed from it when your account is deleted.</li>
           <li>To communicate updates, tips, and promotional content (you can opt out).</li>
           <li>To detect, prevent, and respond to fraud or abuse.</li>
         </ul>

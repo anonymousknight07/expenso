@@ -1,8 +1,10 @@
 import { ArrowRight, Sparkles, Receipt, PiggyBank, TrendingUp, BarChart3, ArrowUpRight, ArrowDownRight, ChevronDown } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+
+const CommunityMap = lazy(() => import('../components/community/CommunityMap'));
 
 const FEATURES = [
   { icon: Receipt, title: 'Expense tracking', body: 'Every rupee categorised, searchable and ready to review.' },
@@ -214,6 +216,10 @@ const Home = () => {
           </div>
         ))}
       </section>
+
+      <Suspense fallback={null}>
+        <CommunityMap signedIn={!!user} onJoin={start} />
+      </Suspense>
     </div>
   );
 };

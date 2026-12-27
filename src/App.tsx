@@ -27,6 +27,7 @@ import ImportStatement from "./pages/ImportStatement";
 import RecurringExpenses from "./pages/RecurringExpenses";
 import PaidForMe from "./pages/PaidForMe";
 import RecurringExpenseSync from "./components/RecurringExpenseSync";
+import CountrySync from "./components/CountrySync";
 import NotFound from "./pages/NotFound";
 import PreviewLab from "./pages/PreviewLab";
 
@@ -218,6 +219,7 @@ function App() {
         <ChatBot />
         <Toaster position="top-center" />
         <RecurringExpenseSync />
+        <CountrySync />
       </Router>
     </CurrencyProvider>
   );
